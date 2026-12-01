@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Near field and far field of the elementary dipoles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same voice and type as the other pages of the notes: Spectral + Inter, white and ink,
+   ultramarine for the exact line, ink dashed for the low-frequency model of Chapter 7. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--ac:light-dark(#1d2bd8,#8f9bff);--ind:light-dark(#0f7a6c,#5fd3c2);--cap:light-dark(#b4560a,#f0a35e);--ci:light-dark(#7a2c86,#d79be0);--ref:light-dark(#c8283f,#ff7a8a);
+--rule:light-dark(#e2e2e8,#262838);--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625);--band:light-dark(rgba(29,43,216,.08),rgba(143,155,255,.14))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:78ch}
+.lede i,.note i,.ro i,.cap i,label i,h2 i,.verdict i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#fmap{aspect-ratio:1/1}#fmap canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}#ft,#fz{height:215px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 16px}
+.key{display:inline-block;width:22px;height:0;border-top:2.4px solid;vertical-align:middle;margin:0 4px 0 8px}
+aside{display:flex;flex-direction:column;gap:14px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:var(--panel);padding:14px;border-radius:6px}
+.ro div{display:flex;flex-direction:column}
+.ro span{font-size:13px;color:var(--mut)}
+.ro b{font:500 20px/1.2 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .wide{grid-column:1/-1}
+.verdict{font-size:14px;padding:10px 12px;border-radius:6px;background:var(--band)}
+.verdict.bad{background:light-dark(rgba(200,40,63,.10),rgba(255,122,138,.16))}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;accent-color:var(--ac);margin:0}
+input[type=number]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid2 label{flex-direction:column;gap:3px;font-weight:500;font-size:13px}
+.chk{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:400}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:500 14px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);min-width:92px}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:6px 0 2px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:90ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+.note p{margin:0 0 8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){#ft,#fz{height:260px}.duo{grid-template-columns:minmax(0,1fr)}.ro b{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Near field and far field of the elementary dipoles</h1>
+<p class="lede">Companion to Chapter 13, <i>Radiated Emissions</i>. The field of an elementary electric dipole, a short wire, and of an elementary magnetic dipole, a small loop, is the sum of three terms that fall as 1/<i>r</i>, 1/<i>r</i><sup>2</sup> and 1/<i>r</i><sup>3</sup>. Close to the source the last ones win, the field is stored rather than radiated and the wave impedance is far from <i>η</i><sub>0</sub>: high for the wire, low for the loop. Beyond <i>r</i> = <i>λ</i>/2π only the first is left and the field is a plane wave. Move the observation point, or the frequency, and see where you are.</p>
+
+<div class="main">
+<div>
+  <div class="duo">
+    <div>
+      <div class="fig" id="fmap"><canvas id="cmap" aria-label="Instantaneous field around the dipole"></canvas><svg id="smap" aria-hidden="true"></svg></div>
+      <div class="btns" style="margin-top:6px"><button class="pri" id="bplay">Pause</button><span class="cap" style="margin:0">The field at successive instants</span></div>
+      <p class="cap" id="capmap">–</p>
+    </div>
+    <div>
+      <div class="fig" id="ft"><svg id="st" aria-label="The three terms of the field against distance"></svg></div>
+      <p class="cap" id="capt">–</p>
+      <div class="fig" id="fz"><svg id="sz" aria-label="Wave impedance against distance"></svg></div>
+      <p class="cap">Magnitude of the wave impedance at <i>θ</i> = 90°:
+      <span class="key" style="border-color:var(--cap)"></span>electric dipole, <i>Z<sub>WE</sub></i>
+      <span class="key" style="border-color:var(--ind)"></span>magnetic dipole, <i>Z<sub>WH</sub></i>; dashed, the near-field approximations <i>η</i><sub>0</sub>/<i>β</i><sub>0</sub><i>r</i> and <i>η</i><sub>0</sub><i>β</i><sub>0</sub><i>r</i>. The dot is the present point.</p>
+    </div>
+  </div>
+</div>
+
+<aside>
+  <div class="ro">
+    <div><span>Wavelength <i>λ</i></span><b id="oLam">–</b></div>
+    <div><span>Boundary <i>λ</i>/2π</span><b id="oB">–</b></div>
+    <div><span><i>β</i><sub>0</sub><i>r</i> = 2π<i>r</i>/<i>λ</i></span><b id="oX">–</b></div>
+    <div><span>Wave impedance</span><b id="oZ">–</b></div>
+    <div><span id="lE">|<i>E</i>|</span><b id="oE">–</b></div>
+    <div><span id="lH">|<i>H</i>|</span><b id="oH">–</b></div>
+    <div><span>Far-field formula against exact, <i>E</i></span><b id="oEf">–</b></div>
+    <div><span>Far-field formula against exact, <i>H</i></span><b id="oHf">–</b></div>
+  </div>
+  <div class="verdict" id="oVer">–</div>
+
+  <div><h2>Case</h2><select id="spre" aria-label="Case">
+    <option value="m3">Electric dipole, 30 MHz, at 3 m: a radiated-emission test</option>
+    <option value="m10">The same at 10 m</option>
+    <option value="e1">Electric dipole, 1 MHz, at 2 m: the source of Fig. 17.15</option>
+    <option value="h1">Magnetic dipole, 1 MHz, at 2 m: the source of Fig. 17.16</option>
+    <option value="h50">Magnetic dipole, 50 Hz, at 1 m: a power-frequency loop</option>
+    <option value="custom">Your own</option></select></div>
+
+  <div><h2>Source</h2>
+    <select id="styp" aria-label="Dipole"><option value="e">Electric dipole: a short wire</option><option value="h">Magnetic dipole: a small loop</option></select>
+    <div class="grid2" style="margin-top:8px"><label><span>Current <i>I</i> [mA]</span><input type="number" id="iI" step="1" min="0.001"></label>
+    <label><span id="lsz">Length <i>ℓ</i> [cm]</span><input type="number" id="isz" step="1" min="0.01"></label></div>
+    <label for="if"><span>Frequency <i>f</i></span><output id="of"></output></label><input type="range" id="if" min="0" max="1000"></div>
+  <div><h2>Observation point, at <i>θ</i> = 90°</h2>
+    <label for="ir"><span>Distance <i>r</i></span><output id="or"></output></label><input type="range" id="ir" min="0" max="1000"></div>
+</aside>
+</div>
+
+<div class="note">
+<p><b>What to try.</b> At 30 MHz, the lowest frequency of a radiated-emission test, <i>λ</i>/2π is 1.6 m: at 3 m the point is beyond the boundary, the impedance is already within 80 Ω of <i>η</i><sub>0</sub> and the far-field formula misses the electric field by about one decibel; at 10 m by a tenth. At 1 MHz and 2 m the same point is deep in the near field: the impedance is nine kilohms for the wire and sixteen ohms for the loop, the two values that the reflection terms of Chapter 17 start from. At 50 Hz every point of a laboratory is in the near field of the source, and the field is simply that of the stationary charges or currents.</p>
+<p><b>The model.</b> The exact fields of the elementary dipoles of Sections 13.2 and 13.3, in free space, at <i>θ</i> = 90°, where <i>E<sub>θ</sub></i>, <i>H<sub>φ</sub></i> (wire) and <i>E<sub>φ</sub></i>, <i>H<sub>θ</sub></i> (loop) are the only components and the impedances are those of Figs. 13.7 and 13.8. The map shows the meridian plane, with the dipole vertical at the center: the color is the instantaneous value of <i>E<sub>θ</sub></i> for the wire and of <i>H<sub>θ</sub></i> for the loop, multiplied by <i>β</i><sub>0</sub><i>r</i> so that the radiated wave keeps the same strength as it travels; inside the circle <i>r</i> = <i>λ</i>/2π the stored field, which falls faster, saturates the colors, and the crests stop travelling at the speed they have outside.</p>
+</div>
+</div>
+<script>
+"use strict";
+const C0=299792458, MU0=4e-7*Math.PI, ETA0=MU0*C0;
+// normalized radial factors at theta = 90 deg, x = beta0 r, without e^{-jx}
+// electric dipole: E_theta ~ (j/x + 1/x^2 - j/x^3), H_phi ~ (j/x + 1/x^2)
+function fields(type,f,r,s){ // s: I*l [A m] (electric) or I*A [A m^2] (magnetic); theta = 90 deg
+  const b=2*Math.PI*f/C0, x=b*r, w=2*Math.PI*f;
+  const a3=[1/(x*x),1/x-1/(x*x*x)], a2=[1/(x*x),1/x]; // [re, im] of (j/x + 1/x^2 - j/x^3) and (j/x + 1/x^2)
+  const ab=v=>Math.hypot(v[0],v[1]);
+  let E,H,Ef,Hf,Z,Zph;
+  if(type==='e'){const k=s*b*b/(4*Math.PI);E=k*ETA0*ab(a3);H=k*ab(a2);Ef=k*ETA0/x;Hf=k/x;
+    // Z = eta0 * a3 / a2
+    const d=a2[0]*a2[0]+a2[1]*a2[1];const zr=(a3[0]*a2[0]+a3[1]*a2[1])/d,zi=(a3[1]*a2[0]-a3[0]*a2[1])/d;Z=ETA0*Math.hypot(zr,zi);Zph=Math.atan2(zi,zr)}
+  else{const k=w*MU0*s*b*b/(4*Math.PI);E=k*ab(a2);H=k/ETA0*ab(a3);Ef=k/x;Hf=k/ETA0/x;
+    // Z = -eta0 * a2 / a3  (E_phi / H_theta)
+    const d=a3[0]*a3[0]+a3[1]*a3[1];const zr=-(a2[0]*a3[0]+a2[1]*a3[1])/d,zi=-(a2[1]*a3[0]-a2[0]*a3[1])/d;Z=ETA0*Math.hypot(zr,zi);Zph=Math.atan2(zi,zr)}
+  return{x,lam:C0/f,E,H,Ef,Hf,Z,Zph};
+}
+
+
+const $=id=>document.getElementById(id);
+const L10=Math.log10;
+const sig=(v,d=3)=>{if(!isFinite(v))return'∞';const s=Number(v.toPrecision(d));return s.toLocaleString('en',{maximumSignificantDigits:d})};
+const fmtF=f=>f>=1e9?sig(f/1e9)+' GHz':f>=1e6?sig(f/1e6)+' MHz':f>=1e3?sig(f/1e3)+' kHz':sig(f)+' Hz';
+const fmtLen=x=>x>=1e3?sig(x/1e3)+' km':x>=1?sig(x)+' m':x>=1e-2?sig(x*100)+' cm':sig(x*1e3)+' mm';
+const fmtOhm=z=>z>=1e3?sig(z/1e3)+' kΩ':z>=1?sig(z)+' Ω':sig(z*1e3)+' mΩ';
+const dB=v=>(v>=0?'+':'')+sig(v,2)+' dB';
+const s2f=s=>10**(1+8*s/1000), f2s=f=>Math.round((L10(f)-1)/8*1000);   // 10 Hz .. 1 GHz
+const s2r=s=>10**(-2+4*s/1000), r2s=r=>Math.round((L10(r)+2)/4*1000);  // 1 cm .. 100 m
+const PRE={m3:{t:'e',f:30e6,r:3,I:10,sz:10},m10:{t:'e',f:30e6,r:10,I:10,sz:10},e1:{t:'e',f:1e6,r:2,I:10,sz:10},
+  h1:{t:'h',f:1e6,r:2,I:10,sz:10},h50:{t:'h',f:50,r:1,I:10000,sz:100}};
+let S,q,playing=true,ph=0,last=null;
+const src=()=>S.t==='e'?S.I*1e-3*S.sz*1e-2:S.I*1e-3*S.sz*1e-4;
+// ---- map ---------------------------------------------------------------
+const cv=$('cmap'),ctx=cv.getContext('2d');let img=null,N=0,grid=null;
+function prepMap(){
+  const W=cv.clientWidth;N=Math.max(120,Math.min(260,Math.round(W/2)));cv.width=N;cv.height=N;img=ctx.createImageData(N,N);
+  const ext=1.5; // half side in wavelengths
+  grid=new Array(N*N);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    const X=(i+0.5)/N*2*ext-ext,Z=ext-(j+0.5)/N*2*ext,rl=Math.hypot(X,Z),x=2*Math.PI*rl,st=Math.abs(X)/Math.max(rl,1e-9);
+    // (j/x + 1/x^2 - j/x^3) e^{-jx} * x  -> complex amplitude, times sin(theta)
+    const a=[1/(x*x)*x,(1/x-1/(x*x*x))*x], c=Math.cos(-x), s=Math.sin(-x);
+    grid[j*N+i]=[(a[0]*c-a[1]*s)*st,(a[0]*s+a[1]*c)*st, rl];
+  }
+}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function hex(c){const m=c.match(/#([0-9a-f]{6})/i);if(!m)return[128,128,128];const n=parseInt(m[1],16);return[n>>16,(n>>8)&255,n&255]}
+let colP,colN,colB;
+function pickColors(){const dark=matchMedia('(prefers-color-scheme: dark)').matches;colP=dark?[255,122,138]:[200,40,63];colN=dark?[143,155,255]:[29,43,216];colB=dark?[13,14,24]:[255,255,255]}
+function drawMap(){
+  if(!grid)prepMap();const d=img.data,c=Math.cos(ph),s=Math.sin(ph);
+  for(let k=0;k<grid.length;k++){const g=grid[k];let v=g[0]*c-g[1]*s;v=Math.tanh(1.4*v);const t=Math.abs(v),col=v>0?colP:colN;
+    d[4*k]=colB[0]+(col[0]-colB[0])*t;d[4*k+1]=colB[1]+(col[1]-colB[1])*t;d[4*k+2]=colB[2]+(col[2]-colB[2])*t;d[4*k+3]=255}
+  ctx.putImageData(img,0,0);
+}
+function drawMapOverlay(){
+  const s=$('smap'),W=s.clientWidth,H=s.clientHeight,ext=1.5,X=x=>W/2+x/ext*W/2,Y=z=>H/2-z/ext*H/2;
+  const rb=1/(2*Math.PI);
+  let g=`<circle cx="${W/2}" cy="${H/2}" r="${rb/ext*W/2}" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+  g+=`<text x="${X(rb*0.72)+4}" y="${Y(rb*0.72)-4}" class="lab">λ/2π</text>`;
+  g+=`<line x1="${W/2}" x2="${W/2}" y1="${H/2-9}" y2="${H/2+9}" stroke="var(--ink)" stroke-width="3"/>`;
+  if(S.t==='h')g=g.replace(/<line[^>]*stroke-width="3"\/>/,`<ellipse cx="${W/2}" cy="${H/2}" rx="9" ry="3" fill="none" stroke="var(--ink)" stroke-width="2"/>`);
+  const rl=S.r/q.lam;
+  if(rl<=ext*0.98){const px=X(rl);g+=`<circle cx="${px}" cy="${H/2}" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${px}" y="${H/2+20}" text-anchor="middle" class="lab">r</text>`}
+  else g+=`<text x="${W-6}" y="${H/2-8}" text-anchor="end" class="lab">r = ${sig(rl)} λ →</text>`;
+  g+=`<text x="6" y="${H-8}">${ext} λ</text>`;
+  s.innerHTML=g;
+}
+// ---- charts ------------------------------------------------------------
+const XMIN=-2,XMAX=2; // log10 of beta0 r
+function frame0(s,ylo,yhi,ylab){const W=s.clientWidth,H=s.clientHeight,ml=46,mr=10,mt=10,mb=30,w=W-ml-mr,h=H-mt-mb;
+  const X=x=>ml+(L10(x)-XMIN)/(XMAX-XMIN)*w,Y=y=>mt+(yhi-L10(y))/(yhi-ylo)*h;
+  const cid='c'+s.id;let g=`<clipPath id="${cid}"><rect x="${ml}" y="${mt}" width="${w}" height="${h}"/></clipPath><rect x="${ml}" y="${mt}" width="${w}" height="${h}" fill="none" stroke="var(--rule)"/>`;
+  for(let e=XMIN;e<=XMAX;e++)g+=`<line x1="${X(10**e)}" x2="${X(10**e)}" y1="${mt}" y2="${mt+h}" stroke="var(--grid)"/><text x="${X(10**e)}" y="${mt+h+15}" text-anchor="middle">${10**e>=1?10**e:10**e}</text>`;
+  for(let e=Math.ceil(ylo);e<=yhi;e++)g+=`<line x1="${ml}" x2="${ml+w}" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="var(--grid)"/><text x="${ml-5}" y="${Y(10**e)+4}" text-anchor="end">${ylab(e)}</text>`;
+  g+=`<line x1="${X(1)}" x2="${X(1)}" y1="${mt}" y2="${mt+h}" stroke="var(--ink)" stroke-dasharray="5 4"/>`;
+  g+=`<text x="${ml+w-4}" y="${mt+h-6}" text-anchor="end">β₀r</text>`;
+  return{g,X,Y,ml,mt,w,h,cid}}
+const xs=[];for(let i=0;i<=300;i++)xs.push(10**(XMIN+(XMAX-XMIN)*i/300));
+const pth=(X,Y,f)=>'M'+xs.map(x=>X(x).toFixed(1)+' '+Y(Math.max(1e-9,f(x))).toFixed(1)).join('L');
+function drawTerms(){
+  const s=$('st'),fr=frame0(s,-1,4,e=>e===0?'1':'10'+(e<0?'⁻¹':['','','²','³','⁴'][e]));let g=fr.g+`<g clip-path="url(#${fr.cid})">`;const {X,Y}=fr;
+  // normalized r-weighted field: far field = 1
+  const E3=x=>Math.hypot(1/x,1-1/(x*x)), E2=x=>Math.hypot(1/x,1);
+  const isE=S.t==='e';
+  const big=isE?E3:E2, small=isE?E2:E3; // E for wire has three terms; for loop H has three
+  g+=`<path d="${pth(X,Y,()=>1)}" fill="none" stroke="var(--mut)" stroke-dasharray="2 3"/>`;
+  g+=`<path d="${pth(X,Y,x=>1/x)}" fill="none" stroke="var(--mut)" stroke-dasharray="2 3"/>`;
+  g+=`<path d="${pth(X,Y,x=>1/(x*x))}" fill="none" stroke="var(--mut)" stroke-dasharray="2 3"/>`;
+  g+=`<text x="${X(60)}" y="${Y(1)-5}" text-anchor="end">1/r</text><text x="${X(0.035)}" y="${Y(1/0.035)-4}">1/r²</text><text x="${X(0.12)}" y="${Y(1/0.0144)-4}">1/r³</text>`;
+  g+=`<path d="${pth(X,Y,E3)}" fill="none" stroke="var(--ac)" stroke-width="2.4"/>`;
+  g+=`<path d="${pth(X,Y,E2)}" fill="none" stroke="var(--ref)" stroke-width="2.4"/>`;
+  g+='</g>';const x=q.x;if(x>10**XMIN&&x<10**XMAX){g+=`<circle cx="${X(x)}" cy="${Y(E3(x))}" r="4.5" fill="var(--ac)"/><circle cx="${X(x)}" cy="${Y(E2(x))}" r="4.5" fill="var(--ref)"/>`}
+  s.innerHTML=g;
+  $('capt').innerHTML=`The field multiplied by <i>r</i> and referred to its far-field value, against <i>β</i><sub>0</sub><i>r</i>:
+  <span class="key" style="border-color:var(--ac)"></span>${isE?'<i>E<sub>θ</sub></i>, three terms':'<i>H<sub>θ</sub></i>, three terms'}
+  <span class="key" style="border-color:var(--ref)"></span>${isE?'<i>H<sub>φ</sub></i>, two terms':'<i>E<sub>φ</sub></i>, two terms'}. Dotted: the single terms, which multiplied by <i>r</i> fall as 1, 1/<i>r</i> and 1/<i>r</i><sup>2</sup>. The dashed line is <i>r</i> = <i>λ</i>/2π.`;
+}
+function drawZ(){
+  const s=$('sz'),fr=frame0(s,0,5,e=>['1','10','100','1k','10k','100k'][e]+' Ω');let g=fr.g+`<g clip-path="url(#${fr.cid})">`;const {X,Y}=fr;const eta=376.73;
+  const ZE=x=>eta*Math.hypot(1/x,1-1/(x*x))/Math.hypot(1/x,1), ZH=x=>eta*Math.hypot(1/x,1)/Math.hypot(1/x,1-1/(x*x));
+  g+=`<path d="${pth(X,Y,()=>eta)}" fill="none" stroke="var(--mut)"/><text x="${fr.ml+4}" y="${Y(eta)-5}">η₀ = 377 Ω</text>`;
+  g+=`<path d="${pth(X,Y,x=>eta/x)}" fill="none" stroke="var(--cap)" stroke-dasharray="5 4" stroke-width="1.2"/>`;
+  g+=`<path d="${pth(X,Y,x=>eta*x)}" fill="none" stroke="var(--ind)" stroke-dasharray="5 4" stroke-width="1.2"/>`;
+  g+=`<path d="${pth(X,Y,ZE)}" fill="none" stroke="var(--cap)" stroke-width="2.4"/><path d="${pth(X,Y,ZH)}" fill="none" stroke="var(--ind)" stroke-width="2.4"/>`;
+  g+='</g>';const x=q.x;if(x>10**XMIN&&x<10**XMAX){const z=S.t==='e'?ZE(x):ZH(x);g+=`<circle cx="${X(x)}" cy="${Y(z)}" r="5" fill="${S.t==='e'?'var(--cap)':'var(--ind)'}" stroke="var(--bg)" stroke-width="1.5"/>`}
+  s.innerHTML=g;
+}
+function readouts(){
+  $('oLam').textContent=fmtLen(q.lam);$('oB').textContent=fmtLen(q.lam/(2*Math.PI));$('oX').textContent=q.x<1e-3?q.x.toExponential(2).replace('e-','·10⁻').replace(/⁻(\d+)/,(m,p)=>'⁻'+p.split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')):sig(q.x);
+  $('oZ').textContent=fmtOhm(q.Z)+', '+sig(q.Zph*180/Math.PI,2)+'°';
+  const isE=S.t==='e';$('lE').innerHTML=isE?'|<i>E<sub>θ</sub></i>|':'|<i>E<sub>φ</sub></i>|';$('lH').innerHTML=isE?'|<i>H<sub>φ</sub></i>|':'|<i>H<sub>θ</sub></i>|';
+  $('oE').textContent=sig(20*L10(q.E*1e6),3)+' dBμV/m';$('oH').textContent=sig(20*L10(q.H*1e6),3)+' dBμA/m';
+  $('oEf').textContent=dB(20*L10(q.Ef/q.E));$('oHf').textContent=dB(20*L10(q.Hf/q.H));
+  const x=q.x;let t;
+  if(x<0.3)t=`<i>r</i> = ${fmtLen(S.r)} is ${sig(1/x)} times closer than <i>λ</i>/2π: <b>near field</b>. The ${isE?'electric':'magnetic'} field dominates, the wave impedance is ${fmtOhm(q.Z)}, ${isE?'far above':'far below'} <i>η</i><sub>0</sub>, and the far-field formulas are useless.`;
+  else if(x<3)t=`<i>r</i> = ${fmtLen(S.r)} is in the <b>transition region</b> (<i>β</i><sub>0</sub><i>r</i> = ${sig(x)}): neither approximation is exact; the far-field formula is off by ${sig(Math.abs(20*L10(q.Ef/q.E)),2)} dB for <i>E</i> and ${sig(Math.abs(20*L10(q.Hf/q.H)),2)} dB for <i>H</i>.`;
+  else t=`<i>r</i> = ${fmtLen(S.r)} is ${sig(x)} times <i>λ</i>/2π: <b>far field</b>. The wave is plane, <i>E</i>/<i>H</i> = ${fmtOhm(q.Z)} ≈ <i>η</i><sub>0</sub>, and the field falls as 1/<i>r</i>.`;
+  $('oVer').innerHTML=t;
+  $('capmap').innerHTML=`Meridian plane around the ${isE?'wire':'loop'}, ±1.5 <i>λ</i> = ±${fmtLen(1.5*q.lam)} at ${fmtF(S.f)}. Color: instantaneous ${isE?'<i>E<sub>θ</sub></i>':'<i>H<sub>θ</sub></i>'} times <i>β</i><sub>0</sub><i>r</i>, red positive and blue negative. Dashed: <i>r</i> = <i>λ</i>/2π.`;
+}
+function render(){q=fields(S.t,S.f,S.r,src());readouts();drawMapOverlay();drawTerms();drawZ();drawMap()}
+function sync(){$('styp').value=S.t;$('iI').value=S.I;$('isz').value=S.sz;$('lsz').innerHTML=S.t==='e'?'Length <i>ℓ</i> [cm]':'Loop area <i>A</i> [cm²]';
+  $('if').value=f2s(S.f);$('of').textContent=fmtF(S.f);$('ir').value=r2s(S.r);$('or').textContent=fmtLen(S.r)}
+function setPreset(k){S={...PRE[k]};sync();render()}
+const custom=()=>{$('spre').value='custom'};
+$('spre').addEventListener('change',e=>{if(e.target.value!=='custom')setPreset(e.target.value)});
+$('styp').addEventListener('change',e=>{S.t=e.target.value;custom();sync();render()});
+$('iI').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(v>0)S.I=v;custom();sync();render()});
+$('isz').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(v>0)S.sz=v;custom();sync();render()});
+$('if').addEventListener('input',e=>{S.f=s2f(+e.target.value);$('of').textContent=fmtF(S.f);custom();render()});
+$('ir').addEventListener('input',e=>{S.r=s2r(+e.target.value);$('or').textContent=fmtLen(S.r);custom();render()});
+function tick(ts){if(last===null)last=ts;const dt=ts-last;last=ts;if(playing){ph+=dt/1000*2*Math.PI/2.5;drawMap()}requestAnimationFrame(tick)}
+$('bplay').addEventListener('click',()=>{playing=!playing;$('bplay').textContent=playing?'Pause':'Play'});
+const mq=matchMedia('(prefers-reduced-motion: reduce)');if(mq.matches){playing=false;$('bplay').textContent='Play'}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{pickColors();drawMap()});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{prepMap();render()},80)});
+pickColors();setPreset('m3');requestAnimationFrame(tick);
+
+</script>
+</body>
+</html>
