@@ -10,6 +10,7 @@ Each folder holds one page, a single self-contained HTML file that also works of
 | 5 | Reflections on a transmission line | `riflessioni-linea/` |
 | 7 | Crosstalk in the time domain | `diafonia-tempo/` |
 | 11 | Peak, quasi-peak and average detectors | `rivelatori/` |
+| 17 | Shielding effectiveness of a plate | `schermatura/` |
 
 The folder `virtual-lab/` holds four emulated measurement benches (spectrum analyzer, conducted
 emission, crosstalk, radiated emission), each a single HTML page, with the worksheet for the students.
