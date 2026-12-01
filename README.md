@@ -10,6 +10,9 @@ Each folder holds one page, a single self-contained HTML file that also works of
 | 5 | Reflections on a transmission line | `riflessioni-linea/` |
 | 11 | Peak, quasi-peak and average detectors | `rivelatori/` |
 
+The folder `virtual-lab/` holds four emulated measurement benches (spectrum analyzer, conducted
+emission, crosstalk, radiated emission), each a single HTML page, with the worksheet for the students.
+
 The folder `codes/` holds the MATLAB scripts of the notes, grouped by chapter; Appendix A of the
 notes lists them with the numbers used in the text (Listing A.n). The button *Code* of this page
 downloads everything as one zip archive.

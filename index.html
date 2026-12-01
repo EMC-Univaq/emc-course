@@ -34,6 +34,9 @@ li p{margin:0;font-size:15px}
 <h1>Electromagnetic Compatibility: interactive figures</h1>
 <p>Companions to the course notes <i>Electromagnetic Compatibility</i>, Università degli Studi dell'Aquila, laurea magistrale in Electrical Engineering. Each page is a figure of the notes that you can change: the QR code next to it in the PDF leads here.</p>
 <ol id="list"></ol>
+<h2 style="font:500 26px/1.2 Spectral,Georgia,serif;margin:36px 0 6px">Virtual laboratory</h2>
+<p>Four emulated measurement benches with the same spectrum analyzer and EMI receiver. Each comes with a worksheet; start from bench 0.</p>
+<ol id="lab"></ol>
 <p class="foot">The MATLAB scripts of the notes (Appendix A) are in the folder <a href="https://github.com/EMC-Univaq/emc-course/tree/main/codes" style="font-size:14px">codes</a> of the repository.</p>
 <p class="foot">Each page is a single file and also works offline. Text and figures: CC BY 4.0. Code: MIT.</p>
 </div>
@@ -44,6 +47,13 @@ const A=[
  {ch:'5',href:'riflessioni-linea/',t:'Reflections on a transmission line',d:'The lattice diagram drawn while the wave travels, the voltage at the two ends, the peak at a motor against the cable length.'},
  {ch:'11',href:'rivelatori/',t:'Peak, quasi-peak and average detectors',d:'The quasi-peak capacitor charging impulse after impulse, the three readings against the repetition rate, the verdict against the limit.'}
 ];
+const L=[
+ {ch:'0',href:'virtual-lab/EMC_Virtual_Lab_Spectrum_Analyser.html',sh:'virtual-lab/Lab_sheet_0_Spectrum_analyser.pdf',t:'Spectrum analyzer',d:'A signal generator on the analyzer: span, RBW, noise, sweep time, mixer overload and detectors on known signals.'},
+ {ch:'1',href:'virtual-lab/EMC_Virtual_Lab_Conducted_Emission.html',sh:'virtual-lab/Lab_sheet_1_Conducted_emission.pdf',t:'Conducted emission',d:'A switching converter behind a LISN, with its mains filter, against the CISPR limits.'},
+ {ch:'2',href:'virtual-lab/EMC_Virtual_Lab_Crosstalk.html',sh:'virtual-lab/Lab_sheet_2_Crosstalk.pdf',t:'Crosstalk',d:'Two neighboring circuits (ribbon cable, two wires over a plane, shielded wire) measured with a tracking generator.'},
+ {ch:'3',href:'virtual-lab/EMC_Virtual_Lab_Radiated_Emission.html',sh:'virtual-lab/Lab_sheet_3_Radiated_emission.pdf',t:'Radiated emission',d:'A digital board with its cable on a test site, with antenna, preamplifier and cable.'}
+];
+document.getElementById('lab').innerHTML=L.map(a=>`<li><span class="ch">${a.ch}</span><a href="${a.href}">${a.t}</a><p>${a.d} <a href="${a.sh}" style="font-size:15px;font-weight:500">Worksheet (PDF)</a></p></li>`).join('');
 document.getElementById('list').innerHTML=A.map(a=>`<li><span class="ch">${a.ch}</span><a href="${a.href}">${a.t}</a><p>${a.d}</p></li>`).join('');
 }
 </script>
