@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The height scan on a test site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same voice and type as the other pages of the notes: Spectral + Inter, white and ink,
+   ultramarine for the exact line, ink dashed for the low-frequency model of Chapter 7. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--ac:light-dark(#1d2bd8,#8f9bff);--ind:light-dark(#0f7a6c,#5fd3c2);--cap:light-dark(#b4560a,#f0a35e);--ci:light-dark(#7a2c86,#d79be0);--ref:light-dark(#c8283f,#ff7a8a);
+--rule:light-dark(#e2e2e8,#262838);--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625);--band:light-dark(rgba(29,43,216,.08),rgba(143,155,255,.14))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:78ch}
+.lede i,.note i,.ro i,.cap i,label i,h2 i,.verdict i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#fgeo{height:270px}#fh{height:300px}#fm{height:240px}#fr{height:220px}.tabs{display:flex;gap:6px}.tabs button{flex:1}.tabs button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 16px}
+.key{display:inline-block;width:22px;height:0;border-top:2.4px solid;vertical-align:middle;margin:0 4px 0 8px}
+aside{display:flex;flex-direction:column;gap:14px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:var(--panel);padding:14px;border-radius:6px}
+.ro div{display:flex;flex-direction:column}
+.ro span{font-size:13px;color:var(--mut)}
+.ro b{font:500 20px/1.2 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .wide{grid-column:1/-1}
+.verdict{font-size:14px;padding:10px 12px;border-radius:6px;background:var(--band)}
+.verdict.bad{background:light-dark(rgba(200,40,63,.10),rgba(255,122,138,.16))}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;accent-color:var(--ac);margin:0}
+input[type=number]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid2 label{flex-direction:column;gap:3px;font-weight:500;font-size:13px}
+.chk{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:400}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:500 14px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);min-width:92px}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:6px 0 2px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:90ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+.note p{margin:0 0 8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){#fh{height:280px}.duo{grid-template-columns:minmax(0,1fr)}.ro b{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>The height scan on a test site</h1>
+<p class="lede">Companion to Chapter 15, <i>Measurements of Radiated Emissions</i>. On a test site the antenna receives two rays, the direct one and the one reflected by the ground plane, and their sum changes with the height of the antenna. A reading at one height could miss the emission by any amount, which is why the standards scan the antenna from 1 to 4 m and keep the maximum. Watch the scan, then see what the plane does to the comparison between a measurement at 3 m and one at 10 m.</p>
+
+<div class="main">
+<div>
+  <div class="fig" id="fgeo"><svg id="sgeo" aria-label="The site, the two rays and the antenna on its mast"></svg></div>
+  <div class="btns" style="margin-top:6px"><button class="pri" id="bplay">Scan</button>
+    <input type="range" id="ihr" min="0" max="1000" style="flex:1;min-width:140px" aria-label="Height of the receiving antenna"><output id="ohr" style="min-width:64px;text-align:right;font-variant-numeric:tabular-nums"></output></div>
+  <p class="cap">The source at height <i>h<sub>t</sub></i> above the plane and its image below it, the antenna at height <i>h<sub>r</sub></i> at the distance <i>d</i>: the direct ray <i>r</i><sub>1</sub> and the reflected ray <i>r</i><sub>2</sub>, which leaves from the image. Their difference in path, in wavelengths, decides whether they add or cancel.</p>
+  <div class="fig" id="fh"><svg id="sh" aria-label="Field against antenna height"></svg></div>
+  <p class="cap">The field along the scan at the chosen frequency:
+  <span class="key" style="border-color:var(--ac)"></span>at <i>d</i>
+  <span class="key" style="border-color:var(--ind)"></span>at the comparison distance <i>d</i>′
+  <span class="key" style="border-top-style:dotted;border-color:var(--ink);border-top-width:2px"></span>the direct ray alone at <i>d</i>. The shaded band is the scan; the dots are the maxima it finds.</p>
+  <div class="duo">
+    <div><div class="fig" id="fm"><svg id="sm" aria-label="Maximum of the scan against frequency"></svg></div>
+      <p class="cap">The maximum of the scan against frequency, at <i>d</i> (blue) and at <i>d</i>′ (green).</p></div>
+    <div><div class="fig" id="fr"><svg id="sr" aria-label="Ratio between the two maxima against frequency"></svg></div>
+      <p class="cap">The ratio between the two maxima, against the 20 log<sub>10</sub>(<i>d</i>′/<i>d</i>) of free space (dashed), as in Fig. 15.37.</p></div>
+  </div>
+</div>
+
+<aside>
+  <div class="ro">
+    <div><span>Maximum at <i>d</i></span><b id="oM1">–</b></div>
+    <div><span>Maximum at <i>d</i>′</span><b id="oM2">–</b></div>
+    <div><span>Ratio of the maxima</span><b id="oRat">–</b></div>
+    <div><span>Free space would give</span><b id="oFs">–</b></div>
+    <div><span>Excursion along the scan</span><b id="oExc">–</b></div>
+    <div><span>At the present height</span><b id="oNow">–</b></div>
+    <div><span>Path difference <i>r</i><sub>2</sub> − <i>r</i><sub>1</sub></span><b id="oDr">–</b></div>
+    <div><span>Wavelength</span><b id="oLam">–</b></div>
+  </div>
+  <div class="verdict" id="oVer">–</div>
+
+  <div><h2>Case</h2><select id="spre" aria-label="Case">
+    <option value="fig">Fig. 15.35: source at 1 m, antenna at 3 m, 200 MHz</option>
+    <option value="e30">Exercise 15.4: 3 m against 10 m at 30 MHz</option>
+    <option value="e100">Exercise 15.4 at 100 MHz</option>
+    <option value="e300">Exercise 15.4 at 300 MHz</option>
+    <option value="dip">Where 3 m and 10 m differ least, 342 MHz</option>
+    <option value="vert">Vertical polarization at 180 MHz</option>
+    <option value="anech">The same site fully anechoic, no reflection</option>
+    <option value="custom">Your own</option></select></div>
+
+  <div><h2>Source and polarization</h2>
+    <select id="spol" aria-label="Polarization"><option value="h">Horizontal: horizontal dipole, Γ = −1</option><option value="v">Vertical: vertical dipole, Γ = +1</option></select>
+    <label for="if"><span>Frequency <i>f</i></span><output id="of"></output></label><input type="range" id="if" min="0" max="1000">
+    <label for="iht"><span>Source height <i>h<sub>t</sub></i></span><output id="oht"></output></label><input type="range" id="iht" min="10" max="300" step="5">
+    <div class="grid2"><label><span>Current <i>I</i> [μA]</span><input type="number" id="iI" step="1" min="0.001"></label>
+    <label><span>Length <i>ℓ</i> [cm]</span><input type="number" id="il" step="1" min="0.1"></label></div></div>
+
+  <div><h2>Site</h2>
+    <div class="grid2"><label><span>Distance <i>d</i> [m]</span><input type="number" id="id" step="1" min="0.5"></label>
+    <label><span>Comparison <i>d</i>′ [m]</span><input type="number" id="id2" step="1" min="0.5"></label>
+    <label><span>Scan from [m]</span><input type="number" id="ih0" step="0.5" min="0.1"></label>
+    <label><span>to [m]</span><input type="number" id="ih1" step="0.5" min="0.2"></label></div>
+    <label for="ig"><span>Reflection of the plane |Γ|</span><output id="og"></output></label><input type="range" id="ig" min="0" max="100"></div>
+</aside>
+</div>
+
+<div class="note">
+<p><b>What to try.</b> At 200 MHz, with the source at 1 m and the antenna at 3 m, the level along the scan swings from about 5 dB above the direct ray to 11 dB below it; at 800 MHz two maxima fall inside the scan and the minima go below −14 dB (Fig. 15.35). In Exercise 15.4 the maximum at 3 m and the one at 10 m differ by 13.9 dB at 30 MHz, 11.8 dB at 100 MHz and 9.5 dB at 300 MHz, never by the 10.5 dB of the 1/<i>r</i> law: at 30 MHz and 10 m the reflected ray nearly cancels the direct one over the whole scan. In vertical polarization the ratio wanders more, down to about 3 dB near 180 MHz. Take the reflection away and the ratio is 10.5 dB at every frequency.</p>
+<p><b>The model.</b> The two-ray model of Section 15.12.1, eq. (15.12.1), with the far field of a Hertzian dipole of moment <i>Iℓ</i>, as in the solution of Exercise 15.4: for horizontal polarization |<i>E</i>| = (60π<i>Iℓ</i>/<i>λ</i>)|e<sup>−j<i>β</i><sub>0</sub><i>r</i><sub>1</sub></sup>/<i>r</i><sub>1</sub> − |Γ|e<sup>−j<i>β</i><sub>0</sub><i>r</i><sub>2</sub></sup>/<i>r</i><sub>2</sub>|, for vertical polarization (60π<i>Iℓ</i>/<i>λ</i>)<i>d</i><sup>2</sup>|e<sup>−j<i>β</i><sub>0</sub><i>r</i><sub>1</sub></sup>/<i>r</i><sub>1</sub><sup>3</sup> + |Γ|e<sup>−j<i>β</i><sub>0</sub><i>r</i><sub>2</sub></sup>/<i>r</i><sub>2</sub><sup>3</sup>|, with <i>r</i><sub>1,2</sub> = √(<i>d</i><sup>2</sup> + (<i>h<sub>r</sub></i> ∓ <i>h<sub>t</sub></i>)<sup>2</sup>). Near the bottom of the band, at 3 m, neither the 1/<i>r</i> rays nor the far field of the dipole are strictly legitimate, as the chapter warns.</p>
+</div>
+</div>
+<script>
+"use strict";
+const C0=299792458;
+// field of a horizontal (pol 'h', Gamma = -g) or vertical (pol 'v', Gamma = +g) Hertzian dipole of moment Il [A m]
+// at height ht, seen by an antenna at height hr and horizontal distance d over a plane; g = |Gamma| (1 = perfect conductor)
+function field(pol,f,Il,ht,hr,d,g){const lam=C0/f,b=2*Math.PI/lam,r1=Math.hypot(d,hr-ht),r2=Math.hypot(d,hr+ht),k=60*Math.PI*Il/lam;
+  let re,im,ed;
+  if(pol==='h'){re=Math.cos(b*r1)/r1-g*Math.cos(b*r2)/r2;im=-Math.sin(b*r1)/r1+g*Math.sin(b*r2)/r2;ed=k/r1}
+  else{const d2=d*d;re=d2*(Math.cos(b*r1)/r1**3+g*Math.cos(b*r2)/r2**3);im=d2*(-Math.sin(b*r1)/r1**3-g*Math.sin(b*r2)/r2**3);ed=k*d2/r1**3}
+  return{E:k*Math.hypot(re,im),Ed:ed,r1,r2}}
+function scan(pol,f,Il,ht,d,g,h0=1,h1=4,n=601){let best={E:-1,hr:0};const pts=[];for(let i=0;i<n;i++){const hr=h0+(h1-h0)*i/(n-1);const q=field(pol,f,Il,ht,hr,d,g);pts.push([hr,q.E,q.Ed]);if(q.E>best.E)best={E:q.E,hr}}return{best,pts}}
+
+
+const $=id=>document.getElementById(id);
+const L10=Math.log10;
+const sig=(v,d=3)=>{if(!isFinite(v))return'∞';const s=Number(v.toPrecision(d));return s.toLocaleString('en',{maximumSignificantDigits:d})};
+const fmtF=f=>f>=1e9?sig(f/1e9)+' GHz':sig(f/1e6)+' MHz';
+const dBu=E=>20*L10(Math.max(E,1e-30)*1e6);
+const FMIN=L10(30e6),FMAX=9,s2f=s=>10**(FMIN+(FMAX-FMIN)*s/1000),f2s=f=>Math.round((L10(f)-FMIN)/(FMAX-FMIN)*1000);
+const BASE={pol:'h',f:200e6,ht:1,I:50,l:10,d:3,d2:10,h0:1,h1:4,g:1};
+const PRE={fig:{...BASE},e30:{...BASE,f:30e6},e100:{...BASE,f:100e6},e300:{...BASE,f:300e6},dip:{...BASE,f:342e6},vert:{...BASE,pol:'v',f:178e6},anech:{...BASE,f:100e6,g:0}};
+let S,hr=2.5,playing=false,last=null,dir=1,fcurve=null;
+const Il=()=>S.I*1e-6*S.l*1e-2;
+const F=(f,h,d)=>field(S.pol,f,Il(),S.ht,h,d,S.g);
+const best=(f,d,n=401)=>scan(S.pol,f,Il(),S.ht,d,S.g,S.h0,S.h1,n).best;
+function computeF(){fcurve=[];for(let i=0;i<=300;i++){const f=10**(FMIN+(FMAX-FMIN)*i/300);const a=best(f,S.d),b=best(f,S.d2);fcurve.push([f,dBu(a.E),dBu(b.E)])}}
+function drawGeo(){
+  const s=$('sgeo'),W=s.clientWidth,H=s.clientHeight,xm=70;
+  const span=Math.max(S.d,1)*1.12,hmax=Math.max(S.h1,S.ht)*1.08;
+  const sy=(H-44)/(hmax+S.ht*1.15),sx=(W-xm-120)/span,yg=16+hmax*sy,sc=sy,X=x=>xm+x*sx,Y=y=>yg-y*sy;
+  const xs=X(0),xa=X(S.d);
+  let g=`<rect x="0" y="${yg}" width="${W}" height="${H-yg}" fill="var(--panel)"/><line x1="0" x2="${W}" y1="${yg}" y2="${yg}" stroke="var(--mut)" stroke-width="2"/>`;
+  g+=`<text x="${W-6}" y="${yg+16}" text-anchor="end">ground plane, |Γ| = ${sig(S.g,2)}</text><text x="${W-6}" y="${H-6}" text-anchor="end">distances and heights not to the same scale</text>`;
+  // scan band on mast
+  g+=`<line x1="${xa}" x2="${xa}" y1="${yg}" y2="${Y(Math.max(S.h1,hr))-6}" stroke="var(--mut)" stroke-width="3"/><rect x="${xa-5}" y="${Y(S.h1)}" width="10" height="${(S.h1-S.h0)*sc}" fill="var(--band)" stroke="var(--ac)" stroke-dasharray="3 3"/>`;
+  // image
+  const yi=yg+S.ht*sc;g+=`<line x1="${xs}" x2="${xs}" y1="${yg}" y2="${yi}" stroke="var(--mut)" stroke-dasharray="3 3"/>`;
+  // rays
+  const ya=Y(hr),yt=Y(S.ht);
+  const xr=xs+(xa-xs)*S.ht/(S.ht+hr); // reflection point
+  g+=`<line x1="${xs}" y1="${yt}" x2="${xa}" y2="${ya}" stroke="var(--ac)" stroke-width="2.4"/>`;
+  g+=`<polyline points="${xs},${yt} ${xr},${yg} ${xa},${ya}" fill="none" stroke="var(--ind)" stroke-width="2.2" opacity="${0.3+0.7*S.g}"/>`;
+  g+=`<line x1="${xr}" y1="${yg}" x2="${xs}" y2="${yi}" stroke="var(--ind)" stroke-dasharray="4 4" opacity="${0.25+0.5*S.g}"/>`;
+  // source and image
+  const dip=(x,y,neg,op)=>S.pol==='h'?`<line x1="${x-12}" x2="${x+12}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="4" opacity="${op}"/>`:`<line x1="${x}" x2="${x}" y1="${y-12}" y2="${y+12}" stroke="var(--ink)" stroke-width="4" opacity="${op}"/>`;
+  g+=dip(xs,yt,false,1)+dip(xs,yi,true,0.35)+`<text x="${xs+16}" y="${yt-8}" class="lab">source, h<tspan baseline-shift="sub" font-size="9">t</tspan> = ${sig(S.ht)} m</text><text x="${xs+16}" y="${yi+4}">image${S.pol==='h'?', current reversed':''}</text>`;
+  // antenna
+  g+=`<g><line x1="${xa-14}" x2="${xa+14}" y1="${ya}" y2="${ya}" stroke="var(--ac)" stroke-width="4"/><circle cx="${xa}" cy="${ya}" r="4" fill="var(--ac)"/></g>`;
+  g+=`<text x="${xa+18}" y="${ya+4}" class="lab">h<tspan baseline-shift="sub" font-size="9">r</tspan> = ${sig(hr)} m</text>`;
+  g+=`<text x="${(xs+xa)/2}" y="${yg+34}" text-anchor="middle">d = ${sig(S.d)} m</text>`;
+  g+=`<text x="${(xs+xa)/2}" y="${Math.min(yt,ya)-12}" text-anchor="middle" fill="var(--ac)">r₁</text><text x="${xr+8}" y="${yg-6}" fill="var(--ind)">r₂</text>`;
+  s.innerHTML=g;
+}
+function axesY(s,x0,x1,ylo,yhi,xlab,ylab,logx){const W=s.clientWidth,H=s.clientHeight,ml=52,mr=10,mt=8,mb=28,w=W-ml-mr,h=H-mt-mb;
+  const X=x=>ml+((logx?L10(x):x)-x0)/(x1-x0)*w,Y=v=>mt+(yhi-Math.max(ylo,Math.min(yhi,v)))/(yhi-ylo)*h;
+  let g=`<rect x="${ml}" y="${mt}" width="${w}" height="${h}" fill="none" stroke="var(--rule)"/>`;
+  xlab.forEach(([v,t])=>g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${mt}" y2="${mt+h}" stroke="var(--grid)"/><text x="${X(v)}" y="${mt+h+16}" text-anchor="middle">${t}</text>`);
+  const st=(yhi-ylo)>40?10:5;for(let v=Math.ceil(ylo/st)*st;v<=yhi;v+=st)g+=`<line x1="${ml}" x2="${ml+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${ml-5}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  g+=`<text x="${ml+4}" y="${mt+13}" class="lab">${ylab}</text>`;return{g,X,Y,ml,mt,w,h}}
+function drawH(){
+  const s=$('sh'),hmin=Math.max(0.1,S.h0-0.5),hmax=S.h1+0.5,n=400,A=[],B=[],Dd=[];
+  for(let i=0;i<=n;i++){const h=hmin+(hmax-hmin)*i/n;const a=F(S.f,h,S.d),b=F(S.f,h,S.d2);A.push([h,dBu(a.E)]);B.push([h,dBu(b.E)]);Dd.push([h,dBu(a.Ed)])}
+  const all=[...A,...B,...Dd].map(p=>p[1]);let yhi=Math.ceil((Math.max(...all)+4)/5)*5,ylo=Math.floor((Math.min(...all)-4)/5)*5;ylo=Math.max(ylo,yhi-60);
+  const xl=[];for(let h=Math.ceil(hmin);h<=hmax;h++)xl.push([h,h+' m']);
+  const a=axesY(s,hmin,hmax,ylo,yhi,xl,'dBμV/m',false);let g=a.g;
+  g+=`<rect x="${a.X(S.h0)}" y="${a.mt}" width="${a.X(S.h1)-a.X(S.h0)}" height="${a.h}" fill="var(--band)"/>`;
+  const P=arr=>'M'+arr.map(p=>a.X(p[0]).toFixed(1)+' '+a.Y(p[1]).toFixed(1)).join('L');
+  g+=`<path d="${P(Dd)}" fill="none" stroke="var(--ink)" stroke-dasharray="1.5 3" stroke-width="2"/><path d="${P(B)}" fill="none" stroke="var(--ind)" stroke-width="2"/><path d="${P(A)}" fill="none" stroke="var(--ac)" stroke-width="2.4"/>`;
+  const b1=best(S.f,S.d,1201),b2=best(S.f,S.d2,1201);
+  g+=`<circle cx="${a.X(b1.hr)}" cy="${a.Y(dBu(b1.E))}" r="5" fill="var(--ac)"/><circle cx="${a.X(b2.hr)}" cy="${a.Y(dBu(b2.E))}" r="5" fill="var(--ind)"/>`;
+  const now=F(S.f,hr,S.d);g+=`<line x1="${a.X(hr)}" x2="${a.X(hr)}" y1="${a.mt}" y2="${a.mt+a.h}" stroke="var(--ac)" opacity=".5"/><circle cx="${a.X(hr)}" cy="${a.Y(dBu(now.E))}" r="4" fill="var(--bg)" stroke="var(--ac)" stroke-width="2"/>`;
+  g+=`<text x="${a.ml+a.w-4}" y="${a.mt+a.h+16+0}" text-anchor="end"></text>`;
+  s.innerHTML=g;
+}
+const FL=[[30e6,'30 MHz'],[100e6,'100 MHz'],[300e6,'300 MHz'],[1e9,'1 GHz']];
+function drawM(){const s=$('sm');const all=fcurve.flatMap(c=>[c[1],c[2]]);const yhi=Math.ceil((Math.max(...all)+3)/10)*10,ylo=Math.floor((Math.min(...all)-3)/10)*10;
+  const a=axesY(s,FMIN,FMAX,ylo,yhi,FL,'dBμV/m',true);let g=a.g;const P=k=>'M'+fcurve.map(c=>a.X(c[0]).toFixed(1)+' '+a.Y(c[k]).toFixed(1)).join('L');
+  g+=`<path d="${P(2)}" fill="none" stroke="var(--ind)" stroke-width="2"/><path d="${P(1)}" fill="none" stroke="var(--ac)" stroke-width="2.2"/><line x1="${a.X(S.f)}" x2="${a.X(S.f)}" y1="${a.mt}" y2="${a.mt+a.h}" stroke="var(--ac)" opacity=".5"/>`;s.innerHTML=g}
+function drawR(){const s=$('sr');const rs=fcurve.map(c=>c[1]-c[2]);const fs=20*L10(S.d2/S.d);
+  const yhi=Math.ceil((Math.max(...rs,fs)+2)/2)*2,ylo=Math.floor((Math.min(...rs,fs)-2)/2)*2;
+  const a=axesY(s,FMIN,FMAX,ylo,yhi,FL,'dB',true);let g=a.g;
+  g+=`<line x1="${a.ml}" x2="${a.ml+a.w}" y1="${a.Y(fs)}" y2="${a.Y(fs)}" stroke="var(--ink)" stroke-dasharray="6 4"/>`;
+  g+=`<path d="M${fcurve.map((c,i)=>a.X(c[0]).toFixed(1)+' '+a.Y(rs[i]).toFixed(1)).join('L')}" fill="none" stroke="var(--ref)" stroke-width="2.2"/>`;
+  const r=dBu(best(S.f,S.d,1201).E)-dBu(best(S.f,S.d2,1201).E);g+=`<circle cx="${a.X(S.f)}" cy="${a.Y(r)}" r="4.5" fill="var(--ref)"/>`;s.innerHTML=g}
+function readouts(){
+  const b1=best(S.f,S.d,1201),b2=best(S.f,S.d2,1201),r=dBu(b1.E)-dBu(b2.E),fs=20*L10(S.d2/S.d);
+  $('oM1').innerHTML=sig(dBu(b1.E),3)+' dBμV/m<br><small style="font:13px Inter,sans-serif;color:var(--mut)">at '+sig(b1.hr,3)+' m, d = '+sig(S.d)+' m</small>';$('oM2').innerHTML=sig(dBu(b2.E),3)+' dBμV/m<br><small style="font:13px Inter,sans-serif;color:var(--mut)">at '+sig(b2.hr,3)+' m, d′ = '+sig(S.d2)+' m</small>';
+  $('oRat').textContent=sig(r,3)+' dB';$('oFs').textContent=sig(fs,3)+' dB';
+  const pts=scan(S.pol,S.f,Il(),S.ht,S.d,S.g,S.h0,S.h1,801).pts;let mx=-1e9,mn=1e9;pts.forEach(p=>{const v=20*L10(p[1]/p[2]);mx=Math.max(mx,v);mn=Math.min(mn,v)});
+  $('oExc').textContent=`${mx>0?'+':''}${sig(mx,2)} to ${sig(mn,2)} dB`;
+  const q=F(S.f,hr,S.d),lam=C0/S.f;$('oNow').textContent=sig(dBu(q.E),3)+' dBμV/m';
+  $('oDr').innerHTML=sig(q.r2-q.r1,3)+' m<br><small style="font:13px Inter,sans-serif;color:var(--mut)">'+sig((q.r2-q.r1)/lam,2)+' wavelengths</small>';$('oLam').textContent=sig(lam,3)+' m';
+  let t=`The scan at ${sig(S.d)} m finds its maximum at ${sig(b1.hr,3)} m. `;
+  const e=r-fs;t+=Math.abs(e)<0.5?`Between ${sig(S.d)} and ${sig(S.d2)} m the maxima differ by ${sig(r,3)} dB, as the 1/<i>r</i> law says.`:`Between ${sig(S.d)} and ${sig(S.d2)} m the maxima differ by ${sig(r,3)} dB instead of ${sig(fs,3)}: referring one measurement to the other distance with the 1/<i>r</i> law would be wrong by ${sig(Math.abs(e),2)} dB.`;
+  if(mx-mn>10)t+=` Along the scan the level swings by ${sig(mx-mn,2)} dB: a reading at a fixed height could miss the emission by that much.`;
+  $('oVer').innerHTML=t;
+}
+function drawNow(){drawGeo();drawH();readouts();$('ohr').textContent=sig(hr,3)+' m';$('ihr').value=Math.round((hr-S.h0)/(S.h1-S.h0)*1000)}
+function render(){computeF();drawGeo();drawH();drawM();drawR();readouts();$('ohr').textContent=sig(hr,3)+' m'}
+function sync(){$('spol').value=S.pol;$('if').value=f2s(S.f);$('of').textContent=fmtF(S.f);$('iht').value=Math.round(S.ht*100);$('oht').textContent=sig(S.ht)+' m';
+  $('iI').value=S.I;$('il').value=S.l;$('id').value=S.d;$('id2').value=S.d2;$('ih0').value=S.h0;$('ih1').value=S.h1;$('ig').value=Math.round(S.g*100);$('og').textContent=sig(S.g,2)}
+function setPreset(k){S={...PRE[k]};hr=Math.max(S.h0,Math.min(S.h1,best(S.f,S.d,1201).hr));sync();render();$('ihr').value=Math.round((hr-S.h0)/(S.h1-S.h0)*1000)}
+const custom=()=>{$('spre').value='custom'};
+let pend=false;const later=()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;render()})};
+$('spre').addEventListener('change',e=>{if(e.target.value!=='custom')setPreset(e.target.value)});
+$('spol').addEventListener('change',e=>{S.pol=e.target.value;custom();later()});
+let pf=false;$('if').addEventListener('input',e=>{S.f=s2f(+e.target.value);$('of').textContent=fmtF(S.f);custom();if(pf)return;pf=true;requestAnimationFrame(()=>{pf=false;drawGeo();drawH();drawM();drawR();readouts()})});
+$('iht').addEventListener('input',e=>{S.ht=+e.target.value/100;$('oht').textContent=sig(S.ht)+' m';custom();later()});
+$('ig').addEventListener('input',e=>{S.g=+e.target.value/100;$('og').textContent=sig(S.g,2);custom();later()});
+const num=(id,k,min)=>$(id).addEventListener('change',e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>=min)S[k]=v;if(S.h1<=S.h0)S.h1=S.h0+0.5;hr=Math.max(S.h0,Math.min(S.h1,hr));custom();sync();later()});
+num('iI','I',1e-3);num('il','l',0.1);num('id','d',0.5);num('id2','d2',0.5);num('ih0','h0',0.1);num('ih1','h1',0.2);
+$('ihr').addEventListener('input',e=>{hr=S.h0+(S.h1-S.h0)*(+e.target.value)/1000;if(playing){playing=false;$('bplay').textContent='Scan'}drawNow()});
+function frame(ts){if(!playing)return;if(last===null)last=ts;const dt=ts-last;last=ts;hr+=dir*dt/1000*(S.h1-S.h0)/4;if(hr>=S.h1){hr=S.h1;dir=-1}if(hr<=S.h0){hr=S.h0;dir=1}drawNow();requestAnimationFrame(frame)}
+$('bplay').addEventListener('click',()=>{playing=!playing;$('bplay').textContent=playing?'Pause':'Scan';last=null;if(playing)requestAnimationFrame(frame)});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,80)});
+setPreset('fig');
+
+</script>
+</body>
+</html>

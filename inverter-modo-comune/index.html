@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The inverter and its common-mode voltage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same voice and type as the other pages of the notes: Spectral + Inter, white and ink,
+   ultramarine for the exact line, ink dashed for the low-frequency model of Chapter 7. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--ac:light-dark(#1d2bd8,#8f9bff);--ind:light-dark(#0f7a6c,#5fd3c2);--cap:light-dark(#b4560a,#f0a35e);--ci:light-dark(#7a2c86,#d79be0);--ref:light-dark(#c8283f,#ff7a8a);
+--rule:light-dark(#e2e2e8,#262838);--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625);--band:light-dark(rgba(29,43,216,.08),rgba(143,155,255,.14))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:78ch}
+.lede i,.note i,.ro i,.cap i,label i,h2 i,.verdict i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#fpwm{height:clamp(340px,46vh,440px)}#fenv{height:280px}#fcm{height:240px}.tabs{display:flex;gap:6px}.tabs button{flex:1}.tabs button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 16px}
+.key{display:inline-block;width:22px;height:0;border-top:2.4px solid;vertical-align:middle;margin:0 4px 0 8px}
+aside{display:flex;flex-direction:column;gap:14px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:var(--panel);padding:14px;border-radius:6px}
+.ro div{display:flex;flex-direction:column}
+.ro span{font-size:13px;color:var(--mut)}
+.ro b{font:500 20px/1.2 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .wide{grid-column:1/-1}
+.verdict{font-size:14px;padding:10px 12px;border-radius:6px;background:var(--band)}
+.verdict.bad{background:light-dark(rgba(200,40,63,.10),rgba(255,122,138,.16))}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;accent-color:var(--ac);margin:0}
+input[type=number]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid2 label{flex-direction:column;gap:3px;font-weight:500;font-size:13px}
+.chk{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:400}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:500 14px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);min-width:92px}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:6px 0 2px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:90ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+.note p{margin:0 0 8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){#fpwm{height:360px}.duo{grid-template-columns:minmax(0,1fr)}.ro b{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>The inverter and its common-mode voltage</h1>
+<p class="lede">Companion to Chapter 19, <i>EMC of Variable-Speed Drives</i>. In a two-level bridge each leg connects its output to one rail or the other. The average of the three outputs, the common-mode voltage, cannot be zero: it is a staircase of four levels that jumps by <i>V<sub>dc</sub></i>/3 at every commutation. That staircase lifts the whole motor with respect to earth, and its edges drive a current through the capacitance of the cable and of the winding. Watch the modulation, then see what the speed of the devices does to the spectrum and to the current.</p>
+
+<div class="main">
+<div>
+  <div class="fig" id="fpwm"><svg id="spwm" aria-label="Pole voltages and common-mode voltage"></svg></div>
+  <div class="btns" style="margin-top:6px"><button class="pri" id="bplay">Pause</button>
+    <input type="range" id="iph" min="0" max="1000" style="flex:1;min-width:140px" aria-label="Position in the output period"><output id="oph" style="min-width:64px;text-align:right;font-variant-numeric:tabular-nums"></output></div>
+  <p class="cap">Two periods of the carrier, at the position in the output period given by the slider, which moves by itself while the animation runs. Above: the triangular carrier and the three sinusoidal references; then the state of each leg, high when its output is on the positive rail; below, the common-mode voltage <i>v<sub>cm</sub></i> = (<i>v<sub>a</sub></i> + <i>v<sub>b</sub></i> + <i>v<sub>c</sub></i>)/3, eq. (19.2.1), as in Fig. 19.1.</p>
+  <div class="fig" id="fenv"><svg id="senv" aria-label="Spectral envelope of the common-mode voltage"></svg></div>
+  <p class="cap">Spectral envelope of the common-mode voltage, eq. (19.2.3), treated as a trapezoidal train of amplitude <i>V<sub>dc</sub></i>/3 at 3<i>f<sub>sw</sub></i> with duty cycle one half:
+  <span class="key" style="border-color:var(--ac)"></span>with the chosen rise time
+  <span class="key" style="border-top-style:dashed;border-color:var(--ink)"></span>with the other device, for comparison (Fig. 19.2). The shaded band is the conducted band, 150 kHz – 30 MHz.</p>
+  <div class="fig" id="fcm"><svg id="scm" aria-label="Common-mode current against cable length"></svg></div>
+  <p class="cap">The common-mode current at an edge against the length of the cable:
+  <span class="key" style="border-top-style:dashed;border-color:var(--ink)"></span>the lumped estimate (<i>C</i>′<sub><i>cm</i></sub><i>ℓ</i> + <i>C<sub>wf</sub></i>) d<i>v<sub>cm</sub></i>/d<i>t</i>, eq. (19.4.1)
+  <span class="key" style="border-top-style:dotted;border-color:var(--ink);border-top-width:2px"></span>the surge Δ<i>v<sub>cm</sub></i>/<i>Z<sub>cm</sub></i>, eq. (19.4.2)
+  <span class="key" style="border-color:var(--ref)"></span>the one that applies, the smaller as long as the edge is shorter than the round trip 2<i>ℓ</i>/<i>v</i>.</p>
+</div>
+
+<aside>
+  <div class="ro">
+    <div><span>Step Δ<i>v<sub>cm</sub></i> = <i>V<sub>dc</sub></i>/3</span><b id="oStep">–</b></div>
+    <div><span>Levels</span><b id="oLev">–</b></div>
+    <div><span>Corner <i>f</i><sub>1</sub> = 1/π<i>τ</i></span><b id="oF1">–</b></div>
+    <div><span>Corner <i>f</i><sub>2</sub> = 1/π<i>τ<sub>r</sub></i></span><b id="oF2">–</b></div>
+    <div><span>Envelope at 150 kHz</span><b id="oE1">–</b></div>
+    <div><span>Envelope at 30 MHz</span><b id="oE2">–</b></div>
+    <div><span>d<i>v<sub>cm</sub></i>/d<i>t</i></span><b id="oDv">–</b></div>
+    <div><span>Common-mode current</span><b id="oIcm">–</b></div>
+  </div>
+  <div class="verdict" id="oVer">–</div>
+  <div><h2>Case</h2><select id="spre" aria-label="Case">
+    <option value="si">The drive of the chapter: 560 V, 4 kHz, IGBT 100 ns, 30 m</option>
+    <option value="sic">The same drive with silicon carbide, 20 ns</option>
+    <option value="short">IGBT, 3 m of cable</option>
+    <option value="low">Low speed: modulation index 0.2</option>
+    <option value="custom">Your own</option></select></div>
+  <div><h2>Converter</h2>
+    <div class="grid2"><label><span><i>V<sub>dc</sub></i> [V]</span><input type="number" id="iVdc" step="10" min="10"></label>
+    <label><span>Carrier <i>f<sub>sw</sub></i> [kHz]</span><input type="number" id="ifsw" step="1" min="0.5"></label></div>
+    <label for="im"><span>Modulation index <i>m</i></span><output id="om"></output></label><input type="range" id="im" min="0" max="100">
+    <label for="itr"><span>Rise time <i>τ<sub>r</sub></i></span><output id="otr"></output></label><input type="range" id="itr" min="0" max="1000"></div>
+  <div><h2>Cable and motor</h2>
+    <div class="grid2"><label><span>Length <i>ℓ</i> [m]</span><input type="number" id="il" step="1" min="0.1"></label>
+    <label><span><i>C</i>′<sub><i>cm</i></sub> [pF/m]</span><input type="number" id="icp" step="10" min="1"></label>
+    <label><span>Winding <i>C<sub>wf</sub></i> [nF]</span><input type="number" id="icw" step="0.5" min="0"></label>
+    <label><span><i>Z<sub>cm</sub></i> [Ω]</span><input type="number" id="iz" step="1" min="1"></label>
+    <label><span>Velocity [% of <i>c</i><sub>0</sub>]</span><input type="number" id="iv" step="1" min="5" max="100"></label></div></div>
+</aside>
+</div>
+
+<div class="note">
+<p><b>What to try.</b> With <i>V<sub>dc</sub></i> = 560 V each step of the staircase is 187 V: the motor, fed by a balanced three-phase system, is moved with respect to earth by a 187 V staircase some 24 000 times a second. Go from the IGBT, 100 ns, to silicon carbide, 20 ns. Below 3 MHz the envelope does not change at all, because the amplitude of the step and the repetition rate are the same; above, the faster device gains 10 dB at 10 MHz and 14 dB at 30 MHz. For the current at an edge the lumped estimate gives 26 A on 30 m of cable, and 131 A with silicon carbide. Both are wrong: the edge is shorter than the time the cable takes to respond, the converter sees the common-mode impedance of the line, and the current is 187/19 = 9.8 A for either device. Shorten the cable to a few meters and the lumped estimate becomes the right one.</p>
+<p><b>The model.</b> Sine-triangle modulation of a two-level bridge with three references displaced by 120°, as in Fig. 19.1; the edges are drawn vertical in the time plot. The spectrum is the straight-line bound of a trapezoidal train with amplitude <i>V<sub>dc</sub></i>/3, repetition frequency 3<i>f<sub>sw</sub></i>, duty cycle 0.5 and rise time <i>τ<sub>r</sub></i>, Section 19.2.1. The current takes the smaller of the lumped and the surge values when <i>τ<sub>r</sub></i> &lt; 2<i>ℓ</i>/<i>v</i> and the lumped one otherwise, which is the rule of the chapter; the transition between the two is in reality gradual. The cable data are those of the screened four-core cable of Section 19.3: <i>C</i>′<sub><i>cm</i></sub> = 302 pF/m, <i>Z<sub>cm</sub></i> = 19 Ω, <i>v</i> = 1.73·10<sup>8</sup> m/s.</p>
+</div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const L10=Math.log10,C0=299792458;
+const sig=(v,d=3)=>{if(!isFinite(v))return'∞';const s=Number(v.toPrecision(d));return s.toLocaleString('en',{maximumSignificantDigits:d})};
+const fmtF=f=>f>=1e6?sig(f/1e6)+' MHz':f>=1e3?sig(f/1e3)+' kHz':sig(f)+' Hz';
+const fmtT=t=>t>=1e-6?sig(t*1e6)+' µs':sig(t*1e9)+' ns';
+const BASE={Vdc:560,fsw:4e3,m:0.9,tr:100e-9,ell:30,cp:302e-12,cw:5e-9,Z:19,v:0.578,fo:50};
+const PRE={si:{...BASE},sic:{...BASE,tr:20e-9},short:{...BASE,ell:3},low:{...BASE,m:0.2}};
+let S,ph=0.08,playing=true,last=null;
+const s2tr=s=>10**(L10(5e-9)+L10(1e-6/5e-9)*s/1000),tr2s=t=>Math.round((L10(t)-L10(5e-9))/L10(1e-6/5e-9)*1000);
+// ---- PWM ----
+function carrier(t){const x=(t*S.fsw)%1;return x<0.5?-1+4*x:3-4*x} // triangle -1..1, starts at -1
+function legs(t,t0){const w=2*Math.PI*S.fo,c=carrier(t);return[0,1,2].map(k=>S.m*Math.sin(w*(t0+t)-k*2*Math.PI/3)>c?1:0)}
+function drawPWM(){
+  const s=$('spwm'),W=s.clientWidth,H=s.clientHeight,ml=54,mr=10,w=W-ml-mr,T=2/S.fsw,t0=ph/S.fo;
+  const rC=[8,Math.round(H*0.26)],rL=[rC[1]+12,Math.round(H*0.26)],rV=[rL[0]+rL[1]+14,H-(rL[0]+rL[1]+14)-26];
+  const X=t=>ml+t/T*w,n=Math.max(400,Math.round(w*2));
+  let g='';
+  // carrier and references
+  const Yc=v=>rC[0]+(1.15-v)/2.3*rC[1];g+=`<rect x="${ml}" y="${rC[0]}" width="${w}" height="${rC[1]}" fill="none" stroke="var(--rule)"/>`;
+  let p='';for(let k=0;k<=n;k++){const t=T*k/n;p+=(k?'L':'M')+X(t).toFixed(1)+' '+Yc(carrier(t)).toFixed(1)}g+=`<path d="${p}" fill="none" stroke="var(--mut)" stroke-width="1.2"/>`;
+  const cols=['var(--ac)','var(--ind)','var(--cap)'],nm=['a','b','c'];
+  for(let j=0;j<3;j++){p='';for(let k=0;k<=60;k++){const t=T*k/60;p+=(k?'L':'M')+X(t).toFixed(1)+' '+Yc(S.m*Math.sin(2*Math.PI*S.fo*(t0+t)-j*2*Math.PI/3)).toFixed(1)}g+=`<path d="${p}" fill="none" stroke="${cols[j]}" stroke-width="2"/>`}
+  g+=`<text x="${ml-6}" y="${rC[0]+12}" text-anchor="end">carrier</text>`;
+  // legs and vcm
+  const st=[];for(let k=0;k<=n;k++){const t=T*k/n;st.push([t,legs(t,t0)])}
+  const lh=rL[1]/3;
+  for(let j=0;j<3;j++){const y0=rL[0]+j*lh,Y=b=>y0+lh*(b?0.15:0.85);p='';st.forEach(([t,l],k)=>{const y=Y(l[j]);if(k&&l[j]!==st[k-1][1][j])p+='L'+X(t).toFixed(1)+' '+Y(st[k-1][1][j]).toFixed(1);p+=(k?'L':'M')+X(t).toFixed(1)+' '+y.toFixed(1)});
+    g+=`<path d="${p}" fill="none" stroke="${cols[j]}" stroke-width="2"/><text x="${ml-6}" y="${y0+lh*0.6}" text-anchor="end" font-style="italic">v${nm[j]}</text>`}
+  const V=S.Vdc,Yv=v=>rV[0]+(0.62*V-v)/(1.24*V)*rV[1];
+  g+=`<rect x="${ml}" y="${rV[0]}" width="${w}" height="${rV[1]}" fill="none" stroke="var(--rule)"/>`;
+  [[V/2,'+V/2'],[V/6,'+V/6'],[-V/6,'−V/6'],[-V/2,'−V/2']].forEach(([v,l])=>g+=`<line x1="${ml}" x2="${ml+w}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="var(--grid)"/><text x="${ml-6}" y="${Yv(v)+4}" text-anchor="end">${l}</text>`);
+  p='';let prev=null,nsteps=0;st.forEach(([t,l],k)=>{const v=V*((l[0]+l[1]+l[2])/3-0.5);if(prev!==null&&v!==prev){p+='L'+X(t).toFixed(1)+' '+Yv(prev).toFixed(1);nsteps++}p+=(k?'L':'M')+X(t).toFixed(1)+' '+Yv(v).toFixed(1);prev=v});
+  g+=`<path d="${p}" fill="none" stroke="var(--ref)" stroke-width="2.4"/><text x="${ml+6}" y="${rV[0]+14}" class="lab" font-style="italic">v<tspan baseline-shift="sub" font-size="9">cm</tspan></text>`;
+  for(let k=0;k<=4;k++){const t=T*k/4;g+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle">${fmtT(t).replace(' ',' ')}</text>`}
+  s.innerHTML=g;return nsteps;
+}
+// ---- envelope ----
+function env(f,tr){const A=S.Vdc/3,fp=3*S.fsw,Tp=1/fp,tau=Tp/2,a=2*A*tau/Tp;return a*Math.min(1,1/(Math.PI*tau*f))*Math.min(1,1/(Math.PI*tr*f))}
+const dBuV=v=>20*L10(v*1e6);
+function axes(s,x0,x1,ylo,yhi,xt,yt,ylab){const W=s.clientWidth,H=s.clientHeight,ml=56,mr=10,mt=8,mb=28,w=W-ml-mr,h=H-mt-mb;
+  const X=x=>ml+(L10(x)-x0)/(x1-x0)*w,Y=v=>mt+(yhi-v)/(yhi-ylo)*h;
+  let g=`<clipPath id="c${s.id}"><rect x="${ml}" y="${mt}" width="${w}" height="${h}"/></clipPath><rect x="${ml}" y="${mt}" width="${w}" height="${h}" fill="none" stroke="var(--rule)"/>`;
+  xt.forEach(([v,t])=>g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${mt}" y2="${mt+h}" stroke="var(--grid)"/><text x="${X(v)}" y="${mt+h+16}" text-anchor="middle">${t}</text>`);
+  yt.forEach(([v,t])=>g+=`<line x1="${ml}" x2="${ml+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${ml-5}" y="${Y(v)+4}" text-anchor="end">${t}</text>`);
+  g+=`<text x="${ml+4}" y="${mt+13}" class="lab">${ylab}</text>`;return{g,X,Y,ml,mt,w,h}}
+function drawEnv(){
+  const s=$('senv'),other=S.tr>40e-9?20e-9:100e-9;const xt=[[1e3,'1 kHz'],[1e4,'10 kHz'],[1e5,'100 kHz'],[1e6,'1 MHz'],[1e7,'10 MHz'],[1e8,'100 MHz']];
+  const yt=[];for(let v=0;v<=180;v+=20)yt.push([v,v]);const a=axes(s,3,8.5,0,180,xt,yt,'dBμV');let g=a.g;
+  g+=`<rect x="${a.X(150e3)}" y="${a.mt}" width="${a.X(30e6)-a.X(150e3)}" height="${a.h}" fill="var(--band)"/>`;
+  const P=tr=>{let p='';for(let k=0;k<=300;k++){const f=10**(3+5.5*k/300);p+=(k?'L':'M')+a.X(f).toFixed(1)+' '+a.Y(dBuV(env(f,tr))).toFixed(1)}return p};
+  g+=`<g clip-path="url(#csenv)"><path d="${P(other)}" fill="none" stroke="var(--ink)" stroke-dasharray="6 4" stroke-width="1.4"/><path d="${P(S.tr)}" fill="none" stroke="var(--ac)" stroke-width="2.4"/></g>`;
+  const f1=1/(Math.PI*(1/(3*S.fsw))/2),f2=1/(Math.PI*S.tr);
+  [f1,f2].forEach(f=>{if(f>1e3&&f<10**8.5)g+=`<line x1="${a.X(f)}" x2="${a.X(f)}" y1="${a.mt}" y2="${a.mt+a.h}" stroke="var(--mut)" stroke-dasharray="1.5 3"/>`});
+  g+=`<text x="${a.X(other>S.tr?3e7:3e5)}" y="${a.mt+14}">dashed: ${other===20e-9?'SiC, 20 ns':'IGBT, 100 ns'}</text>`;
+  s.innerHTML=g;
+}
+// ---- common-mode current ----
+function icm(ell){const dv=S.Vdc/3/S.tr,lump=(S.cp*ell+S.cw)*dv,surge=S.Vdc/3/S.Z,vel=S.v*C0,rt=2*ell/vel;return{lump,surge,rt,use:S.tr<rt?Math.min(lump,surge):lump}}
+function drawCm(){
+  const s=$('scm');const xt=[[0.3,'0.3 m'],[1,'1 m'],[3,'3 m'],[10,'10 m'],[30,'30 m'],[100,'100 m']];
+  let mx=0;const pts=[];for(let k=0;k<=200;k++){const l=10**(L10(0.3)+(L10(300)-L10(0.3))*k/200);const q=icm(l);pts.push([l,q]);mx=Math.max(mx,q.lump,q.surge)}
+  const yhi=Math.ceil(L10(mx*1.5)),ylo=yhi-3;const yt=[];for(let e=ylo;e<=yhi;e++)yt.push([e,10**e>=1?sig(10**e)+' A':sig(10**e*1e3)+' mA']);
+  const a=axes(s,L10(0.3),L10(300),ylo,yhi,xt,yt,'i_cm');let g=a.g+`<g clip-path="url(#cscm)">`;
+  const P=fn=>'M'+pts.map(([l,q])=>a.X(l).toFixed(1)+' '+a.Y(L10(Math.max(fn(q),1e-6))).toFixed(1)).join('L');
+  g+=`<path d="${P(q=>q.lump)}" fill="none" stroke="var(--ink)" stroke-dasharray="6 4" stroke-width="1.4"/><path d="${P(q=>q.surge)}" fill="none" stroke="var(--ink)" stroke-dasharray="1.5 3" stroke-width="2"/><path d="${P(q=>q.use)}" fill="none" stroke="var(--ref)" stroke-width="2.6"/></g>`;
+  const lc=S.tr*S.v*C0/2;if(lc>0.3&&lc<300)g+=`<line x1="${a.X(lc)}" x2="${a.X(lc)}" y1="${a.mt}" y2="${a.mt+a.h}" stroke="var(--mut)" stroke-dasharray="1.5 3"/><text x="${a.X(lc)+4}" y="${a.mt+a.h-6}">2ℓ/v = τr</text>`;
+  const q=icm(S.ell);g+=`<circle cx="${a.X(S.ell)}" cy="${a.Y(L10(q.use))}" r="5" fill="var(--ref)"/>`;
+  s.innerHTML=g;
+}
+function readouts(nsteps){
+  const st=S.Vdc/3;$('oStep').textContent=sig(st)+' V';$('oLev').textContent=`±${sig(S.Vdc/2)}, ±${sig(S.Vdc/6)} V`;
+  const f1=2*3*S.fsw/Math.PI,f2=1/(Math.PI*S.tr);$('oF1').textContent=fmtF(f1);$('oF2').textContent=fmtF(f2);
+  $('oE1').textContent=sig(dBuV(env(150e3,S.tr)),3)+' dBμV';$('oE2').textContent=sig(dBuV(env(30e6,S.tr)),3)+' dBμV';
+  $('oDv').textContent=sig(st/S.tr/1e9,3)+' kV/µs';
+  const q=icm(S.ell);$('oIcm').textContent=sig(q.use,2)+' A';
+  let t=`Each commutation moves the common mode by ${sig(st)} V; in these two carrier periods there are ${nsteps} steps (six per period when all three legs commutate). `;
+  t+=S.tr<q.rt?`The edge, ${fmtT(S.tr)}, is shorter than the round trip of the ${sig(S.ell)} m cable, ${fmtT(q.rt)}: the converter sees <i>Z<sub>cm</sub></i>, and the current is ${sig(q.surge,2)} A, not the ${sig(q.lump,2)} A of the lumped estimate.`:`The edge, ${fmtT(S.tr)}, is longer than the round trip of the ${sig(S.ell)} m cable, ${fmtT(q.rt)}: the cable behaves as a capacitor and the current is ${sig(q.lump,2)} A.`;
+  $('oVer').innerHTML=t;
+}
+function render(){const n=drawPWM();drawEnv();drawCm();readouts(n);$('oph').textContent=Math.round(ph*360)+'°'}
+function sync(){$('iVdc').value=S.Vdc;$('ifsw').value=S.fsw/1e3;$('im').value=Math.round(S.m*100);$('om').textContent=sig(S.m,2);$('itr').value=tr2s(S.tr);$('otr').textContent=fmtT(S.tr);
+  $('il').value=S.ell;$('icp').value=Math.round(S.cp*1e12);$('icw').value=S.cw*1e9;$('iz').value=S.Z;$('iv').value=Math.round(S.v*100)}
+function setPreset(k){S={...PRE[k]};sync();render()}
+const custom=()=>{$('spre').value='custom'};
+$('spre').addEventListener('change',e=>{if(e.target.value!=='custom')setPreset(e.target.value)});
+$('im').addEventListener('input',e=>{S.m=+e.target.value/100;$('om').textContent=sig(S.m,2);custom();render()});
+$('itr').addEventListener('input',e=>{S.tr=s2tr(+e.target.value);$('otr').textContent=fmtT(S.tr);custom();render()});
+const num=(id,k,sc,min)=>$(id).addEventListener('change',e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>=min)S[k]=v*sc;custom();sync();render()});
+num('iVdc','Vdc',1,10);num('ifsw','fsw',1e3,0.5);num('il','ell',1,0.1);num('icp','cp',1e-12,1);num('icw','cw',1e-9,0);num('iz','Z',1,1);num('iv','v',0.01,0.05);
+$('iph').addEventListener('input',e=>{ph=+e.target.value/1000;if(playing){playing=false;$('bplay').textContent='Play'}render()});
+function frame(ts){if(!playing)return;if(last===null)last=ts;ph=(ph+(ts-last)/12000)%1;last=ts;$('iph').value=Math.round(ph*1000);const n=drawPWM();readouts(n);$('oph').textContent=Math.round(ph*360)+'°';requestAnimationFrame(frame)}
+$('bplay').addEventListener('click',()=>{playing=!playing;$('bplay').textContent=playing?'Pause':'Play';last=null;if(playing)requestAnimationFrame(frame)});
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){playing=false;$('bplay').textContent='Play'}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,80)});
+setPreset('si');if(playing)requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>

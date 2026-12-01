@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field-to-line coupling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same voice and type as the other pages of the notes: Spectral + Inter, white and ink,
+   ultramarine for the exact line, ink dashed for the low-frequency model of Chapter 7. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--ac:light-dark(#1d2bd8,#8f9bff);--ind:light-dark(#0f7a6c,#5fd3c2);--cap:light-dark(#b4560a,#f0a35e);--ci:light-dark(#7a2c86,#d79be0);--ref:light-dark(#c8283f,#ff7a8a);
+--rule:light-dark(#e2e2e8,#262838);--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625);--band:light-dark(rgba(29,43,216,.08),rgba(143,155,255,.14))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:78ch}
+.lede i,.note i,.ro i,.cap i,label i,h2 i,.verdict i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#fg{height:190px}#fv{height:clamp(300px,42vh,420px)}#fx{height:200px}#fd{aspect-ratio:2/1.15}#fd canvas{position:absolute;inset:0;width:100%;height:100%}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 16px}
+.key{display:inline-block;width:22px;height:0;border-top:2.4px solid;vertical-align:middle;margin:0 4px 0 8px}
+aside{display:flex;flex-direction:column;gap:14px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:var(--panel);padding:14px;border-radius:6px}
+.ro div{display:flex;flex-direction:column}
+.ro span{font-size:13px;color:var(--mut)}
+.ro b{font:500 20px/1.2 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .wide{grid-column:1/-1}
+.verdict{font-size:14px;padding:10px 12px;border-radius:6px;background:var(--band)}
+.verdict.bad{background:light-dark(rgba(200,40,63,.10),rgba(255,122,138,.16))}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;accent-color:var(--ac);margin:0}
+input[type=number]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid2 label{flex-direction:column;gap:3px;font-weight:500;font-size:13px}
+.chk{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:400}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:500 14px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);min-width:92px}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:6px 0 2px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:90ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+.note p{margin:0 0 8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){#fv{height:320px}.duo{grid-template-columns:minmax(0,1fr)}.ro b{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Field-to-line coupling</h1>
+<p class="lede">Companion to Chapter 14, <i>Radiated Susceptibility of Lines</i>. A plane wave illuminates a wire running above a conducting plane, and the field becomes two distributed sources along the line: an electromotive force in series, set by the magnetic field that threads the loop wire-plane, and a current in parallel, set by the electric field between wire and plane. While the line is short the induced voltage grows with frequency; once it is a sizable fraction of a wavelength it resonates. Change the direction and the polarization of the wave, the loads and the geometry, and compare the voltages with what the receiver tolerates.</p>
+
+<div class="main">
+<div>
+  <div class="fig" id="fg"><svg id="sg" aria-label="The line and the incident wave"></svg></div>
+  <p class="cap">Elevation and plan of the case: the wire at height <i>h</i> above the plane, closed on <i>Z</i><sub>1</sub> at <i>x</i> = 0 and on <i>Z</i><sub>2</sub> at <i>x</i> = <i>ℓ</i>; the arrow is the direction of the wave, with the elevation <i>θ</i> from the plane and the azimuth <i>ψ</i> from the line, and the red segment its electric field (in the elevation for vertical polarization, in the plan for horizontal).</p>
+  <div class="fig" id="fv"><svg id="sv" aria-label="Terminal voltages against frequency"></svg></div>
+  <div class="btns" style="margin-top:6px"><span class="cap" style="margin:0">Frequency</span>
+    <input type="range" id="if" min="0" max="1000" style="flex:1;min-width:140px" aria-label="Frequency"><output id="of" style="min-width:76px;text-align:right;font-variant-numeric:tabular-nums"></output></div>
+  <p class="cap">Induced voltages against frequency:
+  <span class="key" style="border-color:var(--ac)"></span>|<i>V</i><sub>2</sub>|, the <i>Z</i><sub>2</sub> end
+  <span class="key" style="border-color:var(--ind)"></span>|<i>V</i><sub>1</sub>|, the <i>Z</i><sub>1</sub> end
+  <span class="key" style="border-top-style:dashed;border-color:var(--ink)"></span>short-line estimate 2<i>E</i><sub>0</sub><i>β</i><sub>0</sub><i>hℓ</i>|cos <i>ψ</i>| <i>Z</i><sub>2</sub>/(<i>Z</i><sub>1</sub>+<i>Z</i><sub>2</sub>)
+  <span class="key" style="border-color:var(--ref)"></span>threshold of the receiver. The shaded band is the 80 MHz – 1 GHz of the IEC 61000-4-3 test.</p>
+  <div class="duo">
+    <div><div class="fig" id="fx"><svg id="sx" aria-label="Voltage along the line"></svg></div>
+      <div class="btns" style="margin-top:4px"><button class="pri" id="bplay">Pause</button><span class="cap" style="margin:0">Voltage along the line at the chosen frequency</span></div>
+      <p class="cap">Shaded, the magnitude |<i>V</i>(<i>x</i>)|; the curve is its value at successive instants. At a resonance the line carries a standing wave, with a node at the low-impedance end.</p></div>
+    <div><div class="fig" id="fd"><canvas id="cd" aria-label="Voltage at the Z2 end against the direction of incidence"></canvas><svg id="sd" aria-hidden="true"></svg></div>
+      <div class="btns" style="margin-top:4px"><select id="smap" aria-label="Map" style="width:auto"><option value="f">at the chosen frequency</option><option value="band">worst over 80 MHz – 1 GHz</option></select></div>
+      <p class="cap">|<i>V</i><sub>2</sub>| against the direction of the wave, elevation <i>θ</i> upward and azimuth <i>ψ</i> across, for the chosen polarization; the darker the color, the larger the voltage, and the ring is the present direction. Click the map to choose a direction.</p></div>
+  </div>
+</div>
+
+<aside>
+  <div class="ro">
+    <div><span>|<i>V</i><sub>2</sub>|, the <i>Z</i><sub>2</sub> end</span><b id="oV2">–</b></div>
+    <div><span>|<i>V</i><sub>1</sub>|, the <i>Z</i><sub>1</sub> end</span><b id="oV1">–</b></div>
+    <div><span>Margin to the threshold</span><b id="oM">–</b></div>
+    <div class="wide"><span>Worst in the test band, 80 MHz – 1 GHz</span><b id="oBand">–</b></div>
+    <div><span>Series source |<i>E<sub>s</sub></i>|</span><b id="oEs">–</b></div>
+    <div><span>Transverse |<i>V<sup>i</sup></i>|</span><b id="oVi">–</b></div>
+    <div><span><i>Z<sub>c</sub></i> of the line</span><b id="oZc">–</b></div>
+    <div><span><i>ℓ</i>/<i>λ</i></span><b id="oEl">–</b></div>
+  </div>
+  <div class="verdict" id="oVer">–</div>
+
+  <div><h2>Case</h2><select id="spre" aria-label="Case">
+    <option value="ex">Exercise 14.1: 3 m wire, 10 V/m at θ = 30°</option>
+    <option value="worst">The worst direction at 125 MHz</option>
+    <option value="normal">Normal incidence, vertical polarization</option>
+    <option value="blind">Horizontal polarization along the line: blind</option>
+    <option value="iec">The IEC test: from the 1 kΩ side, modulated</option>
+    <option value="match">The same line matched at both ends</option>
+    <option value="custom">Your own</option></select></div>
+
+  <div><h2>Incident wave</h2>
+    <select id="spol" aria-label="Polarization"><option value="v">Vertical polarization</option><option value="h">Horizontal polarization</option></select>
+    <label for="ith"><span>Elevation <i>θ</i></span><output id="oth"></output></label><input type="range" id="ith" min="0" max="90" step="1">
+    <label for="ips"><span>Azimuth <i>ψ</i></span><output id="ops"></output></label><input type="range" id="ips" min="0" max="180" step="1">
+    <div class="grid2"><label><span>Field <i>E</i><sub>0</sub> [V/m]</span><input type="number" id="iE" step="1" min="0.01"></label>
+    <label><span>Threshold [mV]</span><input type="number" id="ith2" step="1" min="0.001"></label></div>
+    <label class="chk"><input type="checkbox" id="cmod"><span>Peak of the 80 % AM of the test (× 2.55)</span></label></div>
+
+  <div><h2>Line</h2>
+    <div class="grid2"><label><span>Length <i>ℓ</i> [m]</span><input type="number" id="il" step="0.1" min="0.01"></label>
+    <label><span>Height <i>h</i> [mm]</span><input type="number" id="ih" step="1" min="0.1"></label>
+    <label><span>Wire radius <i>r<sub>w</sub></i> [mm]</span><input type="number" id="irw" step="0.05" min="0.01"></label></div>
+    <label for="iZ1"><span>Termination <i>Z</i><sub>1</sub>, at <i>x</i> = 0</span><output id="oZ1"></output></label><input type="range" id="iZ1" min="0" max="1000">
+    <label for="iZ2"><span>Termination <i>Z</i><sub>2</sub>, at <i>x</i> = <i>ℓ</i></span><output id="oZ2"></output></label><input type="range" id="iZ2" min="0" max="1000"></div>
+</aside>
+</div>
+
+<div class="note">
+<p><b>What to try.</b> In Exercise 14.1 the 10 mV that the receiver tolerates are used up at about 390 kHz, long before any resonance; from 25 MHz on the line resonates every 50 MHz, because it is nearly short at the 50 Ω end and nearly open at the 1 kΩ end, and the worst value of the test band is 1.27 V at 375 MHz. Below a few megahertz the elevation hardly matters; at a resonance it does, and the map shows that the worst wave skims the plane obliquely. A horizontally polarized wave travelling along the line, or a vertically polarized one falling across it, induces nothing at all. Match the line at both ends and the resonances disappear, but the voltage that is left is still far above the threshold.</p>
+<p><b>The model.</b> The line of Section 14.2 above a perfectly conducting plane: per-unit-length <i>L</i>′ = (<i>μ</i><sub>0</sub>/2π) ln(2<i>h</i>/<i>r<sub>w</sub></i>) and <i>C</i>′ = 2π<i>ε</i><sub>0</sub>/ln(2<i>h</i>/<i>r<sub>w</sub></i>), no losses, resistive terminations. The incident field is the primary wave plus its image in the plane; it gives the series source <i>E<sub>s</sub></i>(<i>x</i>) = j<i>ωμ</i><sub>0</sub>∫<i>H<sub>z</sub></i>d<i>y</i> and the transverse source <i>J<sub>s</sub></i> = <i>Y</i>′<i>V<sup>i</sup></i>, <i>V<sup>i</sup></i> = −∫<i>E<sub>y</sub></i>d<i>y</i>, both varying as e<sup>−j<i>k<sub>x</sub>x</i></sup> with <i>k<sub>x</sub></i> = <i>β</i><sub>0</sub> cos <i>θ</i> cos <i>ψ</i>, and the telegrapher's equations with these sources are solved in closed form. With the data of Exercise 14.1 the page returns the numbers of its solution: 2.55 and 0.60 mV at 100 kHz, peaks of 0.900, 0.938 and 1.004 V near 25, 75 and 125 MHz, 1.27 V at 375 MHz.</p>
+</div>
+</div>
+<script>
+"use strict";
+const C0=299792458, MU0=4e-7*Math.PI, EPS0=1/(MU0*C0*C0), ETA0=MU0*C0;
+const cx=(a,b=0)=>[a,b], ca=(a,b)=>[a[0]+b[0],a[1]+b[1]], cs=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+const cm=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]], csc=(a,s)=>[a[0]*s,a[1]*s];
+const cd=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]};
+const cabs=a=>Math.hypot(a[0],a[1]), cexpj=t=>[Math.cos(t),Math.sin(t)];
+const sinc=x=>Math.abs(x)<1e-8?1:Math.sin(x)/x;
+// line: h, rw, ell, Z1, Z2 (resistive); wave: E0, th (elevation from the plane), ps (azimuth from the line), pol 'v'|'h'
+function lineParams(P){const g=Math.log(2*P.h/P.rw);return{L:MU0/(2*Math.PI)*g,C:2*Math.PI*EPS0/g,Zc:ETA0/(2*Math.PI)*g}}
+function solve(P,f,wantProfile){
+  const w=2*Math.PI*f,b=w/C0,{L,C,Zc}=lineParams(P),st=Math.sin(P.th),ct=Math.cos(P.th),sp=Math.sin(P.ps),cp=Math.cos(P.ps);
+  let k=b*ct*cp; // trace wavenumber along the line
+  // distributed sources, amplitude at x = 0 (they vary as e^{-jkx})
+  const Hint=b*P.h*sinc(b*P.h*st); // beta * integral_0^h cos(beta y sin th) dy
+  let Es,Vi;
+  if(P.pol==='v'){Es=cx(0,2*P.E0*cp*Hint);Vi=cx(-2*P.E0*ct*Hint/b)}
+  else{Es=cx(0,-2*P.E0*st*sp*Hint);Vi=cx(0)}
+  const Zp=cx(0,w*L),Yp=cx(0,w*C),Js=cm(Yp,Vi);
+  // particular solution V = A e^{-jkx}, I = B e^{-jkx}
+  let den=k*k-b*b; if(Math.abs(den)<1e-9*b*b)den=(den>=0?1:-1)*1e-9*b*b;
+  const A=cd(ca(cm(cx(0,k),Es),cm(Zp,Js)),cx(den)); // (jk Es + Z' Js)/(gamma^2 + k^2), gamma^2 = -b^2
+  const B=cd(ca(Es,cm(cx(0,k),A)),Zp);
+  // homogeneous: V = a e^{-jbx} + c e^{jbx}, I = (a e^{-jbx} - c e^{jbx})/Zc
+  const e1=cexpj(-b*P.ell),e2=cexpj(b*P.ell),ek=cexpj(-k*P.ell);
+  // x=0: a + c + A + Z1((a - c)/Zc + B) = 0
+  // x=l: a e1 + c e2 + A ek - Z2((a e1 - c e2)/Zc + B ek) = 0
+  const r1=P.Z1/Zc,r2=P.Z2/Zc;
+  const m11=cx(1+r1),m12=cx(1-r1),rhs1=csc(ca(A,csc(B,P.Z1)),-1);
+  const m21=csc(e1,1-r2),m22=csc(e2,1+r2),rhs2=csc(cs(cm(A,ek),csc(cm(B,ek),P.Z2)),-1);
+  const det=cs(cm(m11,m22),cm(m12,m21));
+  const a=cd(cs(cm(rhs1,m22),cm(m12,rhs2)),det), c=cd(cs(cm(m11,rhs2),cm(rhs1,m21)),det);
+  const V=x=>ca(ca(cm(a,cexpj(-b*x)),cm(c,cexpj(b*x))),cm(A,cexpj(-k*x)));
+  const out={V1:V(0),V2:V(P.ell),Es:cabs(Es),Vi:cabs(Vi),Js:cabs(Js),k,Zc,L,C};
+  if(wantProfile){const n=120;out.prof=[];for(let i=0;i<=n;i++){const x=P.ell*i/n;out.prof.push([x,V(x)])}}
+  return out;
+}
+
+
+const $=id=>document.getElementById(id);
+const L10=Math.log10, D=Math.PI/180;
+const sig=(v,d=3)=>{if(!isFinite(v))return'∞';const s=Number(v.toPrecision(d));return s.toLocaleString('en',{maximumSignificantDigits:d})};
+const fmtF=f=>f>=1e9?sig(f/1e9)+' GHz':f>=1e6?sig(f/1e6)+' MHz':f>=1e3?sig(f/1e3)+' kHz':sig(f)+' Hz';
+const fmtV=v=>{const a=Math.abs(v);return a>=1?sig(v)+' V':a>=1e-3?sig(v*1e3)+' mV':sig(v*1e6)+' µV'};
+const fmtR=R=>R>=1e3?sig(R/1e3)+' kΩ':sig(R)+' Ω';
+const FMIN=5,FMAX=9, s2f=s=>10**(FMIN+(FMAX-FMIN)*s/1000), f2s=f=>Math.round((L10(f)-FMIN)/(FMAX-FMIN)*1000);
+const s2R=s=>10**(5*s/1000), R2s=R=>Math.round(L10(R)/5*1000); // 1 ohm .. 100 kohm
+const BASE={h:0.025,rw:0.4e-3,ell:3,Z1:50,Z2:1000,E0:10,th:30,ps:0,pol:'v',f:375e6,vth:0.01,mod:false};
+const PRE={ex:{...BASE},worst:{...BASE,th:0,ps:53,f:125e6},normal:{...BASE,th:90,ps:0,f:125e6},blind:{...BASE,pol:'h',th:30,ps:0,f:125e6},
+  iec:{...BASE,th:0,ps:180,f:375e6,mod:true},match:{...BASE,Z1:289.5,Z2:289.5,f:375e6}};
+let S,curve,band,mapMode='f',playing=true,ph=0,last=null;
+const P=()=>({h:S.h,rw:S.rw,ell:S.ell,Z1:S.Z1,Z2:S.Z2,E0:S.E0*(S.mod?2.55:1),th:S.th*D,ps:S.ps*D,pol:S.pol});
+const mag=c=>Math.hypot(c[0],c[1]);
+function computeCurve(){const p=P(),n=900;curve=[];band=[0,0];
+  for(let i=0;i<=n;i++){const f=10**(FMIN+(FMAX-FMIN)*i/n);const s=solve(p,f);const v2=mag(s.V2),v1=mag(s.V1);curve.push([f,v2,v1]);if(f>=80e6&&v2>band[0])band=[v2,f]}
+  // refine the band maximum
+  const fb=band[1];for(let i=-60;i<=60;i++){const f=fb*(1+i*0.0004);if(f<80e6||f>1e9)continue;const v=mag(solve(p,f).V2);if(v>band[0])band=[v,f]}}
+function drawGeom(){
+  const s=$('sg'),W=s.clientWidth,H=s.clientHeight;const half=W>560;const wE=half?W*0.58:W,wP=half?W-wE-16:0;
+  let g='';
+  // elevation
+  const x0=40,x1=wE-40,yg=H-34,yw=yg-40;
+  g+=`<rect x="${x0-24}" y="${yg}" width="${x1-x0+48}" height="8" fill="var(--grid)"/><line x1="${x0-24}" x2="${x1+24}" y1="${yg}" y2="${yg}" stroke="var(--mut)" stroke-width="2"/>`;
+  g+=`<line x1="${x0}" x2="${x1}" y1="${yw}" y2="${yw}" stroke="var(--ink)" stroke-width="3"/>`;
+  g+=`<rect x="${x0-6}" y="${yw+8}" width="12" height="${yg-yw-16}" fill="var(--bg)" stroke="var(--ink)"/><line x1="${x0}" x2="${x0}" y1="${yw}" y2="${yw+8}" stroke="var(--ink)"/><line x1="${x0}" x2="${x0}" y1="${yg-8}" y2="${yg}" stroke="var(--ink)"/>`;
+  g+=`<rect x="${x1-6}" y="${yw+8}" width="12" height="${yg-yw-16}" fill="var(--bg)" stroke="var(--ink)"/><line x1="${x1}" x2="${x1}" y1="${yw}" y2="${yw+8}" stroke="var(--ink)"/><line x1="${x1}" x2="${x1}" y1="${yg-8}" y2="${yg}" stroke="var(--ink)"/>`;
+  g+=`<text x="${x0+10}" y="${yg-8}">Z₁ = ${fmtR(S.Z1)}</text><text x="${x1-10}" y="${yg-8}" text-anchor="end">Z₂ = ${fmtR(S.Z2)}</text>`;
+  g+=`<text x="${(x0+x1)/2}" y="${yw-8}" text-anchor="middle">ℓ = ${sig(S.ell)} m, h = ${sig(S.h*1e3)} mm</text><text x="${(x0+x1)/2}" y="${yg+24}" text-anchor="middle">elevation</text>`;
+  // wave arrow in elevation: direction (cos th cos ps, -sin th) projected
+  const th=S.th*D,ps=S.ps*D,dx=Math.cos(th)*Math.cos(ps),dy=Math.sin(th),len=Math.hypot(dx,dy);
+  const cxx=(x0+x1)/2,cyy=yw-48;
+  if(len>0.05){const ux=dx/len,uy=dy/len,L=46;g+=`<line x1="${cxx-ux*L}" y1="${cyy-uy*L}" x2="${cxx+ux*L*0.6}" y2="${cyy+uy*L*0.6}" stroke="var(--ac)" stroke-width="3" marker-end="url(#ar)"/>`}
+  else g+=`<circle cx="${cxx}" cy="${cyy}" r="8" fill="none" stroke="var(--ac)" stroke-width="2.5"/><circle cx="${cxx}" cy="${cyy}" r="2.5" fill="var(--ac)"/>`;
+  if(S.pol==='v'&&len>0.05){const ux=dx/len,uy=dy/len;g+=`<line x1="${cxx}" y1="${cyy}" x2="${cxx+uy*22}" y2="${cyy-ux*22}" stroke="var(--ref)" stroke-width="2.4"/>`}
+  g+=`<text x="${cxx+56}" y="${cyy-10}">θ = ${S.th}°, ${S.pol==='v'?'vertical':'horizontal'}, ${sig(S.E0)} V/m</text>`;
+  g=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ac)"/></marker></defs>`+g;
+  if(half){const px=wE+16,pw=wP,py=14,ph=H-48;g+=`<rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="var(--panel)" stroke="var(--rule)"/>`;
+    const lx0=px+pw*0.18,lx1=px+pw*0.82,ly=py+ph*0.55;g+=`<line x1="${lx0}" x2="${lx1}" y1="${ly}" y2="${ly}" stroke="var(--ink)" stroke-width="3"/><circle cx="${lx0}" cy="${ly}" r="3" fill="var(--ink)"/><circle cx="${lx1}" cy="${ly}" r="3" fill="var(--ink)"/>`;
+    const L=Math.min(pw,ph)*0.3,ux=Math.cos(ps),uy=-Math.sin(ps),mx=(lx0+lx1)/2,my=ly;
+    g+=`<line x1="${mx-ux*L}" y1="${my-uy*L}" x2="${mx+ux*L*0.5}" y2="${my+uy*L*0.5}" stroke="var(--ac)" stroke-width="3" marker-end="url(#ar)" opacity="${Math.cos(th)<0.05?0.25:1}"/>`;
+    if(S.pol==='h')g+=`<line x1="${mx}" y1="${my}" x2="${mx+uy*20}" y2="${my-ux*20}" stroke="var(--ref)" stroke-width="2.4"/>`;
+    g+=`<text x="${px+8}" y="${py+16}">plan, ψ = ${S.ps}°</text><text x="${lx0}" y="${ly+18}" text-anchor="middle">Z₁</text><text x="${lx1}" y="${ly+18}" text-anchor="middle">Z₂</text>`}
+  s.innerHTML=g;
+}
+function drawV(){
+  const s=$('sv'),W=s.clientWidth,H=s.clientHeight,ml=54,mr=12,mt=10,mb=32,w=W-ml-mr,h=H-mt-mb;
+  const ylo=-6,yhi=1.5,X=f=>ml+(L10(f)-FMIN)/(FMAX-FMIN)*w,Y=v=>mt+(yhi-L10(Math.max(v,10**ylo)))/(yhi-ylo)*h;
+  let g=`<clipPath id="cv"><rect x="${ml}" y="${mt}" width="${w}" height="${h}"/></clipPath>`;
+  g+=`<rect x="${X(80e6)}" y="${mt}" width="${X(1e9)-X(80e6)}" height="${h}" fill="var(--band)"/><rect x="${ml}" y="${mt}" width="${w}" height="${h}" fill="none" stroke="var(--rule)"/>`;
+  const fl=['100 kHz','1 MHz','10 MHz','100 MHz','1 GHz'];for(let e=FMIN;e<=FMAX;e++)g+=`<line x1="${X(10**e)}" x2="${X(10**e)}" y1="${mt}" y2="${mt+h}" stroke="var(--grid)"/><text x="${X(10**e)}" y="${mt+h+16}" text-anchor="middle">${fl[e-FMIN]}</text>`;
+  const yl={'-6':'1 µV','-5':'10 µV','-4':'100 µV','-3':'1 mV','-2':'10 mV','-1':'100 mV','0':'1 V','1':'10 V'};
+  for(let e=ylo;e<=Math.floor(yhi);e++)g+=`<line x1="${ml}" x2="${ml+w}" y1="${Y(10**e)}" y2="${Y(10**e)}" stroke="var(--grid)"/><text x="${ml-5}" y="${Y(10**e)+4}" text-anchor="end">${yl[e]}</text>`;
+  g+=`<g clip-path="url(#cv)">`;
+  const p=P(),b=f=>2*Math.PI*f/C0;
+  g+=`<path d="M${curve.map(([f])=>X(f).toFixed(1)+' '+Y(2*p.E0*b(f)*S.h*S.ell*Math.abs(Math.cos(S.ps*D))*S.Z2/(S.Z1+S.Z2)*(S.pol==='v'?1:Math.abs(Math.sin(S.ps*D)*Math.sin(S.th*D))/Math.max(1e-12,Math.abs(Math.cos(S.ps*D))))).toFixed(1)).join('L')}" fill="none" stroke="var(--ink)" stroke-dasharray="6 4" stroke-width="1.2"/>`;
+  g+=`<line x1="${ml}" x2="${ml+w}" y1="${Y(S.vth)}" y2="${Y(S.vth)}" stroke="var(--ref)" stroke-width="1.6"/>`;
+  g+=`<path d="M${curve.map(q=>X(q[0]).toFixed(1)+' '+Y(q[2]).toFixed(1)).join('L')}" fill="none" stroke="var(--ind)" stroke-width="1.8"/>`;
+  g+=`<path d="M${curve.map(q=>X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('L')}" fill="none" stroke="var(--ac)" stroke-width="2.4"/>`;
+  g+='</g>';
+  const q=solve(p,S.f);g+=`<line x1="${X(S.f)}" x2="${X(S.f)}" y1="${mt}" y2="${mt+h}" stroke="var(--ac)" opacity=".5"/><circle cx="${X(S.f)}" cy="${Y(mag(q.V2))}" r="4.5" fill="var(--ac)"/><circle cx="${X(S.f)}" cy="${Y(mag(q.V1))}" r="4" fill="var(--ind)"/>`;
+  g+=`<text x="${X(80e6)+4}" y="${mt+14}">test band</text>`;
+  s.innerHTML=g;
+}
+let prof=null;
+function drawX(){
+  const s=$('sx'),W=s.clientWidth,H=s.clientHeight,ml=54,mr=12,mt=10,mb=26,w=W-ml-mr,h=H-mt-mb;
+  if(!prof)return;let mx=0;prof.forEach(p=>mx=Math.max(mx,mag(p[1])));mx=(mx||1e-9)*1.12;
+  const X=x=>ml+x/S.ell*w,Y=v=>mt+h/2-v/mx*h/2;
+  let g=`<rect x="${ml}" y="${mt}" width="${w}" height="${h}" fill="none" stroke="var(--rule)"/><line x1="${ml}" x2="${ml+w}" y1="${mt+h/2}" y2="${mt+h/2}" stroke="var(--rule)"/>`;
+  g+=`<text x="${ml-5}" y="${mt+10}" text-anchor="end">${fmtV(mx/1.12)}</text><text x="${ml-5}" y="${mt+h/2+4}" text-anchor="end">0</text>`;
+  const up=prof.map(p=>X(p[0]).toFixed(1)+' '+Y(mag(p[1])).toFixed(1)).join('L'),dn=prof.slice().reverse().map(p=>X(p[0]).toFixed(1)+' '+Y(-mag(p[1])).toFixed(1)).join('L');
+  g+=`<path d="M${up}L${dn}Z" fill="var(--band)" stroke="none"/>`;
+  const c=Math.cos(ph),sn=Math.sin(ph);g+=`<path d="M${prof.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1][0]*c-p[1][1]*sn).toFixed(1)).join('L')}" fill="none" stroke="var(--ac)" stroke-width="2.2"/>`;
+  g+=`<text x="${ml}" y="${mt+h+16}">x = 0, Z₁</text><text x="${ml+w}" y="${mt+h+16}" text-anchor="end">x = ℓ, Z₂</text><text x="${ml+w/2}" y="${mt+h+16}" text-anchor="middle">${fmtF(S.f)}</text>`;
+  s.innerHTML=g;
+}
+// direction map
+const cvd=$('cd'),cxd=cvd.getContext('2d');let mapData=null;
+function computeMap(){
+  const nt=mapMode==='band'?19:46,np=mapMode==='band'?37:91;const p0=P();const vals=new Float64Array(nt*np);let mx=0;
+  const freqs=[];if(mapMode==='band'){for(let i=0;i<=360;i++)freqs.push(80e6*(1e9/80e6)**(i/360))}
+  for(let i=0;i<nt;i++)for(let j=0;j<np;j++){const p={...p0,th:i/(nt-1)*90*D,ps:j/(np-1)*180*D};let v=0;
+    if(mapMode==='f')v=mag(solve(p,S.f).V2);else for(const f of freqs){const u=mag(solve(p,f).V2);if(u>v)v=u}
+    vals[i*np+j]=v;if(v>mx)mx=v}
+  mapData={nt,np,vals,mx};
+}
+function drawMap(){
+  if(!mapData)return;const {nt,np,vals,mx}=mapData;const W=cvd.clientWidth,H=cvd.clientHeight;
+  const ml=40,mb=26,mt=8,mr=8;cvd.width=Math.round(W*devicePixelRatio);cvd.height=Math.round(H*devicePixelRatio);cxd.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  const w=W-ml-mr,h=H-mt-mb,cw=w/np,ch=h/nt,dark=matchMedia('(prefers-color-scheme: dark)').matches;
+  cxd.clearRect(0,0,W,H);
+  for(let i=0;i<nt;i++)for(let j=0;j<np;j++){const t=mx>0?vals[i*np+j]/mx:0;const a=Math.pow(t,0.8);
+    const c0=dark?[20,22,37]:[246,246,249],c1=dark?[143,155,255]:[29,43,216];
+    cxd.fillStyle=`rgb(${c0[0]+(c1[0]-c0[0])*a|0},${c0[1]+(c1[1]-c0[1])*a|0},${c0[2]+(c1[2]-c0[2])*a|0})`;
+    cxd.fillRect(ml+j*cw,mt+h-(i+1)*ch,cw+0.6,ch+0.6)}
+  let g=`<rect x="${ml}" y="${mt}" width="${w}" height="${h}" fill="none" stroke="var(--rule)"/>`;
+  [0,45,90,135,180].forEach(p=>g+=`<text x="${ml+p/180*w}" y="${mt+h+15}" text-anchor="middle">${p}°</text>`);
+  [0,30,60,90].forEach(t=>g+=`<text x="${ml-5}" y="${mt+h-t/90*h+4}" text-anchor="end">${t}°</text>`);
+  g+=`<text x="${ml+w-4}" y="${mt+14}" text-anchor="end" class="lab">max ${fmtV(mx)}</text>`;
+  g+=`<circle cx="${ml+S.ps/180*w}" cy="${mt+h-S.th/90*h}" r="7" fill="none" stroke="var(--ref)" stroke-width="2.4"/>`;
+  $('sd').innerHTML=g;
+}
+$('sd').style.pointerEvents='none';
+cvd.addEventListener('click',e=>{const r=cvd.getBoundingClientRect(),ml=40,mb=26,mt=8,mr=8,w=r.width-ml-mr,h=r.height-mt-mb;
+  const ps=Math.round(Math.max(0,Math.min(180,(e.clientX-r.left-ml)/w*180))),th=Math.round(Math.max(0,Math.min(90,(r.height-mb-(e.clientY-r.top))/h*90)));
+  S.ps=ps;S.th=th;custom();sync();renderAll(false)});
+function readouts(){
+  const p=P(),q=solve(p,S.f),v2=mag(q.V2),v1=mag(q.V1);
+  $('oV2').textContent=fmtV(v2);$('oV1').textContent=fmtV(v1);
+  const vv=Math.max(v1,v2),m=vv>0?20*L10(vv/S.vth):-Infinity;$('oM').textContent=vv>0?(m>0?'+':'')+sig(m,3)+' dB':'no voltage';
+  $('oBand').textContent=band[0]>0?fmtV(band[0])+' at '+fmtF(band[1]):'none';
+  $('oEs').textContent=q.Es>=1?sig(q.Es)+' V/m':sig(q.Es*1e3)+' mV/m';$('oVi').textContent=fmtV(q.Vi);
+  $('oZc').textContent=sig(q.Zc)+' Ω';$('oEl').textContent=sig(S.ell*S.f/C0);
+  // first frequency at which the threshold is crossed
+  let fx=null;for(const c of curve){if(Math.max(c[1],c[2])>=S.vth){fx=c[0];break}}
+  const zc=q.Zc,mixed=(S.Z1-zc)*(S.Z2-zc)<0,fr=mixed?C0/(4*S.ell):C0/(2*S.ell);
+  let t=vv===0?'':m>0?`At ${fmtF(S.f)} the voltage exceeds the threshold by ${sig(m,2)} dB.`:`At ${fmtF(S.f)} the voltage stays ${sig(-m,2)} dB below the threshold.`;
+  if(fx)t+=` The threshold is first reached at ${fmtF(fx)}${fx<fr/5?', while the line is still electrically short':''}.`; else t+=' It is never reached between 100 kHz and 1 GHz.';
+  t+=Math.abs(S.Z1/zc-1)<0.05&&Math.abs(S.Z2/zc-1)<0.05?' The line is matched: no resonances.':mixed?` One end is below <i>Z<sub>c</sub></i> and the other above: resonances at odd quarter wavelengths, ${fmtF(fr)}, ${fmtF(3*fr)}, …`:` Both ends are on the same side of <i>Z<sub>c</sub></i>: resonances at whole half wavelengths, ${fmtF(fr)}, ${fmtF(2*fr)}, …`;
+  if(q.Es<1e-12&&q.Vi<1e-12)t=' <b>This wave induces nothing</b>: with this direction and polarization both distributed sources vanish, at every frequency.';
+  if(S.mod)t+=' The voltages are the peaks of the modulated test signal: <i>E</i><sub>0</sub> is the r.m.s. level of the unmodulated carrier, and the peaks of the envelope are 2.55 times larger.';
+  $('oVer').innerHTML=t;
+  prof=solve(p,S.f,true).prof;
+}
+function renderAll(full=true){computeCurve();drawGeom();drawV();readouts();drawX();computeMap();drawMap()}
+function sync(){
+  $('spol').value=S.pol;$('ith').value=S.th;$('oth').textContent=S.th+'°';$('ips').value=S.ps;$('ops').textContent=S.ps+'°';
+  $('iE').value=S.E0;$('ith2').value=Number((S.vth*1e3).toPrecision(4));$('cmod').checked=S.mod;
+  $('il').value=S.ell;$('ih').value=Number((S.h*1e3).toPrecision(4));$('irw').value=Number((S.rw*1e3).toPrecision(4));
+  $('iZ1').value=R2s(S.Z1);$('oZ1').textContent=fmtR(S.Z1);$('iZ2').value=R2s(S.Z2);$('oZ2').textContent=fmtR(S.Z2);
+  $('if').value=f2s(S.f);$('of').textContent=fmtF(S.f);
+}
+function setPreset(k){S={...PRE[k]};sync();renderAll()}
+const custom=()=>{$('spre').value='custom'};
+let pend=false;const later=()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;renderAll()})};
+$('spre').addEventListener('change',e=>{if(e.target.value!=='custom')setPreset(e.target.value)});
+$('spol').addEventListener('change',e=>{S.pol=e.target.value;custom();later()});
+$('ith').addEventListener('input',e=>{S.th=+e.target.value;$('oth').textContent=S.th+'°';custom();later()});
+$('ips').addEventListener('input',e=>{S.ps=+e.target.value;$('ops').textContent=S.ps+'°';custom();later()});
+$('cmod').addEventListener('change',e=>{S.mod=e.target.checked;custom();later()});
+const num=(id,k,sc,min)=>$(id).addEventListener('change',e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>=min)S[k]=v*sc;custom();sync();later()});
+num('iE','E0',1,0.01);num('ith2','vth',1e-3,1e-6);num('il','ell',1,0.01);num('ih','h',1e-3,1e-4);num('irw','rw',1e-3,1e-5);
+['Z1','Z2'].forEach(k=>$('i'+k).addEventListener('input',e=>{S[k]=s2R(+e.target.value);$('o'+k).textContent=fmtR(S[k]);custom();later()}));
+let pf=false;$('if').addEventListener('input',e=>{S.f=s2f(+e.target.value);$('of').textContent=fmtF(S.f);if(pf)return;pf=true;requestAnimationFrame(()=>{pf=false;drawV();readouts();drawX();if(mapMode==='f'){computeMap();drawMap()}})});
+$('smap').addEventListener('change',e=>{mapMode=e.target.value;computeMap();drawMap()});
+$('bplay').addEventListener('click',()=>{playing=!playing;$('bplay').textContent=playing?'Pause':'Play'});
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){playing=false;$('bplay').textContent='Play'}
+function tick(ts){if(last===null)last=ts;const dt=ts-last;last=ts;if(playing){ph+=dt/1000*2*Math.PI/2;drawX()}requestAnimationFrame(tick)}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{drawGeom();drawV();drawX();drawMap()},80)});
+setPreset('ex');requestAnimationFrame(tick);
+
+</script>
+</body>
+</html>
