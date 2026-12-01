@@ -45,13 +45,14 @@ li p{margin:0;font-size:15px}
 const A=[
  {ch:'4',href:'spettro-trapezio/',t:'Spectrum of a trapezoidal pulse train',d:'Rise time, duty cycle and repetition rate against the spectral bounds; freeze a case and compare.'},
  {ch:'5',href:'riflessioni-linea/',t:'Reflections on a transmission line',d:'The lattice diagram drawn while the wave travels, the voltage at the two ends, the peak at a motor against the cable length.'},
+ {ch:'7',href:'diafonia-tempo/',t:'Crosstalk in the time domain',d:'The near- and far-end pulses on the two edges of a trapezoid, the inductive, capacitive and common-impedance parts of the model against the exact line, and what a fast edge does.'},
  {ch:'11',href:'rivelatori/',t:'Peak, quasi-peak and average detectors',d:'The quasi-peak capacitor charging impulse after impulse, the three readings against the repetition rate, the verdict against the limit.'}
 ];
 const L=[
- {ch:'0',href:'virtual-lab/EMC_Virtual_Lab_Spectrum_Analyser.html',sh:'virtual-lab/Lab_sheet_0_Spectrum_analyser.pdf',t:'Spectrum analyzer',d:'A signal generator on the analyzer: span, RBW, noise, sweep time, mixer overload and detectors on known signals.'},
- {ch:'1',href:'virtual-lab/EMC_Virtual_Lab_Conducted_Emission.html',sh:'virtual-lab/Lab_sheet_1_Conducted_emission.pdf',t:'Conducted emission',d:'A switching converter behind a LISN, with its mains filter, against the CISPR limits.'},
- {ch:'2',href:'virtual-lab/EMC_Virtual_Lab_Crosstalk.html',sh:'virtual-lab/Lab_sheet_2_Crosstalk.pdf',t:'Crosstalk',d:'Two neighboring circuits (ribbon cable, two wires over a plane, shielded wire) measured with a tracking generator.'},
- {ch:'3',href:'virtual-lab/EMC_Virtual_Lab_Radiated_Emission.html',sh:'virtual-lab/Lab_sheet_3_Radiated_emission.pdf',t:'Radiated emission',d:'A digital board with its cable on a test site, with antenna, preamplifier and cable.'}
+ {ch:'0',href:'virtual-lab/spectrum-analyzer/',sh:'virtual-lab/Lab_sheet_0_Spectrum_analyser.pdf',t:'Spectrum analyzer',d:'A signal generator on the analyzer: span, RBW, noise, sweep time, mixer overload and detectors on known signals.'},
+ {ch:'1',href:'virtual-lab/conducted-emission/',sh:'virtual-lab/Lab_sheet_1_Conducted_emission.pdf',t:'Conducted emission',d:'A switching converter behind a LISN, with its mains filter, against the CISPR limits.'},
+ {ch:'2',href:'virtual-lab/crosstalk/',sh:'virtual-lab/Lab_sheet_2_Crosstalk.pdf',t:'Crosstalk',d:'Two neighboring circuits (ribbon cable, two wires over a plane, shielded wire) measured with a tracking generator.'},
+ {ch:'3',href:'virtual-lab/radiated-emission/',sh:'virtual-lab/Lab_sheet_3_Radiated_emission.pdf',t:'Radiated emission',d:'A digital board with its cable on a test site, with antenna, preamplifier and cable.'}
 ];
 document.getElementById('lab').innerHTML=L.map(a=>`<li><span class="ch">${a.ch}</span><a href="${a.href}">${a.t}</a><p>${a.d} <a href="${a.sh}" style="font-size:15px;font-weight:500">Worksheet (PDF)</a></p></li>`).join('');
 document.getElementById('list').innerHTML=A.map(a=>`<li><span class="ch">${a.ch}</span><a href="${a.href}">${a.t}</a><p>${a.d}</p></li>`).join('');
