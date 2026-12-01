@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reflections on a transmission line</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a page of the course notes come alive — calm, exact, academic.
+   IDEA: the lattice diagram of Chapter 5 drawn while the wave travels.
+   PICTURE: the line with its voltage now, the lattice, the two terminal waveforms, the peak against the cable length.
+   COLOUR and TYPE: white, ink, ultramarine for the waves, one red for the frozen reference; Spectral + Inter (same as the spectrum page).
+   LAYOUT: modest title, figure column, a narrow column of readouts and controls; stacks on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--ac:light-dark(#1d2bd8,#8f9bff);--ac2:light-dark(#0f7a6c,#5fd3c2);--ref:light-dark(#c8283f,#ff7a8a);--rule:light-dark(#e2e2e8,#262838);
+--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625);--band:light-dark(rgba(29,43,216,.10),rgba(143,155,255,.16))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1280px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:72ch}
+.lede i,.note i,.ro i,.cap i,label i,h2 i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#fl{height:190px}#fz{height:clamp(330px,46vh,460px)}#fw0,#fwL{height:calc((clamp(330px,46vh,460px) - 10px)/2)}#fp{height:250px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.waves{display:flex;flex-direction:column;gap:10px}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 16px}
+aside{display:flex;flex-direction:column;gap:16px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:var(--panel);padding:14px;border-radius:6px}
+.ro div{display:flex;flex-direction:column}
+.ro span{font-size:13px;color:var(--mut)}
+.ro b{font:500 21px/1.2 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .big{grid-column:1/-1}.ro .big b{font-size:30px}
+.ro .wide{grid-column:1/-1}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:40px;accent-color:var(--ac);margin:0}
+input[type=number]{width:100%;font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button,select{font:500 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);min-width:92px}
+button.on{border-color:var(--ac);color:var(--ac)}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:0 0 6px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:84ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}svg .acc{fill:var(--ac);font-weight:500}
+svg .small{font-size:11px}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.duo{grid-template-columns:minmax(0,1fr)}#fz{height:380px}#fw0,#fwL{height:170px}.ro b{font-size:19px}.ro .big b{font-size:25px}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Reflections on a transmission line</h1>
+<p class="lede">Companion to Chapter 5, <i>Two-Conductor Transmission Lines</i>. A source switches on at <i>t</i> = 0 and the wave travels, reflects and comes back. Watch the lattice diagram being drawn, read the voltage at the two ends, and see how the peak at the load depends on the length of the cable and on the rise time of the edge.</p>
+
+<div class="main">
+<div>
+  <div class="fig" id="fl"><svg id="sl" aria-label="Voltage along the line at the current time"></svg></div>
+  <p class="cap">The line at time <i>t</i>: voltage <i>v</i>(<i>z</i>, <i>t</i>) from the source (<i>z</i> = 0) to the load (<i>z</i> = <i>𝓛</i>).</p>
+  <div class="duo">
+    <div>
+      <div class="fig" id="fz"><svg id="sz" aria-label="Lattice diagram"></svg></div>
+      <p class="cap">Lattice diagram: each segment carries one wave, labelled with its amplitude; the columns give the voltage at the two ends after each arrival. The shaded band is the duration of the edge.</p>
+    </div>
+    <div class="waves">
+      <div class="fig" id="fw0"><svg id="sw0" aria-label="Voltage at the source end"></svg></div>
+      <div class="fig" id="fwL"><svg id="swL" aria-label="Voltage at the load end"></svg></div>
+      <p class="cap">Voltage at the source end, <i>v</i>(0, <i>t</i>), and at the load, <i>v</i>(<i>𝓛</i>, <i>t</i>). Dashed: the final value.</p>
+    </div>
+  </div>
+  <div class="fig" id="fp"><svg id="sp" aria-label="Peak voltage at the load against cable length"></svg></div>
+  <p class="cap">Peak voltage at the load against the length of the line, for the edge chosen (solid) and for an ideal step (dashed). The dot is the present length; the vertical line is the critical length <i>v t</i><sub>r</sub>/2.</p>
+</div>
+
+<aside>
+  <div class="ro" aria-live="polite">
+    <div class="big"><span>Peak at the load</span><b id="rPk">–</b></div>
+    <div><span>One-way delay <i>T</i><sub>D</sub></span><b id="rTD">–</b></div>
+    <div><span>Launched wave <i>V</i><sub>1</sub></span><b id="rV1">–</b></div>
+    <div><span>Γ<sub>S</sub> at the source</span><b id="rGS">–</b></div>
+    <div><span>Γ<sub>L</sub> at the load</span><b id="rGL">–</b></div>
+    <div><span>Final value</span><b id="rVf">–</b></div>
+    <div><span>Critical length</span><b id="rLc">–</b></div>
+    <div class="wide"><span id="rRing">–</span></div>
+  </div>
+
+  <div>
+    <h2>Time</h2>
+    <div class="btns"><button class="pri" id="bplay">Play</button><button id="brew">Restart</button>
+      <select id="sspeed" aria-label="Speed"><option value="0.35">Slow</option><option value="1" selected>Normal</option><option value="3">Fast</option></select></div>
+    <label for="it" style="margin-top:8px"><span><i>t</i></span><output id="ot"></output></label><input id="it" type="range" min="0" max="1000" step="1" value="0">
+  </div>
+
+  <div>
+    <h2>Source</h2>
+    <label for="iV"><span>Open-circuit voltage <i>V</i><sub>0</sub> [V]</span></label><input id="iV" type="number" min="0.001" step="any" value="560">
+    <label for="iRS"><span>Source resistance <i>R</i><sub>S</sub></span><output id="oRS"></output></label><input id="iRS" type="range" min="0" max="1000" step="1">
+    <label for="itr"><span>Rise time <i>t</i><sub>r</sub></span><output id="otr"></output></label><input id="itr" type="range" min="0" max="1000" step="1">
+  </div>
+  <div>
+    <h2>Line</h2>
+    <label for="iZ"><span>Characteristic impedance <i>Z</i><sub>c</sub></span><output id="oZ"></output></label><input id="iZ" type="range" min="1" max="2.78" step="0.001">
+    <label for="ivf"><span>Velocity <i>v</i>/<i>c</i><sub>0</sub></span><output id="ovf"></output></label><input id="ivf" type="range" min="0.3" max="1" step="0.001">
+    <label for="iLen"><span>Length <i>𝓛</i></span><output id="oLen"></output></label><input id="iLen" type="range" min="-1" max="3" step="0.001">
+  </div>
+  <div>
+    <h2>Load</h2>
+    <label for="iRL"><span>Load resistance <i>R</i><sub>L</sub></span><output id="oRL"></output></label><input id="iRL" type="range" min="0" max="1000" step="1">
+  </div>
+
+  <div><h2>Reference</h2><div class="btns"><button id="bfreeze">Freeze this case</button><button id="bclear">Clear</button></div></div>
+  <div><h2>Cases from the chapter</h2><div class="btns" id="presets"></div></div>
+</aside>
+</div>
+
+<p class="note">Model: lossless line, resistive terminations, source with a linear edge from 0 to <i>V</i><sub>0</sub> in <i>t</i><sub>r</sub> (<i>t</i><sub>r</sub> = 0 is the ideal step). The launched wave is <i>V</i><sub>1</sub> = <i>V</i><sub>0</sub><i>Z</i><sub>c</sub>/(<i>R</i><sub>S</sub> + <i>Z</i><sub>c</sub>); at the load <i>v</i>(<i>𝓛</i>, <i>t</i>) = (1 + Γ<sub>L</sub>)<i>V</i><sub>1</sub> Σ<sub><i>k</i></sub> (Γ<sub>S</sub>Γ<sub>L</sub>)<sup><i>k</i></sup> <i>r</i>(<i>t</i> − (2<i>k</i> + 1)<i>T</i><sub>D</sub>), with <i>r</i> the normalized edge, as in (5.4.8a). The peak is computed exactly at the corners of that piecewise-linear waveform. A real cable has losses that round the edges and shorten the ringing, and a real motor is not a resistance at all frequencies: see Sections 5.7 and 19.3.</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const L10=Math.log10,C0=299792458;
+const PRE=[
+ {name:"Ex. 5.1: RS = 10 Ω, open end (Fig. 5.4)",V:1,RS:10,tr:0,Z:50,vf:2e8/C0,L:1,RL:Infinity},
+ {name:"Ex. 5.1: RS = 50 Ω, open end",V:1,RS:50,tr:0,Z:50,vf:2e8/C0,L:1,RL:Infinity},
+ {name:"Ex. 5.1: RS = 150 Ω, open end",V:1,RS:150,tr:0,Z:50,vf:2e8/C0,L:1,RL:Infinity},
+ {name:"Fig. 5.7: RS = 10 Ω, tr = 6 TD",V:1,RS:10,tr:30e-9,Z:50,vf:2e8/C0,L:1,RL:Infinity},
+ {name:"Ex. 5.2 (a): 30 m, ideal step",V:560,RS:0,tr:0,Z:74,vf:1.73e8/C0,L:30,RL:1000},
+ {name:"Ex. 5.2 (b): 5 m, Si IGBT 100 ns",V:560,RS:0,tr:100e-9,Z:74,vf:1.73e8/C0,L:5,RL:1000},
+ {name:"Ex. 5.2 (b): 5 m, SiC 20 ns",V:560,RS:0,tr:20e-9,Z:74,vf:1.73e8/C0,L:5,RL:1000},
+ {name:"Ex. 5.2 (c): 30 m, dv/dt filter 1 µs",V:560,RS:0,tr:1e-6,Z:74,vf:1.73e8/C0,L:30,RL:1000},
+ {name:"Matched load",V:560,RS:0,tr:0,Z:74,vf:1.73e8/C0,L:30,RL:74},
+ {name:"Short circuit at the load",V:1,RS:50,tr:0,Z:50,vf:2e8/C0,L:1,RL:0}
+];
+// slider mappings
+const R2s=(R,allowInf)=>R<=0?0:(R===Infinity?1000:Math.max(1,Math.min(allowInf?999:1000,Math.round(1+(L10(R)+1)/5*998))));
+const s2R=(s,allowInf)=>s<=0?0:(allowInf&&s>=1000?Infinity:10**(-1+5*(s-1)/998));
+const tr2s=t=>t<=0?0:Math.max(1,Math.min(1000,Math.round(1+(L10(t)+10)/5*999)));
+const s2tr=s=>s<=0?0:10**(-10+5*(s-1)/999);
+const S={V:560,RS:0,tr:0,Z:74,vf:1.73e8/C0,L:30,RL:1000};
+let P=null,ref=null,t=0,playing=false,last=null,speed=1;
+
+const sig=(v,d=3)=>{if(!isFinite(v))return'∞';const s=Number(v.toPrecision(d));return s.toLocaleString('en',{maximumSignificantDigits:d})};
+const fmtT=x=>x===0?'0':Math.abs(x)>=1e-3?sig(x*1e3)+' ms':Math.abs(x)>=1e-6?sig(x*1e6)+' µs':Math.abs(x)>=1e-9?sig(x*1e9)+' ns':sig(x*1e12)+' ps';
+const fmtV=v=>{const a=Math.abs(Number(v.toPrecision(3)));return a>=1e3?sig(v/1e3)+' kV':a>=1||a===0?sig(v)+' V':a>=1e-3?sig(v*1e3)+' mV':sig(v*1e6)+' µV'};
+const fmtR=R=>R===Infinity?'open':R===0?'0 Ω (short)':R>=1e3?sig(R/1e3)+' kΩ':sig(R)+' Ω';
+const fmtL=L=>L>=1e3?sig(L/1e3)+' km':L>=1?sig(L)+' m':sig(L*100)+' cm';
+const fmtF=f=>f>=1e9?sig(f/1e9)+' GHz':f>=1e6?sig(f/1e6)+' MHz':f>=1e3?sig(f/1e3)+' kHz':sig(f)+' Hz';
+const gam=(R,Z)=>R===Infinity?1:(R-Z)/(R+Z);
+
+function params(){
+  const Z=S.Z,v=S.vf*C0,L=S.L,TD=L/v,RS=S.RS,RL=S.RL,tr=S.tr;
+  const GS=gam(RS,Z),GL=gam(RL,Z),q=GS*GL,V1=S.V*Z/(RS+Z);
+  const Vf=RL===Infinity?S.V:S.V*RL/(RS+RL);
+  let kShow;const aq=Math.abs(q);
+  if(aq<1e-9)kShow=1;else if(aq>=0.999)kShow=8;else kShow=Math.max(2,Math.min(10,Math.ceil(Math.log(0.04)/Math.log(aq))));
+  const Tmax=Math.max((2*kShow+1.15)*TD,TD+2.6*tr,3*TD);
+  const p={Z,v,L,TD,RS,RL,tr,GS,GL,q,V1,Vf,V0:S.V,Tmax,Lc:v*tr/2};
+  p.pk=peakAt(p,L,tr);p.pk0=peakAt(p,L,0);
+  // range of the whole picture
+  let mn=Math.min(0,Vf),mx=Math.max(Vf,p.pk,V1);
+  for(let i=0;i<=40;i++){const z=i/40*L;for(let j=0;j<=240;j++){const vv=vz(p,z,j/240*Tmax);if(vv>mx)mx=vv;if(vv<mn)mn=vv}}
+  p.vmin=mn;p.vmax=mx;return p;
+}
+const ramp=(x,tr)=>x<=0?0:(tr<=0||x>=tr?1:x/tr);
+function vz(p,z,tt){ // voltage at z, time t
+  const a=z/p.v,b=(2*p.L-z)/p.v;let s=0,w=1;
+  for(let k=0;;k++){const o=2*k*p.TD;if(tt-a-o<=0)break;s+=w*(ramp(tt-a-o,p.tr)+p.GL*ramp(tt-b-o,p.tr));w*=p.q;if(Math.abs(w)<1e-12||k>4000)break}
+  return p.V1*s;
+}
+function nTerms(q,limit){const a=Math.abs(q);if(a<1e-12)return 1;if(a>=0.9999)return limit;return Math.min(limit,Math.ceil(Math.log(1e-5)/Math.log(a))+1)}
+function vLoadAt(p,TD,tr,tt){let s=0,w=1;for(let k=0;;k++){const x=tt-(2*k+1)*TD;if(x<=0)break;s+=w*ramp(x,tr);w*=p.q;if(Math.abs(w)<1e-12||k>20000)break}return(1+p.GL)*p.V1*s}
+function peakAt(p,L,tr){
+  const TD=L/p.v,N=nTerms(p.q,80);let mx=0;const tEnd=(2*N+1)*TD+tr;
+  const bps=[];for(let k=0;k<=N;k++){const t0=(2*k+1)*TD;bps.push(t0,t0+tr)}
+  for(const b of bps){if(b>tEnd)continue;const vv=vLoadAt(p,TD,tr,b+1e-15);if(vv>mx)mx=vv}
+  return mx;
+}
+
+/* ---------- drawing ---------- */
+function axes(s){const W=s.clientWidth,H=s.clientHeight;return{W,H}}
+function drawLine(){
+  const s=$('sl'),{W,H}=axes(s),p=P;if(!W)return;
+  const ml=64,mr=64,mt=22,mb=40,w=W-ml-mr,h=H-mt-mb;
+  const pad=(p.vmax-p.vmin)*0.08||1,top=p.vmax+pad,bot=Math.min(0,p.vmin-pad*0.3);
+  const X=z=>ml+z/p.L*w,Y=v=>mt+(top-v)/(top-bot)*h;
+  let pts=[];const n=Math.max(60,Math.min(400,Math.round(w/2)));
+  for(let i=0;i<=n;i++){const z=i/n*p.L;pts.push([X(z),Y(vz(p,z,t))])}
+  const d='M'+X(0)+' '+Y(0)+pts.map(q=>'L'+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')+'L'+X(p.L)+' '+Y(0)+'Z';
+  const v0=vz(p,0,t),vL=vz(p,p.L,t);
+  let g=`<rect x="${ml}" y="${Y(0)-1}" width="${w}" height="2" fill="var(--ink)" opacity=".75"/>
+  <line x1="${ml}" x2="${ml+w}" y1="${Y(p.Vf)}" y2="${Y(p.Vf)}" stroke="var(--mut)" stroke-dasharray="4 4" opacity=".7"/>
+  <path d="${d}" fill="var(--band)" stroke="none"/>
+  <path d="${'M'+pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')}" fill="none" stroke="var(--ac)" stroke-width="2.4"/>
+  <text x="${ml-10}" y="${Y(v0)+4}" text-anchor="end" class="acc">${fmtV(v0)}</text>
+  <text x="${ml+w+10}" y="${Y(vL)+4}" class="acc">${fmtV(vL)}</text>
+  <text x="${ml}" y="${H-10}" class="lab">${W<600?'':'source · '}R<tspan baseline-shift="sub" font-size="9">S</tspan> = ${fmtR(p.RS)}</text>
+  <text x="${ml+w}" y="${H-10}" text-anchor="end" class="lab">${W<600?'':'load · '}R<tspan baseline-shift="sub" font-size="9">L</tspan> = ${fmtR(p.RL)}</text>
+  ${W<600?'':`<text x="${ml+w/2}" y="${H-10}" text-anchor="middle">Z<tspan baseline-shift="sub" font-size="9">c</tspan> = ${sig(p.Z)} Ω · 𝓛 = ${fmtL(p.L)} · t = ${fmtT(t)}</text>`}
+  <text x="${ml+w}" y="${Y(p.Vf)-5}" text-anchor="end" class="small">final ${fmtV(p.Vf)}</text>`;
+  // wave fronts on the line: positions of the fronts present now
+  const fr=fronts(p,t);for(const f of fr){const x=X(f.z);g+=`<path d="M${x} ${Y(0)+6}l${f.dir*7} 5l${-f.dir*7} 5z" fill="var(--ac)" opacity=".8"/>`}
+  s.innerHTML=g;
+}
+function fronts(p,tt){const out=[];for(let k=0;k<400;k++){const t0=k*p.TD;if(t0>tt)break;const zf=(tt-t0)*p.v;if(zf>p.L)continue;const amp=p.V1*p.q**Math.floor(k/2)*(k%2?p.GL:1);if(Math.abs(amp)<p.V1*0.01)continue;out.push(k%2===0?{z:zf,dir:1}:{z:p.L-zf,dir:-1})}return out}
+
+function drawLattice(){
+  const s=$('sz'),{W,H}=axes(s),p=P;if(!W)return;
+  const ml=Math.min(96,W*0.24),mr=Math.min(66,W*0.17),mt=30,mb=22,w=W-ml-mr,h=H-mt-mb;
+  const X=z=>ml+z/p.L*w,Y=tt=>mt+tt/p.Tmax*h;
+  let g=`<line x1="${X(0)}" x2="${X(0)}" y1="${mt}" y2="${mt+h}" stroke="var(--ink)" stroke-width="1.5"/>
+  <line x1="${X(p.L)}" x2="${X(p.L)}" y1="${mt}" y2="${mt+h}" stroke="var(--ink)" stroke-width="1.5"/>
+  <text x="${X(0)}" y="${mt-12}" text-anchor="middle" class="lab">z = 0</text><text x="${X(p.L)}" y="${mt-12}" text-anchor="middle" class="lab">z = 𝓛</text>`;
+  const nTD=p.Tmax/p.TD,stepTD=nTD>14?2:1;
+  for(let k=0;k<=nTD;k+=stepTD){const y=Y(k*p.TD);g+=`<line x1="${X(0)}" x2="${X(p.L)}" y1="${y}" y2="${y}" stroke="var(--grid)"/>`;
+    g+=`<text x="2" y="${y+4}" class="small">${k===0?'t = 0':k===1?'T':k+'T'}<tspan baseline-shift="sub" font-size="8">${k===0?'':'D'}</tspan></text>`}
+  // segments
+  const segs=[];for(let k=0;k<500;k++){const t0=k*p.TD;if(t0>p.Tmax)break;const amp=p.V1*p.q**Math.floor(k/2)*(k%2?p.GL:1);segs.push({k,t0,amp});if(Math.abs(amp)<1e-12)break}
+  const many=segs.length>24,clip=`<clipPath id="cz"><rect x="${ml-1}" y="${mt}" width="${w+2}" height="${h}"/></clipPath>`;
+  let body='',labs='';
+  for(const sg of segs){const right=sg.k%2===0,za=right?0:p.L,zb=right?p.L:0;
+    const x1=X(za),x2=X(zb),y1=Y(sg.t0),y2=Y(sg.t0+p.TD),dy=Y(p.tr)-Y(0);
+    const vis=sg.t0<=t;const op=vis?1:.18;
+    if(p.tr>0)body+=`<path d="M${x1} ${y1}L${x2} ${y2}L${x2} ${y2+dy}L${x1} ${y1+dy}Z" fill="var(--band)" opacity="${op}"/>`;
+    body+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--ac)" stroke-width="${vis?1.8:1}" opacity="${vis?1:.35}"/>`;
+    if(sg.k<8&&Math.abs(sg.amp)>=0.004*Math.abs(p.V1)&&p.TD/p.Tmax*h>14){const xm=(x1+x2)/2,ym=(y1+y2)/2;
+      labs+=`<text x="${xm+(right?8:-8)}" y="${ym-4}" text-anchor="${right?'start':'end'}" class="small ${vis?'lab':''}" opacity="${vis?1:.5}">${fmtV(sg.amp)}</text>`}
+  }
+  // terminal voltages after each arrival
+  const showCol=(!many||segs.length<=24)&&p.tr<=2*p.TD*(1+1e-9);
+  if(!showCol&&p.tr>2*p.TD)g+=`<text x="${(X(0)+X(p.L))/2}" y="${mt+h+12}" text-anchor="middle" class="small">edge longer than the round trip 2T<tspan baseline-shift="sub" font-size="8">D</tspan>: the waves overlap</text>`;
+  if(showCol){
+    for(let k=0;k<segs.length;k++){const ta=(2*k+1)*p.TD;if(ta>p.Tmax)break;const vv=vLoadAt(p,p.TD,0,ta+1e-15);
+      const vis=ta+p.tr<=t;g+=`<text x="${X(p.L)+6}" y="${Y(ta+p.tr)+4}" class="small ${vis?'lab':''}" opacity="${vis?1:.45}">${fmtV(vv)}</text>`;
+      if(p.TD/p.Tmax*h<12&&k>6)break}
+    for(let k=0;k<segs.length;k++){const ta=2*k*p.TD;if(ta>p.Tmax)break;const vv=vz({...p,tr:0},0,ta+1e-15);
+      const vis=ta+p.tr<=t;g+=`<text x="${X(0)-6}" y="${Y(ta+p.tr)+4}" text-anchor="end" class="small ${vis?'lab':''}" opacity="${vis?1:.45}">${fmtV(vv)}</text>`;
+      if(p.TD/p.Tmax*h<12&&k>6)break}
+  }
+  g+=clip+`<g clip-path="url(#cz)">${body}</g>`+labs;
+  const yt=Y(t);g+=`<line x1="${X(0)-4}" x2="${X(p.L)+4}" y1="${yt}" y2="${yt}" stroke="var(--ref)" stroke-width="1.4"/>`;
+  for(const f of fronts(p,t))g+=`<circle cx="${X(f.z)}" cy="${yt}" r="4" fill="var(--ref)"/>`;
+  s.innerHTML=g;
+}
+
+function wavePath(fn,p,X,Y,tEnd){ // piecewise linear with exact breakpoints
+  const b=new Set([0,tEnd]);for(let k=0;k<4000;k++){const t0=k*p.TD;if(t0>tEnd)break;b.add(t0);b.add(Math.min(tEnd,t0+p.tr))}
+  const arr=[...b].filter(x=>x>=0&&x<=tEnd).sort((a,c)=>a-c);let d='',prev=null;
+  for(const x of arr){const vl=fn(Math.max(0,x-1e-15)),vr=fn(x+1e-15);
+    if(prev===null)d+=`M${X(x).toFixed(1)} ${Y(vl).toFixed(1)}`;else d+=`L${X(x).toFixed(1)} ${Y(vl).toFixed(1)}`;
+    if(Math.abs(vr-vl)>1e-9)d+=`L${X(x).toFixed(1)} ${Y(vr).toFixed(1)}`;prev=x}
+  return d;
+}
+function drawWave(id,z,title){
+  const s=$(id),{W,H}=axes(s),p=P;if(!W)return;
+  const ml=52,mr=12,mt=20,mb=24,w=W-ml-mr,h=H-mt-mb;
+  let top=p.vmax,bot=Math.min(0,p.vmin);if(ref&&z>0){top=Math.max(top,ref.pk);bot=Math.min(bot,ref.vmin)}
+  const pad=(top-bot)*0.06||1;top+=pad;bot-=bot<0?pad:0;
+  const X=tt=>ml+tt/p.Tmax*w,Y=v=>mt+(top-v)/(top-bot)*h;
+  let g=`<line x1="${ml}" x2="${ml+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--rule)"/>
+  <line x1="${ml}" x2="${ml}" y1="${mt}" y2="${mt+h}" stroke="var(--rule)"/>
+  <line x1="${ml}" x2="${ml+w}" y1="${Y(p.Vf)}" y2="${Y(p.Vf)}" stroke="var(--mut)" stroke-dasharray="4 4"/>
+  <text x="${ml-6}" y="${Y(0)+4}" text-anchor="end" class="small">0</text>
+  <text x="${ml-6}" y="${Y(p.Vf)+4}" text-anchor="end" class="small">${fmtV(p.Vf)}</text>
+  <text x="${ml}" y="${mt-7}" class="lab">${title}</text>
+  <text x="${ml+w}" y="${H-6}" text-anchor="end" class="small">${fmtT(p.Tmax)}</text>`;
+  if(z>0&&p.pk>p.Vf*1.02)g+=`<text x="${ml-6}" y="${Y(p.pk)+4}" text-anchor="end" class="small acc">${fmtV(p.pk)}</text><line x1="${ml}" x2="${ml+w}" y1="${Y(p.pk)}" y2="${Y(p.pk)}" stroke="var(--ac)" stroke-dasharray="1 3" opacity=".6"/>`;
+  if(ref&&z>0){const r=ref,Xr=tt=>ml+tt/p.Tmax*w;g+=`<path d="${wavePath(tt=>vz(r,r.L,tt),r,Xr,Y,Math.min(r.Tmax*4,p.Tmax))}" fill="none" stroke="var(--ref)" stroke-width="1.6" stroke-dasharray="6 4"/>`}
+  const zz=z>0?p.L:0;
+  g+=`<path d="${wavePath(tt=>vz(p,zz,tt),p,X,Y,p.Tmax)}" fill="none" stroke="var(--ac)" stroke-width="1.2" opacity=".28"/>`;
+  g+=`<path d="${wavePath(tt=>vz(p,zz,tt),p,X,Y,Math.max(1e-30,t))}" fill="none" stroke="var(--ac)" stroke-width="2.2"/>`;
+  g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${mt}" y2="${mt+h}" stroke="var(--ref)" opacity=".7"/>`;
+  s.innerHTML=g;
+}
+
+let curveCache=null;
+function drawPeak(){
+  const s=$('sp'),{W,H}=axes(s),p=P;if(!W)return;
+  const ml=58,mr=16,mt=18,mb=34,w=W-ml-mr,h=H-mt-mb;
+  const la=-1,lb=3,X=L=>ml+(L10(L)-la)/(lb-la)*w;
+  const key=[p.Z,p.v,p.RS,p.RL,p.tr,p.V0].join();
+  if(!curveCache||curveCache.key!==key){const pts=[],pts0=[];for(let i=0;i<=220;i++){const L=10**(la+(lb-la)*i/220);pts.push([L,peakAt(p,L,p.tr)]);pts0.push([L,peakAt(p,L,0)])}curveCache={key,pts,pts0}}
+  const {pts,pts0}=curveCache;let mx=Math.max(...pts0.map(q=>q[1]),p.Vf);if(ref)mx=Math.max(mx,...ref.curve.map(q=>q[1]));
+  const top=Math.max(mx*1.1,Math.abs(p.V1)*0.2,1e-9),bot=0,Y=v=>mt+(top-v)/(top-bot)*h;
+  let g='';
+  for(let k=la;k<=lb;k++){const x=X(10**k);g+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+h}" stroke="var(--rule)"/><text x="${x}" y="${mt+h+18}" text-anchor="middle" class="small">${fmtL(10**k)}</text>`;
+    if(k<lb)for(let m=2;m<10;m++){const xm=X(m*10**k);g+=`<line x1="${xm}" x2="${xm}" y1="${mt}" y2="${mt+h}" stroke="var(--grid)"/>`}}
+  const raw=top/4,mag=10**Math.floor(L10(raw)),st=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=raw);
+  for(let v=0;v<=top*1.0001;v+=st){g+=`<line x1="${ml}" x2="${ml+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end" class="small">${fmtV(v)}</text>`}
+  g+=`<line x1="${ml}" x2="${ml+w}" y1="${Y(p.Vf)}" y2="${Y(p.Vf)}" stroke="var(--mut)" stroke-dasharray="4 4"/>`;
+  const path=a=>'M'+a.map(q=>X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('L');
+  if(ref)g+=`<path d="${path(ref.curve)}" fill="none" stroke="var(--ref)" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+  g+=`<path d="${path(pts0)}" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3" opacity=".6"/>`;
+  g+=`<path d="${path(pts)}" fill="none" stroke="var(--ac)" stroke-width="2.4"/>`;
+  if(p.tr>0&&p.Lc>=0.1&&p.Lc<=1000){const x=X(p.Lc);g+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+h}" stroke="var(--ac)" stroke-dasharray="2 4"/><text x="${x+5}" y="${mt+12}" class="small acc">v t<tspan baseline-shift="sub" font-size="8">r</tspan>/2</text>`}
+  if(p.L>=0.1&&p.L<=1000)g+=`<circle cx="${X(p.L)}" cy="${Y(p.pk)}" r="5" fill="var(--ac)" stroke="var(--bg)" stroke-width="2"/>`;
+  g+=`<text x="${ml}" y="${mt-6}" class="lab">peak at the load</text><text x="${ml+w}" y="${H-2}" text-anchor="end" class="small">cable length</text>`;
+  s.innerHTML=g;
+}
+
+function readouts(){
+  const p=P;
+  const f4=v=>Math.abs(Number(v.toPrecision(4)))>=1?Number(v.toPrecision(4)).toLocaleString('en',{maximumSignificantDigits:4,useGrouping:false})+' V':fmtV(v);
+  $('rPk').textContent=f4(p.pk)+(p.Vf>0?'  ('+sig(p.pk/p.Vf,3)+' ×)':'');
+  $('rTD').textContent=fmtT(p.TD);$('rV1').textContent=fmtV(p.V1);
+  $('rGS').textContent=sig(p.GS,3);$('rGL').textContent=sig(p.GL,3);
+  $('rVf').textContent=fmtV(p.Vf);$('rLc').textContent=p.tr>0?fmtL(p.Lc):'— (step)';
+  let r;
+  if(Math.abs(p.q)<1e-6)r='Γ<sub>S</sub>Γ<sub>L</sub> = 0: one transit and the line is settled.';
+  else if(p.q<0)r=`Γ<sub>S</sub>Γ<sub>L</sub> = ${sig(p.q,3)} &lt; 0: the voltage rings around its final value at 1/4<i>T</i><sub>D</sub> = ${fmtF(1/(4*p.TD))}`+(Math.abs(p.q)<0.9999?`, each swing ${sig(Math.abs(p.q),3)} times the previous one.`:', without decay.');
+  else r=`Γ<sub>S</sub>Γ<sub>L</sub> = ${sig(p.q,3)} &gt; 0: the voltage climbs to its final value in steps every 2<i>T</i><sub>D</sub> = ${fmtT(2*p.TD)}, without overshoot.`;
+  $('rRing').innerHTML=r;
+  $('oRS').textContent=fmtR(p.RS);$('oRL').textContent=fmtR(p.RL);$('otr').textContent=p.tr>0?fmtT(p.tr):'ideal step';
+  $('oZ').textContent=sig(p.Z,3)+' Ω';$('ovf').textContent=sig(S.vf,3)+'  ('+sig(p.v/1e8,3)+'·10⁸ m/s)';$('oLen').textContent=fmtL(p.L);
+}
+function drawTimeDependent(){drawLine();drawLattice();drawWave('sw0',0,'v(0, t), source end');drawWave('swL',1,'v(𝓛, t), load');
+  $('ot').innerHTML=fmtT(t)+'  =  '+sig(t/P.TD,3)+' <i>T</i><sub>D</sub>';$('it').value=Math.round(t/P.Tmax*1000)}
+function render(keepT){P=params();if(!keepT)t=Math.min(t,P.Tmax);readouts();drawTimeDependent();drawPeak()}
+function syncInputs(){$('iV').value=S.V;$('iRS').value=R2s(S.RS,false);$('itr').value=tr2s(S.tr);$('iZ').value=L10(S.Z);$('ivf').value=S.vf;$('iLen').value=L10(S.L);$('iRL').value=R2s(S.RL,true)}
+
+function frame(ts){if(!playing){last=null;return}
+  if(last!==null){const dt=(ts-last)/1000;t+=dt*speed*P.Tmax/9;if(t>=P.Tmax){t=P.Tmax;playing=false;$('bplay').textContent='Play'}}
+  last=ts;drawTimeDependent();if(playing)requestAnimationFrame(frame)}
+$('bplay').addEventListener('click',()=>{if(playing){playing=false;$('bplay').textContent='Play';return}
+  if(t>=P.Tmax*0.999)t=0;playing=true;$('bplay').textContent='Pause';last=null;requestAnimationFrame(frame)});
+$('brew').addEventListener('click',()=>{t=0;drawTimeDependent();if(!playing){playing=true;$('bplay').textContent='Pause';last=null;requestAnimationFrame(frame)}});
+$('sspeed').addEventListener('change',e=>{speed=+e.target.value});
+$('it').addEventListener('input',e=>{t=+e.target.value/1000*P.Tmax;if(playing){playing=false;$('bplay').textContent='Play'}drawTimeDependent()});
+const onp=(id,key,parse)=>$(id).addEventListener('input',e=>{const v=parse(e.target.value);if(v===null)return;S[key]=v;const f=t/P.Tmax;render(true);t=f*P.Tmax;drawTimeDependent()});
+onp('iV','V',x=>{const v=parseFloat(x);return v>0?v:null});onp('iRS','RS',x=>s2R(+x,false));onp('itr','tr',x=>s2tr(+x));onp('iZ','Z',x=>10**(+x));onp('ivf','vf',x=>+x);onp('iLen','L',x=>10**(+x));onp('iRL','RL',x=>s2R(+x,true));
+$('bfreeze').addEventListener('click',()=>{ref={...P,curve:curveCache.pts.slice()};render(true)});
+$('bclear').addEventListener('click',()=>{ref=null;render(true)});
+$('presets').innerHTML=PRE.map((q,i)=>`<button data-i="${i}">${q.name}</button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=PRE[+b.dataset.i];
+  S.V=q.V;S.RS=q.RS;S.tr=q.tr;S.Z=q.Z;S.vf=q.vf;S.L=q.L;S.RL=q.RL;
+  syncInputs();render();
+  t=0;drawTimeDependent();if(!playing){playing=true;$('bplay').textContent='Pause';last=null;requestAnimationFrame(frame)}});
+
+syncInputs();render();
+const ro=new ResizeObserver(()=>{drawTimeDependent();drawPeak()});['fl','fz','fw0','fwL','fp'].forEach(i=>ro.observe($(i)));
+setTimeout(()=>{if(!playing&&!matchMedia('(prefers-reduced-motion: reduce)').matches){playing=true;$('bplay').textContent='Pause';last=null;requestAnimationFrame(frame)}},600);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peak, quasi-peak and average detectors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a page of the course notes come alive — calm, exact, academic.
+   IDEA: the receiver's three detectors watching the same train of impulses.
+   PICTURE: the detector capacitor charging pulse after pulse; the three readings against the repetition rate.
+   COLOUR and TYPE: white and ink; ultramarine quasi-peak, teal average, ink peak, red for the limit; Spectral + Inter.
+   LAYOUT: modest title, figure column, a narrow column of readouts and controls; stacks on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--qp:light-dark(#1d2bd8,#8f9bff);--av:light-dark(#0f7a6c,#5fd3c2);--lim:light-dark(#c8283f,#ff7a8a);--rule:light-dark(#e2e2e8,#262838);
+--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625);--pulse:light-dark(#c9c9d4,#3a3c52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1280px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:72ch}
+i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#ft{height:clamp(280px,40vh,400px)}#ff{height:clamp(280px,38vh,380px)}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 18px}
+aside{display:flex;flex-direction:column;gap:16px}
+.ro{background:var(--panel);padding:14px;border-radius:6px;display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:1fr auto;grid-template-areas:'l m' 'v v';align-items:baseline;gap:0 8px}
+.row span{grid-area:l}.row em{grid-area:m}.row b{grid-area:v}
+.row span{font-size:13px;color:var(--mut)}
+.row b{font:500 24px/1.15 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row em{font-style:normal;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ok{color:var(--av)}.ko{color:var(--lim)}
+.verdict{font-weight:600;font-size:15px;border-top:1px solid var(--rule);padding-top:8px}
+.sw{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:40px;accent-color:var(--qp);margin:0}
+input[type=number]{width:100%;font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--qp)}button:focus-visible,input:focus-visible{outline:2px solid var(--qp);outline-offset:2px}
+button.pri{background:var(--qp);border-color:var(--qp);color:var(--bg)}
+button.on{border-color:var(--qp);color:var(--qp);font-weight:600}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:0 0 6px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:84ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}svg .small{font-size:11px}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#ft{height:300px}#ff{height:300px}.row b{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Peak, quasi-peak and average detectors</h1>
+<p class="lede">Companion to Chapter 11, <i>Measuring Receivers and Detectors</i>. The same train of impulses, seen at the output of the receiver's filter, is read by three detectors. Change how often the impulses repeat and watch the quasi-peak capacitor charge pulse after pulse, the three readings move apart, and a disturbance pass or fail the limit without any change of its amplitude.</p>
+
+<div class="main">
+<div>
+  <div class="fig" id="ft"><svg id="st" aria-label="Detector voltages after switch-on"></svg></div>
+  <p class="cap">From the moment the disturbance appears: the impulses at the output of the filter (gray, height 1, duration 1/<i>B</i>), the voltage on the quasi-peak capacitor (blue) and its mean over each period, which is what the meter shows (dashed). Peak and average readings in black and teal.</p>
+  <div class="fig" id="ff"><svg id="sf" aria-label="Readings against repetition frequency"></svg></div>
+  <p class="cap">The three readings, referred to the peak, against the repetition frequency (Fig. 11.4). Above <i>f</i><sub>r</sub> = <i>B</i> the impulses merge and the three coincide. Red dots, band B only: the pulse response of CISPR 16-1-1 quoted in the chapter, which a real receiver must reproduce.</p>
+</div>
+
+<aside>
+  <div class="ro" aria-live="polite">
+    <div class="row"><span><i class="sw" style="background:var(--ink)"></i>Peak</span><b id="rPK">–</b><em id="mPK"></em></div>
+    <div class="row"><span><i class="sw" style="background:var(--qp)"></i>Quasi-peak</span><b id="rQP">–</b><em id="mQP"></em></div>
+    <div class="row"><span><i class="sw" style="background:var(--av)"></i>Average</span><b id="rAV">–</b><em id="mAV"></em></div>
+    <div class="verdict" id="verdict">–</div>
+  </div>
+
+  <div>
+    <h2>Receiver band (CISPR 16-1-1)</h2>
+    <div class="btns" id="bands"></div>
+    <p class="cap" id="bandinfo" style="margin:6px 0 0"></p>
+  </div>
+  <div>
+    <h2>Disturbance</h2>
+    <label for="ifr"><span>Repetition frequency <i>f</i><sub>r</sub></span><output id="ofr"></output></label><input id="ifr" type="range" min="-0.3" max="5.7" step="0.001">
+    <label for="iA"><span>Peak reading [dBμV]</span></label><input id="iA" type="number" step="0.1" value="60">
+    <div class="btns" style="margin-top:10px"><button class="pri" id="bsweep">Sweep f<sub>r</sub></button><button id="bplay">Replay switch-on</button></div>
+  </div>
+  <div>
+    <h2>Limits [dBμV, or dBμV/m for a radiated test]</h2>
+    <div class="two"><div><label for="iLq"><span>Quasi-peak</span></label><input id="iLq" type="number" step="0.5" value="56"></div>
+    <div><label for="iLa"><span>Average</span></label><input id="iLa" type="number" step="0.5" value="46"></div></div>
+    <p class="cap" style="margin:6px 0 0">Default: CISPR 32 class B, mains port, 0.5–5 MHz (Table 12.1).</p>
+  </div>
+  <div><h2>Cases from the chapter</h2><div class="btns" id="presets"></div></div>
+</aside>
+</div>
+
+<p class="note">Model, as in Section 11.3: the envelope at the output of the filter is a train of rectangular impulses of unit height and duration <i>T</i><sub>p</sub> = 1/<i>B</i>; the quasi-peak capacitor charges towards it with <i>τ</i><sub>c</sub> and discharges with <i>τ</i><sub>d</sub>; the meter shows the mean of the capacitor voltage over a period, (11.3.3); the average detector reads the duty cycle <i>f</i><sub>r</sub>/<i>B</i>. Above <i>f</i><sub>r</sub> = <i>B</i> the disturbance is narrowband and all three read the peak. The model charges the capacitor from the envelope through a resistor; the detector of the standard charges it through a diode from the IF signal, and so reads lower: the model gives 3.8 and 0.4 dB below the peak at 100 Hz and 1 kHz in band B, the standard 6.6 and 2.1 dB. The model shows the trend; the curve of the standard decides a test.</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);const L10=Math.log10;
+const BANDS={A:{name:'A',range:'9–150 kHz',B:200,tc:45e-3,td:500e-3},B:{name:'B',range:'0.15–30 MHz',B:9e3,tc:1e-3,td:160e-3},C:{name:'C/D',range:'30–1000 MHz',B:120e3,tc:1e-3,td:550e-3}};
+// CISPR 16-1-1 band B pulse response as quoted in the chapter: reading below the peak
+const STD_B=[[10,-16.6],[100,-6.6],[1000,-2.1]];
+const PRE=[
+ {name:'Ex. 11.1: commutator, 10 Hz',band:'B',fr:10,A:60,Lq:56,La:46},
+ {name:'Ex. 11.1: commutator, 1 kHz',band:'B',fr:1000,A:60,Lq:56,La:46},
+ {name:'Isolated click, 1 Hz',band:'B',fr:1,A:70,Lq:56,La:46},
+ {name:'Converter at 20 kHz (> B)',band:'B',fr:2e4,A:52,Lq:56,La:46},
+ {name:'Band C/D, 100 Hz (limits 37/27 dBμV/m)',band:'C',fr:100,A:40,Lq:37,La:27}
+];
+const S={band:'B',fr:100,A:60,Lq:56,La:46};
+const sig=(v,d=3)=>Number(v.toPrecision(d)).toLocaleString('en',{maximumSignificantDigits:d});
+const fmtF=f=>f>=1e6?sig(f/1e6)+' MHz':f>=1e3?sig(f/1e3)+' kHz':sig(f)+' Hz';
+const fmtT=t=>t>=1?sig(t)+' s':t>=1e-3?sig(t*1e3)+' ms':sig(t*1e6)+' µs';
+const db=x=>20*L10(x);
+
+function steady(b,fr){ // chapter model, eq. (11.3.2)-(11.3.3)
+  const Tp=1/b.B,T=1/fr;
+  if(T<=Tp)return{vmax:1,vmin:1,mean:1,av:1};
+  const a=Math.exp(-Tp/b.tc),bb=Math.exp(-(T-Tp)/b.td),vmax=(1-a)/(1-a*bb),vmin=vmax*bb;
+  const mean=(vmax*b.td*(1-bb)+Tp-(1-vmin)*b.tc*(1-a))/T;
+  return{vmax,vmin,mean,av:Tp/T};
+}
+function buildup(b,fr){ // exact pulse-by-pulse from v=0
+  const Tp=1/b.B,T=Math.max(1/fr,Tp),ss=steady(b,fr),pulses=[];let v=0;const a=Math.exp(-Tp/b.tc),bb=T>Tp?Math.exp(-(T-Tp)/b.td):1;
+  let n=0,settled=-1;
+  while(n<20000){const v0=v;const v1=1-(1-v0)*a;const v2=T>Tp?v1*bb:v1;
+    const mean=T>Tp?(v1*b.td*(1-bb)+Tp-(1-v0)*b.tc*(1-a))/T:(Tp-(1-v0)*b.tc*(1-a))/T;
+    pulses.push({t0:n*T,v0,v1,v2,mean});v=v2;n++;
+    if(settled<0&&Math.abs(mean-ss.mean)<0.005*ss.mean)settled=n;
+    if(settled>0&&n>=Math.max(Math.ceil(settled*1.35),settled+3,4))break}
+  return{pulses,T,Tp,W:n*T,ss};
+}
+let P=null,anim=null,drawFrac=1,sweep=null;
+function compute(){const b=BANDS[S.band];P={b,ss:steady(b,S.fr),bu:buildup(b,S.fr)}}
+
+function drawTime(){
+  const s=$('st'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const ml=46,mr=14,mt=18,mb=34,w=W-ml-mr,h=H-mt-mb,{bu,ss,b}=P;
+  const Tw=bu.W,X=t=>ml+t/Tw*w,Y=v=>mt+(1.08-v)/1.12*h,tNow=Tw*drawFrac;
+  let g='';
+  for(const v of [0,0.25,0.5,0.75,1]){g+=`<line x1="${ml}" x2="${ml+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end" class="small">${v}</text>`}
+  // impulses
+  const pxPer=w/bu.pulses.length,Tp=bu.Tp;
+  if(bu.T>Tp){
+    if(pxPer>=2){for(const p of bu.pulses){if(p.t0>tNow)break;g+=`<rect x="${X(p.t0)}" y="${Y(1)}" width="${Math.max(1,X(p.t0+Tp)-X(p.t0))}" height="${Y(0)-Y(1)}" fill="var(--pulse)"/>`}}
+    else{g+=`<rect x="${ml}" y="${Y(1)}" width="${X(Math.min(tNow,Tw))-ml}" height="${Y(0)-Y(1)}" fill="var(--pulse)" opacity=".35"/>`}
+  }else g+=`<rect x="${ml}" y="${Y(1)}" width="${X(tNow)-ml}" height="${Y(0)-Y(1)}" fill="var(--pulse)" opacity=".8"/>`;
+  // capacitor trace
+  let d='';const step=Math.max(1,Math.floor(bu.pulses.length/(w/1.5)));
+  for(let i=0;i<bu.pulses.length;i++){const p=bu.pulses[i];if(p.t0>tNow)break;
+    if(step>1&&i%step&&i<bu.pulses.length-1)continue;
+    const k=pxPer>=8?8:2,t1=p.t0+Tp;
+    d+=(d?'L':'M')+X(p.t0).toFixed(1)+' '+Y(p.v0).toFixed(1);
+    for(let j=1;j<=k;j++){const tt=Tp*j/k;d+='L'+X(p.t0+tt).toFixed(1)+' '+Y(1-(1-p.v0)*Math.exp(-tt/b.tc)).toFixed(1)}
+    if(bu.T>Tp){for(let j=1;j<=k;j++){const tt=(bu.T-Tp)*j/k;if(t1+tt>tNow)break;d+='L'+X(t1+tt).toFixed(1)+' '+Y(p.v1*Math.exp(-tt/b.td)).toFixed(1)}}
+  }
+  g+=`<path d="${d}" fill="none" stroke="var(--qp)" stroke-width="1.8"/>`;
+  // running mean (meter)
+  let dm='';for(const p of bu.pulses){const te=p.t0+bu.T;if(te>tNow)break;dm+=(dm?'L':'M')+X(te).toFixed(1)+' '+Y(p.mean).toFixed(1)}
+  if(dm)g+=`<path d="${dm}" fill="none" stroke="var(--qp)" stroke-width="2.2" stroke-dasharray="6 4"/>`;
+  // peak and average
+  g+=`<line x1="${ml}" x2="${ml+w}" y1="${Y(1)}" y2="${Y(1)}" stroke="var(--ink)" stroke-width="1.6"/>`;
+  g+=`<line x1="${ml}" x2="${ml+w}" y1="${Y(ss.av)}" y2="${Y(ss.av)}" stroke="var(--av)" stroke-width="2"/>`;
+  g+=`<text x="${ml+w}" y="${Y(1)-6}" text-anchor="end" class="lab">peak</text>`;
+  g+=`<text x="${ml+w}" y="${Y(ss.av)-6}" text-anchor="end" class="small" style="fill:var(--av)">average${ss.av<1?' = f<tspan baseline-shift="sub" font-size="8">r</tspan>/B':''}</text>`;
+  g+=`<text x="${ml+4}" y="${Y(ss.mean)-7}" class="small" style="fill:var(--qp)">quasi-peak reading ${sig(ss.mean,3)}</text>`;
+  for(let k=0;k<=4;k++){const t=Tw*k/4;g+=`<text x="${X(t)}" y="${H-14}" text-anchor="middle" class="small">${k?fmtT(t):'0'}</text>`}
+  if(W>=600)g+=`<text x="${ml+w}" y="${H-1}" text-anchor="end" class="small">time after switch-on · ${bu.pulses.length} impulses</text>`;
+  s.innerHTML=g;
+}
+function drawFreq(){
+  const s=$('sf'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const ml=46,mr=14,mt=18,mb=34,w=W-ml-mr,h=H-mt-mb,b=P.b;
+  const la=-0.3,lb=5.7,X=f=>ml+(L10(f)-la)/(lb-la)*w,ytop=3,ybot=-60,Y=v=>mt+(ytop-v)/(ytop-ybot)*h;
+  let g='';
+  for(let k=0;k<=5;k++){const x=X(10**k);g+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+h}" stroke="var(--rule)"/><text x="${x}" y="${mt+h+16}" text-anchor="middle" class="small">${fmtF(10**k)}</text>`;
+    if(k<5)for(let m=2;m<10;m++){const xm=X(m*10**k);if(xm<ml+w)g+=`<line x1="${xm}" x2="${xm}" y1="${mt}" y2="${mt+h}" stroke="var(--grid)"/>`}}
+  for(let v=0;v>=-60;v-=10)g+=`<line x1="${ml}" x2="${ml+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end" class="small">${v}</text>`;
+  const fB=b.B;if(L10(fB)<lb){const x=X(fB);g+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+h}" stroke="var(--mut)" stroke-dasharray="3 4"/><text x="${x+4}" y="${mt+h-6}" class="small">f<tspan baseline-shift="sub" font-size="8">r</tspan> = B</text>`}
+  let dq='',da='';for(let i=0;i<=300;i++){const f=10**(la+(lb-la)*i/300),st=steady(b,f);dq+=(i?'L':'M')+X(f).toFixed(1)+' '+Y(Math.max(ybot,db(st.mean))).toFixed(1);da+=(i?'L':'M')+X(f).toFixed(1)+' '+Y(Math.max(ybot,db(st.av))).toFixed(1)}
+  g+=`<line x1="${ml}" x2="${ml+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="2"/>`;
+  g+=`<path d="${da}" fill="none" stroke="var(--av)" stroke-width="2.2"/><path d="${dq}" fill="none" stroke="var(--qp)" stroke-width="2.4"/>`;
+  if(S.band==='B')for(const [f,v] of STD_B)g+=`<circle cx="${X(f)}" cy="${Y(v)}" r="4.5" fill="var(--lim)"/>`;
+  const st=P.ss,x=X(S.fr);
+  g+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+h}" stroke="var(--ink)" opacity=".35"/>`;
+  g+=`<circle cx="${x}" cy="${Y(db(st.mean))}" r="5.5" fill="var(--qp)" stroke="var(--bg)" stroke-width="2"/>`;
+  if(db(st.av)>ybot)g+=`<circle cx="${x}" cy="${Y(db(st.av))}" r="5.5" fill="var(--av)" stroke="var(--bg)" stroke-width="2"/>`;
+  g+=`<text x="${ml}" y="${mt-6}" class="lab">reading referred to the peak [dB]</text>${W<600?'':`<text x="${ml+w}" y="${H-1}" text-anchor="end" class="small">repetition frequency f<tspan baseline-shift="sub" font-size="8">r</tspan></text>`}`;
+  g+=`<text x="${X(1.2)}" y="${Y(0)-6}" class="small">peak</text>`;
+  s.innerHTML=g;
+}
+function readouts(){
+  const st=P.ss,pk=S.A,qp=S.A+db(st.mean),av=S.A+db(st.av),b=P.b;
+  const f1=v=>sig(v,3).replace(/^-/,'−');
+  $('rPK').textContent=pk.toFixed(1)+' dBμV';$('rQP').textContent=qp.toFixed(1)+' dBμV';$('rAV').textContent=av.toFixed(1)+' dBμV';
+  $('mPK').textContent='';
+  const mq=S.Lq-qp,ma=S.La-av;
+  $('mQP').innerHTML=`<span class="${mq>=0?'ok':'ko'}">${mq>=0?'margin':'over by'} ${Math.abs(mq).toFixed(1)} dB</span>`;
+  $('mAV').innerHTML=`<span class="${ma>=0?'ok':'ko'}">${ma>=0?'margin':'over by'} ${Math.abs(ma).toFixed(1)} dB</span>`;
+  const pass=mq>=0&&ma>=0,pkpass=S.A<=S.Lq&&S.A<=S.La;
+  $('verdict').innerHTML=pass?`<span class="ok">Passes both limits.</span>${pkpass?' Even the peak scan would have shown it.':' The peak detector alone would have flagged it: re-measure with quasi-peak and average.'}`:`<span class="ko">Fails the ${mq<0&&ma<0?'quasi-peak and the average':mq<0?'quasi-peak':'average'} limit.</span>`;
+  $('ofr').textContent=fmtF(S.fr)+'  ·  T = '+fmtT(1/S.fr);
+  $('bandinfo').innerHTML=`Band ${b.name}, ${b.range}: <i>B</i> = ${fmtF(b.B)}, <i>τ</i><sub>c</sub> = ${fmtT(b.tc)}, <i>τ</i><sub>d</sub> = ${fmtT(b.td)}; impulses of 1/<i>B</i> = ${fmtT(1/b.B)}.`;
+  [...$('bands').children].forEach(c=>c.classList.toggle('on',c.dataset.b===S.band));
+}
+function render(){compute();readouts();drawTime();drawFreq()}
+function replay(){if(anim)cancelAnimationFrame(anim);if(matchMedia('(prefers-reduced-motion: reduce)').matches){drawFrac=1;drawTime();return}
+  drawFrac=0;let t0=null;const D=3500;const step=ts=>{if(t0===null)t0=ts;drawFrac=Math.min(1,(ts-t0)/D);drawTime();if(drawFrac<1)anim=requestAnimationFrame(step);else anim=null};anim=requestAnimationFrame(step)}
+
+$('bands').innerHTML=Object.entries(BANDS).map(([k,b])=>`<button data-b="${k}">Band ${b.name}</button>`).join('');
+$('bands').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;S.band=bt.dataset.b;render();replay()});
+$('ifr').addEventListener('input',e=>{stopSweep();S.fr=10**(+e.target.value);drawFrac=1;render()});
+$('ifr').addEventListener('change',()=>replay());
+$('iA').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(isFinite(v)){S.A=v;readouts()}});
+$('iLq').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(isFinite(v)){S.Lq=v;readouts()}});
+$('iLa').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(isFinite(v)){S.La=v;readouts()}});
+$('bplay').addEventListener('click',()=>{stopSweep();replay()});
+function stopSweep(){if(sweep){cancelAnimationFrame(sweep.id);sweep=null;$('bsweep').innerHTML='Sweep f<sub>r</sub>'}}
+$('bsweep').addEventListener('click',()=>{if(sweep){stopSweep();return}
+  $('bsweep').textContent='Stop';drawFrac=1;const la=-0.3,lb=5.7;let t0=null;const D=12000;
+  const st=ts=>{if(t0===null)t0=ts;const u=((ts-t0)%D)/D,x=u<0.5?u*2:2-u*2;S.fr=10**(la+(lb-la)*x);$('ifr').value=L10(S.fr);render();sweep.id=requestAnimationFrame(st)};sweep={id:requestAnimationFrame(st)}});
+$('presets').innerHTML=PRE.map((q,i)=>`<button data-i="${i}">${q.name}</button>`).join('');
+$('presets').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;stopSweep();const q=PRE[+bt.dataset.i];
+  Object.assign(S,{band:q.band,fr:q.fr,A:q.A,Lq:q.Lq,La:q.La});$('ifr').value=L10(S.fr);$('iA').value=S.A;$('iLq').value=S.Lq;$('iLa').value=S.La;render();replay()});
+$('ifr').value=L10(S.fr);
+render();
+const ro=new ResizeObserver(()=>{drawTime();drawFreq()});ro.observe($('ft'));ro.observe($('ff'));
+setTimeout(replay,400);
+}
+</script>
+</body>
+</html>

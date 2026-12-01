@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trapezoidal pulse spectrum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a page of the course notes come alive — calm, exact, academic.
+   IDEA: a figure of Chapter 4 whose parameters the student can turn.
+   PICTURE: the spectrum, lines and asymptotes, large; the waveform above it.
+   COLOUR and TYPE: white, ink, ultramarine for the lines, one red for the frozen reference; Spectral + Inter.
+   LAYOUT: modest title, figure column, a narrow column of readouts and controls; stacks on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--ac:light-dark(#1d2bd8,#8f9bff);--ref:light-dark(#c8283f,#ff7a8a);--rule:light-dark(#e2e2e8,#262838);
+--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:70ch}
+.lede i,.note i,.ro i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#ft{height:150px}#fs{height:clamp(340px,48vh,480px);touch-action:none}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 14px}
+#cursor{min-height:3.2em;font-size:14px;border-top:1px solid var(--rule);padding-top:8px;font-variant-numeric:tabular-nums}
+aside{display:flex;flex-direction:column;gap:18px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;background:var(--panel);padding:14px;border-radius:6px}
+.ro div{display:flex;flex-direction:column}
+.ro span{font-size:13px;color:var(--mut)}
+.ro b{font:500 22px/1.2 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .big{grid-column:1/-1}.ro .big b{font-size:32px}
+.warn{grid-column:1/-1;font-size:13px;color:var(--ref);display:none}
+label{display:flex;justify-content:space-between;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--ac);margin:0}
+input[type=number]{width:100%;font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg)}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:0 0 6px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:80ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#fs{height:320px}.ro b{font-size:19px}.ro .big b{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Spectrum of a trapezoidal pulse train</h1>
+<p class="lede">Companion to Chapter 4, <i>Signal Spectra</i>. Change the rise time, the duty cycle and the repetition rate, and watch which part of the spectrum moves. Freeze a case to compare it with the next one.</p>
+
+<div class="main">
+<div>
+  <div class="fig" id="ft"><svg id="st" aria-label="Waveform over two periods"></svg></div>
+  <p class="cap">Two periods of <i>x</i>(<i>t</i>). The width <i>τ</i> is measured at half amplitude; rise and fall times are equal.</p>
+  <div class="fig" id="fs"><svg id="ss" aria-label="One-sided spectrum in dBμV"></svg></div>
+  <div id="cursor">Move the pointer over the spectrum to read a harmonic.</div>
+</div>
+
+<aside>
+  <div class="ro" aria-live="polite">
+    <div class="big"><span>Initial level 2<i>Aτ</i>/<i>T</i></span><b id="rL0">–</b></div>
+    <div><span>First corner 1/π<i>τ</i></span><b id="rf1">–</b></div>
+    <div><span>Second corner 1/π<i>τ</i><sub>r</sub></span><b id="rf2">–</b></div>
+    <div><span>Period <i>T</i></span><b id="rT">–</b></div>
+    <div><span>Width <i>τ</i></span><b id="rtau">–</b></div>
+    <p class="warn" id="warn"></p>
+  </div>
+
+  <div><label for="iA"><span>Amplitude <i>A</i> [V]</span></label><input id="iA" type="number" min="0.001" step="any" value="1"></div>
+  <div><label for="if0"><span>Repetition rate <i>f</i><sub>0</sub></span><output id="of0"></output></label><input id="if0" type="range" min="3" max="8.5" step="0.005"></div>
+  <div><label for="iD"><span>Duty cycle <i>τ</i>/<i>T</i></span><output id="oD"></output></label><input id="iD" type="range" min="0.01" max="0.99" step="0.005"></div>
+  <div><label for="itr"><span>Rise time <i>τ</i><sub>r</sub></span><output id="otr"></output></label><input id="itr" type="range" min="-10.3" max="-4" step="0.005"></div>
+
+  <div><h2>Reference</h2><div class="btns"><button class="pri" id="bfreeze">Freeze this case</button><button id="bclear">Clear</button></div></div>
+  <div><h2>Cases from the chapter</h2><div class="btns" id="presets"></div></div>
+</aside>
+</div>
+
+<p class="note">Lines: exact one-sided amplitudes |<i>c</i><sub><i>n</i></sub><sup>+</sup>| = 2<i>Aτ</i>/<i>T</i> · |sin(<i>nπτ</i>/<i>T</i>)/(<i>nπτ</i>/<i>T</i>)| · |sin(<i>nπτ</i><sub>r</sub>/<i>T</i>)/(<i>nπτ</i><sub>r</sub>/<i>T</i>)|, in dBμV. Solid line: the three asymptotes, flat, −20 dB/decade, −40 dB/decade. Where the lines are denser than the screen can show, each pixel column shows the highest harmonic that falls in it. The rise time cannot exceed <i>τ</i> or <i>T</i> − <i>τ</i>: beyond that it is held at the limit.</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const PRE=[
+ {name:"10 MHz clock, τr = 20 ns",A:1,f0:10e6,D:0.5,tr:20e-9},
+ {name:"50 MHz clock, 3.3 V, τr = 1 ns",A:3.3,f0:50e6,D:0.5,tr:1e-9},
+ {name:"PWM drive, Si IGBT (100 ns)",A:187,f0:12e3,D:0.5,tr:100e-9},
+ {name:"PWM drive, SiC (20 ns)",A:187,f0:12e3,D:0.5,tr:20e-9}
+];
+const S={A:1,lf0:7,D:0.5,ltr:Math.log10(20e-9)};
+let ref=null,P=null,geo=null;
+const L10=Math.log10,PI=Math.PI;
+const db=v=>20*L10(Math.max(v,1e-30)/1e-6);
+const sinc=x=>x===0?1:Math.sin(x)/x;
+const sig=(v,d=3)=>{const s=Number(v.toPrecision(d));return s.toLocaleString('en',{maximumSignificantDigits:d})};
+const fmtF=f=>f>=1e9?sig(f/1e9)+' GHz':f>=1e6?sig(f/1e6)+' MHz':f>=1e3?sig(f/1e3)+' kHz':sig(f)+' Hz';
+const fmtT=t=>t>=1e-3?sig(t*1e3)+' ms':t>=1e-6?sig(t*1e6)+' µs':sig(t*1e9)+' ns';
+const fmtV=v=>v>=1?sig(v)+' V':v>=1e-3?sig(v*1e3)+' mV':sig(v*1e6)+' µV';
+
+function params(){
+  const f0=10**S.lf0,T=1/f0,D=S.D,tau=D*T;let tr=10**S.ltr;
+  const trmax=Math.min(tau,T-tau),clamped=tr>trmax;if(clamped)tr=trmax;
+  return{A:S.A,f0,T,D,tau,tr,clamped,trReq:10**S.ltr,L0:db(2*S.A*D),f1:1/(PI*tau),f2:1/(PI*tr)};
+}
+const line=(p,n)=>db(2*p.A*p.D*Math.abs(sinc(n*PI*p.D))*Math.abs(sinc(n*PI*p.tr*p.f0)));
+const asym=(p,f)=>p.L0-(f>p.f1?20*L10(f/p.f1):0)-(f>p.f2?20*L10(f/p.f2):0);
+
+function drawTime(){
+  const s=$('st'),W=s.clientWidth,H=s.clientHeight,p=P;if(!W)return;
+  const ml=40,mr=12,mt=16,mb=22,w=W-ml-mr,h=H-mt-mb;
+  const X=t=>ml+t/(2*p.T)*w,Y=v=>mt+h-v/p.A*h;
+  let pts=[];for(let k=0;k<2;k++){const o=k*p.T;pts.push([o,0],[o+p.tr,p.A],[o+p.tau,p.A],[o+p.tau+p.tr,0],[o+p.T,0])}
+  const d=pts.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('');
+  const x1=X(p.tr/2),x2=X(p.tau+p.tr/2),ym=Y(p.A/2);
+  let g=`<line x1="${ml}" x2="${W-mr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--rule)"/>
+  <line x1="${ml}" x2="${ml}" y1="${mt}" y2="${Y(0)}" stroke="var(--rule)"/>
+  <text x="${ml-8}" y="${Y(p.A)+4}" text-anchor="end" class="lab">A</text><text x="${ml-8}" y="${Y(0)+4}" text-anchor="end">0</text>
+  <path d="${d}" fill="none" stroke="var(--ac)" stroke-width="2"/>
+  <text x="${W-mr}" y="${H-4}" text-anchor="end">2T = ${fmtT(2*p.T)}</text>`;
+  if(x2-x1>46)g+=`<line x1="${x1}" x2="${x2}" y1="${ym}" y2="${ym}" stroke="var(--ink)" stroke-dasharray="3 3"/>
+  <text x="${(x1+x2)/2}" y="${ym-6}" text-anchor="middle" class="lab">τ</text>`;
+  s.innerHTML=g;
+}
+
+function range(p){
+  const fa=10**Math.floor(L10(Math.min(p.f0,p.f1)/2));
+  let fb=10**Math.ceil(L10(Math.max(30*p.f2,20*p.f0)));
+  return{fa,fb:Math.min(fb,fa*1e8)};
+}
+function drawSpec(){
+  const s=$('ss'),W=s.clientWidth,H=s.clientHeight,p=P;if(!W)return;
+  const narrow=W<520,ml=narrow?40:52,mr=10,mt=24,mb=34,w=W-ml-mr,h=H-mt-mb;
+  let {fa,fb}=range(p);
+  if(ref){const r=range(ref);fa=Math.min(fa,r.fa);fb=Math.max(fb,r.fb);if(fb/fa>1e9)fa=fb/1e9;}
+  let top=Math.ceil((p.L0+6)/10)*10,bot=Math.floor((asym(p,fb)-15)/10)*10;
+  if(ref){top=Math.max(top,Math.ceil((ref.L0+6)/10)*10);bot=Math.min(bot,Math.floor((asym(ref,fb)-15)/10)*10)}
+  if(top-bot<60)bot=top-60;
+  const lr=L10(fb/fa),X=f=>ml+L10(f/fa)/lr*w,F=x=>fa*10**((x-ml)/w*lr);
+  const Y=L=>mt+(top-Math.max(bot,Math.min(top,L)))/(top-bot)*h;
+  geo={X,F,Y,ml,mr,mt,h,W};
+  let g='';
+  const step=(top-bot)>120?20:10;
+  for(let L=bot;L<=top;L+=step)g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(L)}" y2="${Y(L)}" stroke="var(--grid)"/><text x="${ml-6}" y="${Y(L)+4}" text-anchor="end">${L}</text>`;
+  const dec=Math.round(lr);
+  for(let k=0;k<=dec;k++){const f=fa*10**k,x=X(f);
+    g+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+h}" stroke="var(--rule)"/>`;
+    if(!narrow||k%2===0)g+=`<text x="${x}" y="${mt+h+18}" text-anchor="middle">${fmtF(f)}</text>`;
+    if(k<dec)for(let m=2;m<10;m++){const xm=X(f*m);g+=`<line x1="${xm}" x2="${xm}" y1="${mt}" y2="${mt+h}" stroke="var(--grid)"/>`}}
+  g+=`<text x="${ml}" y="${mt-10}">dBμV</text>`;
+  // harmonic lines, one column per pixel
+  let stems='',nvis=Math.floor(fb/p.f0)-Math.ceil(fa/p.f0)+1,dots='';
+  for(let x=ml;x<W-mr;x++){
+    const lo=Math.max(1,Math.ceil(F(x)/p.f0)),hi=Math.floor(F(x+1)/p.f0-1e-9);
+    if(hi<lo)continue;const cnt=hi-lo+1,st=cnt>40?cnt/40:1;let mx=-1e9;
+    for(let i=0;i<cnt;i+=st){const v=line(p,lo+Math.floor(i));if(v>mx)mx=v}
+    if(mx<=bot)continue;const y=Y(mx).toFixed(1);
+    stems+=`M${x+.5} ${mt+h}V${y}`;if(nvis<150)dots+=`<circle cx="${x+.5}" cy="${y}" r="2.4" fill="var(--ac)"/>`;
+  }
+  g+=`<path d="${stems}" stroke="var(--ac)" stroke-width="${nvis<150?1.6:1}" fill="none" opacity="${nvis<150?1:.75}"/>`+dots;
+  const apath=(q)=>{const fs=[fa,q.f1,q.f2,fb].filter(f=>f>=fa&&f<=fb).sort((a,b)=>a-b);
+    return fs.map((f,i)=>(i?'L':'M')+X(f).toFixed(1)+' '+Y(asym(q,f)).toFixed(1)).join('')};
+  if(ref)g+=`<path d="${apath(ref)}" stroke="var(--ref)" stroke-width="2" stroke-dasharray="7 5" fill="none"/>`;
+  g+=`<path d="${apath(p)}" stroke="var(--ink)" stroke-width="2" fill="none"/>`;
+  // corner markers
+  const c1=X(p.f1),c2=X(p.f2),near=Math.abs(c2-c1)<70;
+  [[p.f1,'1/πτ',0],[p.f2,'1/πτ<tspan baseline-shift="sub" font-size="10">r</tspan>',near?1:0]].forEach(([f,t,o])=>{if(f<fa||f>fb)return;const x=X(f);
+    g+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+h}" stroke="var(--ink)" stroke-dasharray="2 4" opacity=".55"/>
+    <text x="${x+5}" y="${mt+12+o*16}" class="lab">${t}</text>`});
+  g+=`<g id="cur"></g>`;
+  s.innerHTML=g;
+}
+
+function readouts(){
+  const p=P;
+  $('rL0').textContent=sig(p.L0,4)+' dBμV';
+  $('rf1').textContent=fmtF(p.f1);$('rf2').textContent=fmtF(p.f2);
+  $('rT').textContent=fmtT(p.T);$('rtau').textContent=fmtT(p.tau);
+  $('of0').textContent=fmtF(p.f0);$('oD').textContent=sig(p.D*100,3)+' %';
+  $('otr').textContent=fmtT(p.trReq);
+  const wn=$('warn');
+  if(p.clamped){wn.style.display='block';wn.textContent='Rise time held at '+fmtT(p.tr)+', the largest the waveform allows.'}else wn.style.display='none';
+}
+function cursorAt(x){
+  if(!geo||!P)return;const p=P,{X,F,Y,mt,h,ml,W,mr}=geo;
+  if(x<ml||x>W-mr)return;
+  const f=F(x),n=Math.max(1,Math.round(f/p.f0)),fn=n*p.f0,xn=X(fn);
+  const ex=line(p,n),as=asym(p,fn);
+  let t=`<b>n = ${n.toLocaleString('en')}</b>, f<sub>n</sub> = ${fmtF(fn)}: exact ${ex>p.L0-200?sig(ex,4)+' dBμV':'zero (a null of the first sin x/x)'}, asymptotes ${sig(as,4)} dBμV`;
+  if(ref){const ar=asym(ref,fn);t+=`<br><span style="color:var(--ref)">Reference asymptotes ${sig(ar,4)} dBμV, difference ${(as-ar>=0?'+':'')+sig(as-ar,3)} dB</span>`}
+  $('cursor').innerHTML=t;
+  const c=document.getElementById('cur');
+  if(c)c.innerHTML=`<line x1="${xn}" x2="${xn}" y1="${mt}" y2="${mt+h}" stroke="var(--ink)" opacity=".35"/><circle cx="${xn}" cy="${Y(ex)}" r="4" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+}
+function render(){P=params();readouts();drawTime();drawSpec()}
+function syncInputs(){$('iA').value=S.A;$('if0').value=S.lf0;$('iD').value=S.D;$('itr').value=S.ltr}
+
+$('iA').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>0){S.A=v;render()}});
+$('if0').addEventListener('input',e=>{S.lf0=+e.target.value;render()});
+$('iD').addEventListener('input',e=>{S.D=+e.target.value;render()});
+$('itr').addEventListener('input',e=>{S.ltr=+e.target.value;render()});
+$('bfreeze').addEventListener('click',()=>{ref={...P};render()});
+$('bclear').addEventListener('click',()=>{ref=null;render();$('cursor').textContent='Move the pointer over the spectrum to read a harmonic.'});
+$('presets').innerHTML=PRE.map((q,i)=>`<button data-i="${i}">${q.name}</button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=PRE[+b.dataset.i];
+  S.A=q.A;S.lf0=L10(q.f0);S.D=q.D;S.ltr=L10(q.tr);syncInputs();render()});
+$('ss').addEventListener('pointermove',e=>{const r=$('ss').getBoundingClientRect();cursorAt(e.clientX-r.left)});
+$('ss').addEventListener('pointerdown',e=>{const r=$('ss').getBoundingClientRect();cursorAt(e.clientX-r.left)});
+
+syncInputs();render();
+const ro=new ResizeObserver(()=>{drawTime();drawSpec()});ro.observe($('ft'));ro.observe($('fs'));
+}
+</script>
+</body>
+</html>
