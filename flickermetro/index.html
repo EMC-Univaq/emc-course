@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The flickermeter: from a voltage change to Pst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same voice and type as the other pages of the notes: Spectral + Inter. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--ac:light-dark(#1d2bd8,#8f9bff);--ind:light-dark(#0f7a6c,#5fd3c2);--cap:light-dark(#b4560a,#f0a35e);--ci:light-dark(#7a2c86,#d79be0);--ref:light-dark(#c8283f,#ff7a8a);
+--rule:light-dark(#e2e2e8,#262838);--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625);--band:light-dark(rgba(29,43,216,.08),rgba(143,155,255,.14))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:78ch}
+.lede i,.note i,.ro i,.cap i,label i,h2 i,.verdict i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tabs{display:flex;gap:6px}.tabs button{flex:1}.tabs button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 16px}
+.key{display:inline-block;width:22px;height:0;border-top:2.4px solid;vertical-align:middle;margin:0 4px 0 8px}
+aside{display:flex;flex-direction:column;gap:14px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:var(--panel);padding:14px;border-radius:6px}
+.ro div{display:flex;flex-direction:column}
+.ro span{font-size:13px;color:var(--mut)}
+.ro b{font:500 20px/1.2 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .wide{grid-column:1/-1}
+.verdict{font-size:14px;padding:10px 12px;border-radius:6px;background:var(--band)}
+.verdict.bad{background:light-dark(rgba(200,40,63,.10),rgba(255,122,138,.16))}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;accent-color:var(--ac);margin:0}
+input[type=number]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid2 label{flex-direction:column;gap:3px;font-weight:500;font-size:13px}
+.chk{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:400}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:500 14px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);min-width:92px}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:6px 0 2px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:90ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+.note p{margin:0 0 8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}
+
+.learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:26px;border-top:1px solid var(--rule);padding-top:18px}
+.learn h3{font:500 22px/1.2 Spectral,Georgia,serif;margin:0 0 8px}
+.learn p,.learn li{font-size:15px;max-width:72ch}
+.learn ol{padding-left:20px;margin:0}.learn li{margin-bottom:8px}
+.learn li b{font-weight:600}
+.eq{font-family:Spectral,Georgia,serif;font-size:17px;background:var(--panel);padding:8px 12px;border-radius:6px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+details{border:1px solid var(--rule);border-radius:6px;padding:8px 12px;margin:0 0 8px;background:var(--bg)}
+details summary{cursor:pointer;font-weight:500;font-size:15px}
+details[open] summary{margin-bottom:6px}
+details p{margin:4px 0;font-size:14.5px}
+button.mini{min-height:34px;padding:0 10px;font-size:13px}
+.sch{height:150px}
+@media(max-width:900px){.learn{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.duo{grid-template-columns:minmax(0,1fr)}.ro b{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>The flickermeter: from a voltage change to <i>P</i><sub>st</sub></h1>
+<p class="lede">Companion to Chapter 20, <i>Low-Frequency Disturbances of Power Systems</i>, Section 20.6. The flickermeter of IEC 61000-4-15 models a 60 W lamp, the eye and the brain: it turns a fluctuation of the voltage into the instantaneous flicker sensation <i>P</i><sub>inst</sub>, and ten minutes of it into the short-term severity <i>P</i><sub>st</sub>. Choose a fluctuation, or a load switched on the reference impedance, and the page runs the five blocks of the instrument on ten minutes of a 230 V, 50 Hz voltage, sample by sample.</p>
+
+<div class="main">
+<div>
+  <div class="duo">
+    <div><div class="fig" style="height:240px"><svg id="su" aria-label="Relative change of the r.m.s. voltage"></svg></div>
+    <p class="cap">Relative change of the r.m.s. voltage over the first 20 s of the observation period.</p></div>
+    <div><div class="fig" style="height:240px"><svg id="sp" aria-label="Instantaneous flicker sensation"></svg></div>
+    <p class="cap">Output of block 4, <i>P</i><sub>inst</sub>, over the same 20 s; 1 is the threshold of perceptibility.</p></div>
+  </div>
+  <div class="duo">
+    <div><div class="fig" style="height:280px"><svg id="sc" aria-label="Cumulative probability of the instantaneous flicker sensation"></svg></div>
+    <p class="cap">Block 5: the level of <i>P</i><sub>inst</sub> exceeded for a given percentage of the ten minutes. The markers are the five percentiles of (20.6.3), the smoothed ones as the standard prescribes.</p></div>
+    <div><div class="fig" style="height:280px"><svg id="sk" aria-label="Pst equal to one curve for rectangular changes"></svg></div>
+    <p class="cap">The <i>P</i><sub>st</sub> = 1 curve for rectangular changes, computed with this flickermeter
+    <span class="key" style="border-color:var(--ink)"></span>and the test points of Table 5 of the standard (circles). The red marker is the present case, at its rate of changes.</p></div>
+  </div>
+  <div class="fig sch" style="height:120px"><svg id="sb" viewBox="0 0 900 120" preserveAspectRatio="xMidYMid meet" aria-label="The blocks of the flickermeter"></svg></div>
+  <p class="cap">The five blocks: normalization, squaring demodulator, weighting filters (high-pass 0.05 Hz, Butterworth low-pass 35 Hz, lamp-eye filter <i>F</i>(<i>s</i>)), squaring and 300 ms mean, statistics.</p>
+</div>
+
+<aside>
+  <div class="ro">
+    <div><span><i>P</i><sub>st</sub></span><b id="o1">–</b></div>
+    <div><span>Relative change <i>d</i></span><b id="o2">–</b></div>
+    <div><span><i>P</i><sub>0.1</sub> / <i>P</i><sub>1s</sub></span><b id="o3">–</b></div>
+    <div><span><i>P</i><sub>3s</sub> / <i>P</i><sub>10s</sub></span><b id="o4">–</b></div>
+    <div><span><i>P</i><sub>50s</sub></span><b id="o5">–</b></div>
+    <div><span>Analytical method</span><b id="o6">–</b></div>
+  </div>
+  <div class="verdict" id="over">–</div>
+  <div><h2>Case</h2><select id="spre" aria-label="Case">
+    <option value="t5">Table 5: 7 changes/min of 1.450 %</option>
+    <option value="heat">A 2 kW heater, 6 changes/min</option>
+    <option value="sin">Sinusoidal, 8.8 Hz, 0.25 %</option>
+    <option value="fast">Table 5: 1620 changes/min of 0.407 %</option>
+    <option value="motor">A 1.5 kW motor at cos φ 0.8, 2 starts/min</option>
+    <option value="custom">Your own</option></select></div>
+  <div><h2>Fluctuation</h2><div class="tabs"><button id="m1">rectangular</button><button id="m2">sinusoidal</button><button id="m3">a load</button></div></div>
+  <div id="pr">
+    <label for="id"><span>Relative change <i>ΔU</i>/<i>U</i></span><output id="od"></output></label><input type="range" id="id" min="0" max="1000">
+    <label for="ir"><span>Changes per minute</span><output id="or"></output></label><input type="range" id="ir" min="0" max="1000"></div>
+  <div id="ps" style="display:none">
+    <label for="isd"><span>Modulation <i>ΔU</i>/<i>U</i> (peak to peak)</span><output id="osd"></output></label><input type="range" id="isd" min="0" max="1000">
+    <label for="ifm"><span>Frequency</span><output id="ofm"></output></label><input type="range" id="ifm" min="0" max="1000"></div>
+  <div id="pl" style="display:none">
+    <div class="grid2"><label><span>Power switched [kW]</span><input type="number" id="iPw" step="0.1" min="0.05"></label>
+    <label><span>cos <i>φ</i></span><input type="number" id="icos" step="0.05" min="0.1" max="1"></label>
+    <label><span>Changes per minute</span><input type="number" id="irl" step="0.5" min="0.1"></label>
+    <label><span>Network</span><select id="snet"><option value="ref">reference impedance</option><option value="weak">twice the reference</option><option value="strong">half the reference</option></select></label></div>
+    <p class="cap">The reference impedance is 0.4 + j0.25 Ω for phase and neutral together; <i>ΔU</i> ≅ <i>ΔI<sub>p</sub>R</i> + <i>ΔI<sub>q</sub>X</i>, (20.6.1).</p></div>
+</aside>
+</div>
+
+<div class="learn">
+<div>
+<h3>The idea</h3>
+<p>The lamp responds to the power, so squaring the voltage demodulates the fluctuation (block 2). The filters of block 3 remove the direct component and the 100 Hz carrier and weight what is left with the sensitivity of the eye, a resonance near 9 Hz:</p>
+<div class="eq"><i>F</i>(<i>s</i>) = <i>kω</i><sub>1</sub><i>s</i>/(<i>s</i><sup>2</sup> + 2<i>λs</i> + <i>ω</i><sub>1</sub><sup>2</sup>) · (1 + <i>s</i>/<i>ω</i><sub>2</sub>)/((1 + <i>s</i>/<i>ω</i><sub>3</sub>)(1 + <i>s</i>/<i>ω</i><sub>4</sub>)) &nbsp;&nbsp; (20.6.2)</div>
+<p>Block 4 squares and averages over 300 ms; the result is scaled so that a sinusoidal modulation of 0.25 % at 8.8 Hz reads 1. Block 5 combines the levels exceeded for 0.1, 1, 3, 10 and 50 % of ten minutes:</p>
+<div class="eq"><i>P</i><sub>st</sub> = √(0.0314 <i>P</i><sub>0.1</sub> + 0.0525 <i>P</i><sub>1s</sub> + 0.0657 <i>P</i><sub>3s</sub> + 0.28 <i>P</i><sub>10s</sub> + 0.08 <i>P</i><sub>50s</sub>) &nbsp;&nbsp; (20.6.3)</div>
+<p>IEC 61000-3-3 asks <i>P</i><sub>st</sub> ≤ 1 on the reference impedance, and accepts for separated steps the analytical method <i>t<sub>f</sub></i> = 2.3 (<i>F d</i><sub>max</sub>)<sup>3.2</sup>, <i>P</i><sub>st</sub> = (Σ<i>t<sub>f</sub></i>/<i>T<sub>p</sub></i>)<sup>1/3.2</sup>, (20.6.4).</p>
+</div>
+<div>
+<h3>What to try</h3>
+<ol>
+<li><b>The test table.</b> The presets of Table 5 must read 1.00 ± 0.05: 7 changes per minute of 1.450 % read 1.01, 1620 per minute of 0.407 % read 1.01. The instrument on this page is the one of <code>pq_flicker.m</code>.</li>
+<li><b>Where the eye is most sensitive.</b> In rectangular mode keep 0.3 % and move the rate: <i>P</i><sub>st</sub> peaks near 1000 changes per minute, 8.8 Hz, and falls on both sides. In sinusoidal mode at 8.8 Hz, 0.25 % reads <i>P</i><sub>inst</sub> ≈ 1 steadily but <i>P</i><sub>st</sub> = 0.72: a steady sensation at the threshold is not annoying.</li>
+<li><b>The heater of Exercise 20.4.</b> 2 kW, resistive, on the reference impedance: <i>d</i> = 1.51 %, <i>P</i><sub>st</sub> = 1.00 at six changes per minute, 0.95 by the analytical method. Double the rate: 1.27.</li>
+<li><b>A reactive load.</b> Choose the motor: at cos <i>φ</i> = 0.8 the reactive part of the current acts on <i>X</i>, and the change is larger than for a resistive load of the same power. Starting currents several times the rated one make it larger still.</li>
+<li><b>A weaker network.</b> Double the impedance: <i>d</i> doubles and <i>P</i><sub>st</sub> doubles too, since for a given shape it is proportional to the amplitude.</li>
+<li><b>Few changes.</b> One change per minute of 2.7 % reads <i>P</i><sub>st</sub> ≈ 1: the long tail of the cumulative curve, the percentile <i>P</i><sub>0.1</sub>, carries the result.</li>
+</ol>
+</div>
+<div>
+<h3>Check yourself</h3>
+<details><summary>Why is <i>P</i><sub>st</sub> proportional to the amplitude of the fluctuation?</summary><p>Block 4 squares the weighted signal, so <i>P</i><sub>inst</sub> is proportional to the square of the amplitude, and every percentile with it; <i>P</i><sub>st</sub> is the square root of a linear combination of the percentiles.</p></details>
+<details><summary>A steady sinusoidal modulation gives <i>P</i><sub>inst</sub> = 1 all the time. What is <i>P</i><sub>st</sub>?</summary><p>All the percentiles are 1, so <i>P</i><sub>st</sub> = √(0.0314 + 0.0525 + 0.0657 + 0.28 + 0.08) = √0.5096 = 0.714.</p></details>
+<details><summary>A resistive load of 3 kW is switched on the reference impedance. What is <i>d</i>?</summary><p><i>ΔI</i> = 3000/230 = 13.0 A, <i>ΔU</i> = 13.0 · 0.4 = 5.2 V, <i>d</i> = 2.27 %.</p></details>
+<details><summary>Why is the analytical method not used for changes less than a second apart?</summary><p>Because the flicker impressions of close changes interact in the 300 ms memory of block 4 and in the filters, and the sum of independent impression times no longer represents them.</p></details>
+</div>
+<div>
+<h3>The model</h3>
+<p>Ten minutes and twenty seconds of the voltage are generated at 1000 samples per second, the first twenty seconds being discarded while the filters settle. The blocks are those of IEC 61000-4-15:2010 for a 230 V lamp: block 1 normalizes to the r.m.s. value of the record instead of following it with a 27.3 s average, which makes no difference for these steady signals; every filter is discretized with the bilinear transformation; block 5 sorts the samples instead of using a classifier of a finite number of classes. For a load, the voltage change is that of (20.6.1) on the chosen impedance, applied as a rectangular change. The ramps and shapes of real voltage changes, and the shape factor of the analytical method, are not modeled: every change is a step.</p>
+</div>
+</div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const L10=Math.log10,PI=Math.PI,C0=299792458,MU0=4e-7*Math.PI,EPS0=8.8541878128e-12;
+// ---------- numbers
+const sig=(v,d=3)=>{if(!isFinite(v))return'∞';if(v===0)return'0';const s=Number(v.toPrecision(d));return s.toLocaleString('en',{maximumSignificantDigits:d,useGrouping:false})};
+function eng(v,unit,d=3){if(!isFinite(v))return'∞ '+unit;if(v===0)return'0 '+unit;const a=Math.abs(v);
+  const P=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p'],[1e-15,'f']];
+  for(const[k,p]of P){if(a>=k*0.9995)return sig(v/k,d)+' '+p+unit}return sig(v/1e-15,d)+' f'+unit}
+const fmtF=f=>eng(f,'Hz');
+const dB=x=>20*L10(x);
+// ---------- complex
+const cx=(re,im=0)=>({re,im});
+const cadd=(a,b)=>cx(a.re+b.re,a.im+b.im),csub=(a,b)=>cx(a.re-b.re,a.im-b.im);
+const cmul=(a,b)=>cx(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const cdiv=(a,b)=>{const d=b.re*b.re+b.im*b.im;return cx((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)};
+const cabs=a=>Math.hypot(a.re,a.im),cinv=a=>cdiv(cx(1),a),cpar=(a,b)=>cdiv(cmul(a,b),cadd(a,b));
+const cexp=a=>{const e=Math.exp(a.re);return cx(e*Math.cos(a.im),e*Math.sin(a.im))};
+const csqrt=a=>{const r=cabs(a),t=Math.atan2(a.im,a.re)/2;return cx(Math.sqrt(r)*Math.cos(t),Math.sqrt(r)*Math.sin(t))};
+const cscale=(a,k)=>cx(a.re*k,a.im*k);
+// ---------- SVG plotting
+function svgsize(s){return[s.clientWidth||600,s.clientHeight||300]}
+/* axes(svg, {x:[lo,hi], y:[lo,hi], xlog, ylog, xt:[[v,'lab']], yt:[[v,'lab']], xlab, ylab, ml, mr, mt, mb}) */
+function axes(s,o){const[W,H]=svgsize(s);const ml=o.ml??58,mr=o.mr??12,mt=o.mt??10,mb=o.mb??34,w=W-ml-mr,h=H-mt-mb;
+  const tx=v=>o.xlog?L10(v):v,ty=v=>o.ylog?L10(v):v;
+  const x0=tx(o.x[0]),x1=tx(o.x[1]),y0=ty(o.y[0]),y1=ty(o.y[1]);
+  const X=v=>ml+(tx(v)-x0)/(x1-x0)*w,Y=v=>mt+(y1-ty(v))/(y1-y0)*h;
+  const id='c'+s.id;
+  let g=`<defs><clipPath id="${id}"><rect x="${ml}" y="${mt}" width="${w}" height="${h}"/></clipPath></defs>`;
+  g+=`<rect x="${ml}" y="${mt}" width="${w}" height="${h}" fill="none" stroke="var(--rule)"/>`;
+  (o.xt||[]).forEach(([v,t])=>{const x=X(v);if(x<ml-1||x>ml+w+1)return;g+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+h}" stroke="var(--grid)"/><text x="${x}" y="${mt+h+16}" text-anchor="middle">${t}</text>`});
+  (o.yt||[]).forEach(([v,t])=>{const y=Y(v);if(y<mt-1||y>mt+h+1)return;g+=`<line x1="${ml}" x2="${ml+w}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${ml-6}" y="${y+4}" text-anchor="end">${t}</text>`});
+  if(o.xlab)g+=`<text x="${ml+w}" y="${mt+h+30}" text-anchor="end" class="lab">${o.xlab}</text>`;
+  if(o.ylab)g+=`<text x="${ml+6}" y="${mt+14}" class="lab">${o.ylab}</text>`;
+  return{g,X,Y,ml,mt,w,h,W,H,clip:`clip-path="url(#${id})"`}}
+function path(pts,X,Y){let p='',pen=false;for(const[a,b]of pts){if(!isFinite(b)||!isFinite(a)){pen=false;continue}p+=(pen?'L':'M')+X(a).toFixed(1)+' '+Y(b).toFixed(1);pen=true}return p}
+function logspace(a,b,n){const r=[];for(let k=0;k<n;k++)r.push(10**(L10(a)+(L10(b)-L10(a))*k/(n-1)));return r}
+function decadeTicks(lo,hi,unit){const r=[];for(let e=Math.floor(L10(lo));e<=Math.ceil(L10(hi));e++){const v=10**e;if(v>=lo*0.999&&v<=hi*1.001)r.push([v,eng(v,unit,1).replace(' ',' ')])}return r}
+function linTicks(lo,hi,step,fmt=v=>v){const r=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)r.push([v,fmt(+v.toFixed(10))]);return r}
+function narrow(s){return (s.clientWidth||600)<480}
+// ---------- log slider helpers
+const logSlider=(lo,hi)=>({toV:s=>10**(L10(lo)+(L10(hi)-L10(lo))*s/1000),toS:v=>Math.round((L10(v)-L10(lo))/(L10(hi)-L10(lo))*1000)});
+let _rz;function onResize(fn){addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(fn,80)})}
+
+const FS=1000,TT=620,TS=20;
+function bilin(b,a){const n=Math.max(a.length,b.length)-1;const B=Array(n+1).fill(0),A=Array(n+1).fill(0);b=Array(n+1-b.length).fill(0).concat(b);a=Array(n+1-a.length).fill(0).concat(a);const K=2*FS;
+  for(let k=0;k<=n;k++){let p=[1];for(let i=0;i<n-k;i++)p=conv(p,[1,-1]);for(let i=0;i<k;i++)p=conv(p,[1,1]);for(let j=0;j<=n;j++){B[j]+=b[k]*K**(n-k)*p[j];A[j]+=a[k]*K**(n-k)*p[j]}}
+  return{b:B.map(v=>v/A[0]),a:A.map(v=>v/A[0])}}
+function conv(x,y){const r=Array(x.length+y.length-1).fill(0);x.forEach((u,i)=>y.forEach((v,j)=>r[i+j]+=u*v));return r}
+function polyc(roots){let p=[cx(1)];for(const r of roots){const q=Array(p.length+1).fill(0).map(()=>cx(0));p.forEach((c,i)=>{q[i]=cadd(q[i],c);q[i+1]=csub(q[i+1],cmul(c,r))});p=q}return p.map(c=>c.re)}
+function filt(f,x){const{b,a}=f,n=a.length;const z=new Float64Array(n);const y=new Float64Array(x.length);
+  for(let i=0;i<x.length;i++){const xi=x[i];const yi=b[0]*xi+z[0];for(let k=1;k<n;k++)z[k-1]=b[k]*xi-a[k]*yi+(k<n-1?z[k]:0);y[i]=yi}return y}
+const wc=2*PI*35;const BW=bilin([wc**6],polyc(Array.from({length:6},(_,k)=>cexp(cx(0,PI*(2*k+7)/12))).map(c=>cscale(c,wc))));
+const HP=bilin([1,0],[1,2*PI*0.05]);
+const k1=1.74802,lam=2*PI*4.05981,w1=2*PI*9.15494,w2=2*PI*2.27979,w3=2*PI*1.22535,w4=2*PI*21.9;
+const WF=bilin(conv([k1*w1,0],[1/w2,1]),conv(conv([1,2*lam,w1*w1],[1/w3,1]),[1/w4,1]));const LP=bilin([1],[0.3,1]);
+function meter(u){let s=0;for(let i=0;i<u.length;i++)s+=u[i]*u[i];const nrm=1/(2*s/u.length);const y=new Float64Array(u.length);for(let i=0;i<u.length;i++)y[i]=u[i]*u[i]*nrm;
+  let r=filt(HP,y);r=filt(BW,r);r=filt(WF,r);for(let i=0;i<r.length;i++)r[i]*=r[i];return filt(LP,r)}
+let G=1;(function(){const n=30*FS,u=new Float64Array(n);for(let i=0;i<n;i++){const t=i/FS;u[i]=Math.SQRT2*230*(1+0.0025/2*Math.sin(2*PI*8.8*t))*Math.sin(2*PI*50*t)}const y=meter(u);let m=0;for(let i=15*FS;i<n;i++)m+=y[i];G=(n-15*FS)/m})();
+function pst(p){const s=Float64Array.from(p).sort();const n=s.length;const P=q=>s[Math.max(0,Math.min(n-1,Math.round((1-q/100)*n)))];
+  const r={P01:P(0.1),P1s:(P(0.7)+P(1)+P(1.5))/3,P3s:(P(2.2)+P(3)+P(4))/3,P10s:(P(6)+P(8)+P(10)+P(13)+P(17))/5,P50s:(P(30)+P(50)+P(80))/3,sorted:s};
+  r.Pst=Math.sqrt(0.0314*r.P01+0.0525*r.P1s+0.0657*r.P3s+0.28*r.P10s+0.08*r.P50s);return r}
+function signal(m){const n=TT*FS,u=new Float64Array(n),env=new Float64Array(n);
+  for(let i=0;i<n;i++){const t=i/FS;let e;if(m.kind==='s')e=1+m.d/200*Math.sin(2*PI*m.fm*(t-TS));else{const sq=t<TS?1:Math.sign(Math.sin(2*PI*m.cpm/120*(t-TS)+1e-9));e=1+m.d/200*sq}
+    env[i]=e;u[i]=Math.SQRT2*230*e*Math.sin(2*PI*50*t)}return{u,env}}
+function runPst(m){const{u,env}=signal(m);const y=meter(u);const p=new Float64Array(y.length-TS*FS);for(let i=0;i<p.length;i++)p[i]=G*y[i+TS*FS];return{env,y,p,st:pst(p)}}
+const sD=logSlider(0.05,10),sR=logSlider(0.2,4000),sSD=logSlider(0.05,5),sFM=logSlider(0.5,30);
+const NETZ={ref:[0.4,0.25],weak:[0.8,0.5],strong:[0.2,0.125]};
+const BASE={mode:'r',d:1.45,cpm:7,sd:0.25,fm:8.8,Pw:2,cos:1,rl:6,net:'ref'};
+const PRE={t5:{...BASE},heat:{...BASE,mode:'l',Pw:2,cos:1,rl:6},sin:{...BASE,mode:'s',sd:0.25,fm:8.8},fast:{...BASE,d:0.407,cpm:1620},motor:{...BASE,mode:'l',Pw:1.5,cos:0.8,rl:2}};
+let S,RES;
+function dLoad(){const[R,X]=NETZ[S.net];const I=S.Pw*1e3/(230*S.cos);const Ip=I*S.cos,Iq=I*Math.sqrt(1-S.cos*S.cos);return (Ip*R+Iq*X)/230*100}
+function params(){if(S.mode==='s')return{kind:'s',d:S.sd,fm:S.fm};if(S.mode==='l')return{kind:'r',d:dLoad(),cpm:S.rl};return{kind:'r',d:S.d,cpm:S.cpm}}
+// Pst=1 curve, computed once with this meter (bisection is too slow for the page; the values come from pq_flicker.m with the same algorithm)
+const CURVE=[[0.5,3.483],[1,2.765],[2,2.197],[5,1.612],[10,1.261],[20,1.019],[50,0.840],[100,0.727],[200,0.600],[300,0.524],[500,0.454],[700,0.355],[800,0.314],[900,0.287],[1000,0.271],[1200,0.281],[1400,0.329],[1620,0.402],[2000,0.549],[3000,1.060]];
+const T5=[[1,2.715],[2,2.191],[7,1.450],[39,0.894],[110,0.722],[1620,0.407]];
+function drawU(){const s=$('su');const n=20*FS,st=10;const pts=[];let mx=0;for(let i=0;i<n;i+=st){const v=(RES.env[i+TS*FS]-1)*100;pts.push([i/FS,v]);mx=Math.max(mx,Math.abs(v))}
+  const hi=Math.max(0.1,mx*1.25);const a=axes(s,{x:[0,20],y:[-hi,hi],xt:linTicks(0,20,5,v=>v+' s'),yt:[[-hi,'−'+sig(hi,2)],[0,'0'],[hi,sig(hi,2)]],ylab:'ΔU/U [%]'});
+  s.innerHTML=a.g+`<g ${a.clip}><path d="${path(pts,a.X,a.Y)}" fill="none" stroke="var(--ac)" stroke-width="1.6"/></g>`}
+function drawP(){const s=$('sp');const n=20*FS,st=10;const pts=[];let mx=1.2;for(let i=0;i<n;i+=st){const v=RES.p[i];pts.push([i/FS,v]);mx=Math.max(mx,v)}
+  const hi=mx*1.1;const a=axes(s,{x:[0,20],y:[0,hi],xt:linTicks(0,20,5,v=>v+' s'),yt:linTicks(0,hi,hi>20?10:hi>6?2:0.5),ylab:'P<tspan font-size="9" baseline-shift="sub">inst</tspan>'});
+  s.innerHTML=a.g+`<g ${a.clip}><line x1="${a.ml}" x2="${a.ml+a.w}" y1="${a.Y(1)}" y2="${a.Y(1)}" stroke="var(--ref)" stroke-dasharray="4 3"/><path d="${path(pts,a.X,a.Y)}" fill="none" stroke="var(--cap)" stroke-width="1.6"/></g>`}
+function drawC(){const s=$('sc');const r=RES.st,srt=r.sorted,n=srt.length;const qs=logspace(0.05,100,300);const pts=qs.map(q=>[q,srt[Math.max(0,Math.min(n-1,Math.round((1-q/100)*n)))]]);
+  const lo=Math.max(1e-3,Math.min(...pts.map(p=>p[1]).filter(v=>v>0))*0.8),hi=Math.max(...pts.map(p=>p[1]))*1.5;
+  const a=axes(s,{x:[0.05,100],xlog:true,y:[lo,hi],ylog:true,xt:[[0.1,'0.1'],[1,'1'],[3,'3'],[10,'10'],[50,'50'],[100,'100 %']],yt:decadeTicks(lo,hi,'').map(([v])=>[v,sig(v,1)]),ylab:'P<tspan font-size="9" baseline-shift="sub">inst</tspan> exceeded',xlab:'% of time',ml:64});
+  let g=a.g+`<g ${a.clip}><path d="${path(pts,a.X,a.Y)}" fill="none" stroke="var(--ac)" stroke-width="2"/>`;
+  [[0.1,r.P01],[1,r.P1s],[3,r.P3s],[10,r.P10s],[50,r.P50s]].forEach(([q,v])=>{if(v>0)g+=`<circle cx="${a.X(q)}" cy="${a.Y(v)}" r="4.5" fill="var(--cap)"/>`});s.innerHTML=g+'</g>'}
+function drawK(){const s=$('sk');const a=axes(s,{x:[0.4,4000],xlog:true,y:[0.15,6],ylog:true,xt:[[1,'1'],[10,'10'],[100,'100'],[1000,'1000']],yt:[[0.2,'0.2'],[0.5,'0.5'],[1,'1'],[2,'2'],[5,'5 %']],ylab:'ΔU/U for P<tspan font-size="9" baseline-shift="sub">st</tspan> = 1',xlab:'changes/min'});
+  let g=a.g+`<g ${a.clip}><path d="${path(CURVE,a.X,a.Y)}" fill="none" stroke="var(--ink)" stroke-width="1.8"/>`;
+  T5.forEach(([c,d])=>g+=`<circle cx="${a.X(c)}" cy="${a.Y(d)}" r="4" fill="none" stroke="var(--ink)" stroke-width="1.4"/>`);
+  const m=params();if(m.kind==='r'&&m.cpm>=0.4&&m.cpm<=4000&&m.d>0.15&&m.d<6)g+=`<circle cx="${a.X(m.cpm)}" cy="${a.Y(m.d)}" r="5.5" fill="var(--ref)"/>`;s.innerHTML=g+'</g>'}
+function drawB(){const s=$('sb');const names=[['1','normalize'],['2','square'],['3','HP, LP 35 Hz, F(s)'],['4','square, 300 ms'],['5','statistics']];let g='';const x0=70,bw=130,gap=32;
+  g+=`<text x="10" y="64" class="lab">u(t)</text><path d="M40 60 H${x0}" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#ar)"/>`;
+  g='<defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="var(--ink)"/></marker></defs>'+g;
+  names.forEach(([n,t],i)=>{const x=x0+i*(bw+gap);g+=`<rect x="${x}" y="30" width="${bw}" height="60" rx="5" fill="var(--panel)" stroke="var(--ink)"/><text x="${x+bw/2}" y="54" text-anchor="middle" class="lab">block ${n}</text><text x="${x+bw/2}" y="74" text-anchor="middle">${t}</text>`;
+    if(i<4)g+=`<path d="M${x+bw} 60 H${x+bw+gap}" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#ar)"/>`});
+  g+=`<text x="${x0+3*(bw+gap)+bw+16}" y="24" text-anchor="middle">P<tspan font-size="9" baseline-shift="sub">inst</tspan></text><path d="M${x0+5*(bw+gap)-gap} 60 H${x0+5*(bw+gap)-gap+26}" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#ar)"/><text x="${x0+5*(bw+gap)-gap+30}" y="64" class="lab">P<tspan font-size="9" baseline-shift="sub">st</tspan> = ${sig(RES.st.Pst,3)}</text>`;
+  s.innerHTML=g}
+function readouts(){const r=RES.st,m=params();$('o1').textContent=sig(r.Pst,3);$('o2').textContent=sig(m.d,3)+' %';$('o3').textContent=sig(r.P01,3)+' / '+sig(r.P1s,3);
+  $('o4').textContent=sig(r.P3s,3)+' / '+sig(r.P10s,3);$('o5').textContent=sig(r.P50s,3);
+  let an='–';if(m.kind==='r'&&m.cpm<=60){const tf=2.3*m.d**3.2;an=sig((10*m.cpm*tf/600)**(1/3.2),3)+' (<i>t<sub>f</sub></i> = '+sig(tf,3)+' s)'}$('o6').innerHTML=an;
+  let t=`<i>P</i><sub>st</sub> = ${sig(r.Pst,3)}: `+(r.Pst<=1?'within the limit of IEC 61000-3-3. ':'<b>above the limit of 1.0 of IEC 61000-3-3.</b> ');
+  if(m.kind==='r'){t+=`The relative change ${sig(m.d,3)} % is ${m.d<=3.3?'below':'<b>above</b>'} the steady-change limit <i>d<sub>c</sub></i> = 3.3 % and ${m.d<=4?'below':'<b>above</b>'} the general <i>d</i><sub>max</sub> = 4 %. `;
+    const dl=interpLog(m.cpm);if(dl)t+=`From the curve, <i>d<sub>lim</sub></i> = ${sig(dl,3)} % at ${sig(m.cpm,3)} changes per minute, so <i>P</i><sub>st</sub> ≈ <i>d</i>/<i>d<sub>lim</sub></i> = ${sig(m.d/dl,3)}.`}
+  else t+='A steady modulation: every percentile has almost the same value.';
+  const o=$('over');o.innerHTML=t;o.className='verdict'+(r.Pst>1?' bad':'')}
+function interpLog(c){if(c<CURVE[0][0]||c>CURVE[CURVE.length-1][0])return null;for(let i=0;i<CURVE.length-1;i++){const[a,da]=CURVE[i],[b,db]=CURVE[i+1];if(c>=a&&c<=b){const t=L10(c/a)/L10(b/a);return 10**(L10(da)+t*L10(db/da))}}return null}
+function render(){RES=runPst(params());drawU();drawP();drawC();drawK();drawB();readouts()}
+function sync(){['m1','m2','m3'].forEach((id,i)=>$(id).classList.toggle('on',S.mode==='rsl'[i]));$('pr').style.display=S.mode==='r'?'':'none';$('ps').style.display=S.mode==='s'?'':'none';$('pl').style.display=S.mode==='l'?'':'none';
+  $('id').value=sD.toS(S.d);$('od').textContent=sig(S.d,3)+' %';$('ir').value=sR.toS(S.cpm);$('or').textContent=sig(S.cpm,3);
+  $('isd').value=sSD.toS(S.sd);$('osd').textContent=sig(S.sd,3)+' %';$('ifm').value=sFM.toS(S.fm);$('ofm').textContent=sig(S.fm,3)+' Hz';
+  $('iPw').value=S.Pw;$('icos').value=S.cos;$('irl').value=S.rl;$('snet').value=S.net}
+let tmr;function later(){clearTimeout(tmr);tmr=setTimeout(render,60)}
+function setPre(k){S={...PRE[k]};sync();render()}
+const custom=()=>{$('spre').value='custom'};
+$('spre').addEventListener('change',e=>{if(e.target.value!=='custom')setPre(e.target.value)});
+[['m1','r'],['m2','s'],['m3','l']].forEach(([id,m])=>$(id).addEventListener('click',()=>{S.mode=m;custom();sync();render()}));
+$('id').addEventListener('input',e=>{S.d=sD.toV(+e.target.value);$('od').textContent=sig(S.d,3)+' %';custom();later()});
+$('ir').addEventListener('input',e=>{S.cpm=sR.toV(+e.target.value);$('or').textContent=sig(S.cpm,3);custom();later()});
+$('isd').addEventListener('input',e=>{S.sd=sSD.toV(+e.target.value);$('osd').textContent=sig(S.sd,3)+' %';custom();later()});
+$('ifm').addEventListener('input',e=>{S.fm=sFM.toV(+e.target.value);$('ofm').textContent=sig(S.fm,3)+' Hz';custom();later()});
+const num=(id,fn)=>$(id).addEventListener('change',e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>0){fn(v);custom()}sync();render()});
+num('iPw',v=>S.Pw=v);num('icos',v=>S.cos=Math.min(1,v));num('irl',v=>S.rl=v);$('snet').addEventListener('change',e=>{S.net=e.target.value;custom();render()});
+onResize(render);setPre('t5');
+
+</script>
+</body>
+</html>

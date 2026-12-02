@@ -61,7 +61,10 @@ const A=[
  {ch:'17',href:'schermatura/',t:'Shielding effectiveness of a plate',d:'Reflection, absorption and multiple reflections against frequency, for a plane wave and in the near field of a dipole, and what slots, seams and holes leave of them.'}
 ,
  {ch:'18',href:'scarica-esd/',t:'Electrostatic discharge',d:'The current of the IEC 61000-4-2 generator against its tolerances, the voltage it induces in a nearby loop, its spectrum, and the RLC discharge of a charged object.'},
- {ch:'19',href:'inverter-modo-comune/',t:'The inverter and its common-mode voltage',d:'The modulation of a two-level bridge, the staircase of the common-mode voltage, its spectrum with IGBT and silicon-carbide devices, and the common-mode current on the motor cable.'}
+ {ch:'19',href:'inverter-modo-comune/',t:'The inverter and its common-mode voltage',d:'The modulation of a two-level bridge, the staircase of the common-mode voltage, its spectrum with IGBT and silicon-carbide devices, and the common-mode current on the motor cable.'},
+ {ch:'20',href:'raddrizzatore-armoniche/',t:'The rectifier with a capacitor and its harmonics',d:'The current of a diode bridge with its smoothing capacitor, its harmonics against the limits of IEC 61000-3-2, the power factor, and the neutral current of three such loads.'},
+ {ch:'20',href:'rifasamento-risonanza/',t:'A capacitor bank, a transformer and the harmonics of the drives',d:'The impedance of a low-voltage busbar with a power-factor correction bank, its parallel resonance, the harmonic voltages against the compatibility levels, and the detuning reactor.'},
+ {ch:'20',href:'flickermetro/',t:'The flickermeter: from a voltage change to Pst',d:'The five blocks of the IEC 61000-4-15 flickermeter run on ten minutes of a voltage of your choice, from the instantaneous sensation to the short-term severity.'}
 ];
 const L=[
  {ch:'0',href:'virtual-lab/spectrum-analyzer/',sh:'virtual-lab/Lab_sheet_0_Spectrum_analyser.pdf',t:'Spectrum analyzer',d:'A signal generator on the analyzer: span, RBW, noise, sweep time, mixer overload and detectors on known signals.'},
@@ -69,7 +72,8 @@ const L=[
  {ch:'2',href:'virtual-lab/crosstalk/',sh:'virtual-lab/Lab_sheet_2_Crosstalk.pdf',t:'Crosstalk',d:'Two neighboring circuits (ribbon cable, two wires over a plane, shielded wire) measured with a tracking generator.'},
  {ch:'3',href:'virtual-lab/radiated-emission/',sh:'virtual-lab/Lab_sheet_3_Radiated_emission.pdf',t:'Radiated emission',d:'A digital board with its cable on a test site, with antenna, preamplifier and cable.'},
  {ch:'4',href:'virtual-lab/conducted-immunity/',sh:'virtual-lab/Lab_sheet_4_Conducted_immunity.pdf',t:'Conducted immunity',d:'A sensor preamplifier on a CDN: setting the level, testing from 150 kHz to 80 MHz, finding why it fails, and designing the protection.'},
- {ch:'5',href:'virtual-lab/shielding-effectiveness/',sh:'virtual-lab/Lab_sheet_5_Shielding_effectiveness.pdf',t:'Shielding effectiveness',d:'A metal enclosure with a slot, a vent, a screwed panel and a cable entry, measured with a reference and a reading.'}
+ {ch:'5',href:'virtual-lab/shielding-effectiveness/',sh:'virtual-lab/Lab_sheet_5_Shielding_effectiveness.pdf',t:'Shielding effectiveness',d:'A metal enclosure with a slot, a vent, a screwed panel and a cable entry, measured with a reference and a reading.'},
+ {ch:'6',href:'virtual-lab/harmonics-flicker/',sh:'virtual-lab/Lab_sheet_6_Harmonics_and_flicker.pdf',t:'Harmonics and flicker',d:'A television receiver and an oven on a test source with a power analyzer: the harmonic currents against IEC 61000-3-2 and the flicker against IEC 61000-3-3.'}
 ];
 document.getElementById('lab').innerHTML=L.map(a=>`<li><span class="ch">${a.ch}</span><a href="${a.href}">${a.t}</a><p>${a.d} <a href="${a.sh}" style="font-size:15px;font-weight:500">Worksheet (PDF)</a></p></li>`).join('');
 document.getElementById('list').innerHTML=A.map(a=>`<li><span class="ch">${a.ch}</span><a href="${a.href}">${a.t}</a><p>${a.d}</p></li>`).join('');

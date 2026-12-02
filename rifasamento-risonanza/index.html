@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A capacitor bank, a transformer and the harmonics of the drives</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same voice and type as the other pages of the notes: Spectral + Inter. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--ac:light-dark(#1d2bd8,#8f9bff);--ind:light-dark(#0f7a6c,#5fd3c2);--cap:light-dark(#b4560a,#f0a35e);--ci:light-dark(#7a2c86,#d79be0);--ref:light-dark(#c8283f,#ff7a8a);
+--rule:light-dark(#e2e2e8,#262838);--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625);--band:light-dark(rgba(29,43,216,.08),rgba(143,155,255,.14))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:78ch}
+.lede i,.note i,.ro i,.cap i,label i,h2 i,.verdict i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tabs{display:flex;gap:6px}.tabs button{flex:1}.tabs button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 16px}
+.key{display:inline-block;width:22px;height:0;border-top:2.4px solid;vertical-align:middle;margin:0 4px 0 8px}
+aside{display:flex;flex-direction:column;gap:14px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:var(--panel);padding:14px;border-radius:6px}
+.ro div{display:flex;flex-direction:column}
+.ro span{font-size:13px;color:var(--mut)}
+.ro b{font:500 20px/1.2 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .wide{grid-column:1/-1}
+.verdict{font-size:14px;padding:10px 12px;border-radius:6px;background:var(--band)}
+.verdict.bad{background:light-dark(rgba(200,40,63,.10),rgba(255,122,138,.16))}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;accent-color:var(--ac);margin:0}
+input[type=number]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid2 label{flex-direction:column;gap:3px;font-weight:500;font-size:13px}
+.chk{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:400}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:500 14px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);min-width:92px}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:6px 0 2px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:90ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+.note p{margin:0 0 8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}
+
+.learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:26px;border-top:1px solid var(--rule);padding-top:18px}
+.learn h3{font:500 22px/1.2 Spectral,Georgia,serif;margin:0 0 8px}
+.learn p,.learn li{font-size:15px;max-width:72ch}
+.learn ol{padding-left:20px;margin:0}.learn li{margin-bottom:8px}
+.learn li b{font-weight:600}
+.eq{font-family:Spectral,Georgia,serif;font-size:17px;background:var(--panel);padding:8px 12px;border-radius:6px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+details{border:1px solid var(--rule);border-radius:6px;padding:8px 12px;margin:0 0 8px;background:var(--bg)}
+details summary{cursor:pointer;font-weight:500;font-size:15px}
+details[open] summary{margin-bottom:6px}
+details p{margin:4px 0;font-size:14.5px}
+button.mini{min-height:34px;padding:0 10px;font-size:13px}
+.sch{height:150px}
+@media(max-width:900px){.learn{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.duo{grid-template-columns:minmax(0,1fr)}.ro b{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>A capacitor bank, a transformer and the harmonics of the drives</h1>
+<p class="lede">Companion to Chapter 20, <i>Low-Frequency Disturbances of Power Systems</i>, Section 20.3 and Exercise 20.2. The drives on a low-voltage busbar inject harmonic currents; the network turns them into harmonic voltages through its impedance. A capacitor bank for power-factor correction resonates with the inductance of the transformer and can multiply that impedance several times. Choose the substation, the loads and the bank, switch its steps in and out, add a detuning reactor, and see the impedance of the busbar, the harmonic voltages and the current of the capacitors.</p>
+
+<div class="main">
+<div>
+  <div class="fig" style="height:330px"><svg id="sz" aria-label="Impedance seen from the busbar against frequency"></svg></div>
+  <p class="cap">Magnitude of the impedance seen from the busbar, per phase:
+  <span class="key" style="border-top-style:dashed;border-color:var(--ink)"></span>network and linear loads alone,
+  <span class="key" style="border-color:var(--ac)"></span>with the bank as set. The dotted verticals are the characteristic harmonics of a six-pulse bridge, 5, 7, 11, 13; the orange marker is the parallel resonance.</p>
+  <div class="fig" style="height:300px"><svg id="su" aria-label="Harmonic voltages at the busbar against the compatibility levels"></svg></div>
+  <p class="cap">Harmonic voltages at the busbar in percent of the phase voltage,
+  <span class="key" style="border-color:var(--mut);border-top-width:6px;opacity:.5"></span>without the bank and
+  <span class="key" style="border-color:var(--ac);border-top-width:6px"></span>with it, against the compatibility levels of IEC 61000-2-2
+  <span class="key" style="border-color:var(--ink)"></span>(class 2 of IEC 61000-2-4). Bars above the level are drawn in red.</p>
+</div>
+
+<aside>
+  <div class="ro">
+    <div><span>Short-circuit power <i>S<sub>k</sub></i></span><b id="o1">–</b></div>
+    <div><span>Parallel resonance</span><b id="o2">–</b></div>
+    <div><span><i>THD<sub>U</sub></i> without bank</span><b id="o3">–</b></div>
+    <div><span><i>THD<sub>U</sub></i> with bank</span><b id="o4">–</b></div>
+    <div><span><i>u</i><sub>5</sub> / <i>u</i><sub>7</sub> with bank</span><b id="o5">–</b></div>
+    <div><span>Capacitor current <i>I<sub>C</sub></i>/<i>I</i><sub>C1</sub></span><b id="o6">–</b></div>
+    <div><span>Bank in service</span><b id="o7">–</b></div>
+    <div><span>Capacitor voltage</span><b id="o8">–</b></div>
+  </div>
+  <div class="verdict" id="over">–</div>
+  <div><h2>Case</h2><select id="spre" aria-label="Case">
+    <option value="ex">Exercise 20.2: 630 kVA, drives with 3 % reactors, plain bank</option>
+    <option value="nr">The same, drives without reactors</option>
+    <option value="det">The same with a 7 % detuned bank</option>
+    <option value="gen">Standby generator of 800 kVA instead of the network</option>
+    <option value="custom">Your own</option></select></div>
+  <div><h2>Supply</h2>
+    <div class="grid2"><label><span>Source</span><select id="ssrc"><option value="tr">transformer</option><option value="gen">generator</option></select></label>
+    <label><span id="lSn">Rating [kVA]</span><input type="number" id="iSn" step="10" min="50"></label>
+    <label><span id="luk"><i>u<sub>k</sub></i> [%]</span><input type="number" id="iuk" step="0.5" min="1"></label>
+    <label><span id="lSkm">MV <i>S<sub>k</sub></i> [MVA]</span><input type="number" id="iSkm" step="10" min="10"></label></div></div>
+  <div><h2>Loads</h2>
+    <label for="iPd"><span>Six-pulse drives</span><output id="oPd"></output></label><input type="range" id="iPd" min="0" max="500" step="5">
+    <label><span>Drive input</span><select id="sdr" style="width:58%"><option value="nr">no reactor</option><option value="r3">3 % line reactor</option><option value="id">ideal, <i>I<sub>h</sub></i> = <i>I</i><sub>1</sub>/<i>h</i></option></select></label>
+    <label for="iPl"><span>Other loads (resistive)</span><output id="oPl"></output></label><input type="range" id="iPl" min="0" max="800" step="10"></div>
+  <div><h2>Capacitor bank</h2>
+    <div class="grid2"><label><span>Step [kvar]</span><input type="number" id="iQs" step="5" min="5"></label>
+    <label><span>Number of steps</span><input type="number" id="iNs" step="1" min="1" max="8"></label></div>
+    <label for="iNon"><span>Steps in service</span><output id="oNon"></output></label><input type="range" id="iNon" min="0" max="4" step="1">
+    <label><span>Detuning <i>p</i></span><select id="sp" style="width:55%"><option value="0">none (plain)</option><option value="0.0567">5.67 % (210 Hz)</option><option value="0.07">7 % (189 Hz)</option><option value="0.14">14 % (134 Hz)</option></select></label></div>
+</aside>
+</div>
+
+<div class="learn">
+<div>
+<h3>The idea</h3>
+<p>Seen from a nonlinear load, the network is its short-circuit impedance, mostly inductive and growing with the order: a harmonic current <i>I<sub>h</sub></i> produces at the busbar</p>
+<div class="eq"><i>u<sub>h</sub></i> = <i>h i<sub>h</sub></i> / <i>R<sub>sc</sub></i>, &nbsp; <i>R<sub>sc</sub></i> = <i>S<sub>k</sub></i>/<i>S</i><sub>1</sub> &nbsp;&nbsp; (20.3.2)</div>
+<p>A capacitor bank is in parallel with that inductance, and the two resonate at</p>
+<div class="eq"><i>h<sub>r</sub></i> = √(<i>S<sub>k</sub></i>/<i>Q<sub>c</sub></i>) &nbsp;&nbsp; (20.3.3)</div>
+<p>where the impedance is limited only by the resistance of the loads. A detuning reactor with <i>p</i> = <i>X<sub>r</sub></i>/<i>X<sub>C</sub></i> tunes each step to <i>h<sub>s</sub></i> = 1/√<i>p</i>, (20.3.4); above it the branch is inductive and cannot resonate with the network, and the parallel resonance moves below <i>h<sub>s</sub></i>, (20.3.5). The capacitor then works at 1/(1 − <i>p</i>) times the voltage of the busbar.</p>
+</div>
+<div>
+<h3>What to try</h3>
+<ol>
+<li><b>Exercise 20.2.</b> 630 kVA, 6 %, 200 kW of drives with 3 % reactors, 250 kW of other loads: <i>THD<sub>U</sub></i> = 3.9 % without bank. Switch in the four steps of 50 kvar one by one: the resonance moves from the 14th to the 7th harmonic, and with all four <i>u</i><sub>7</sub> reaches 6.3 % and <i>THD<sub>U</sub></i> 8.7 %.</li>
+<li><b>No reactors.</b> Choose the drives without reactors: 6.7 % without bank, 20 % with it, a capacitor current of 1.67 times the rated one.</li>
+<li><b>Detune.</b> Choose <i>p</i> = 7 %: the resonance falls to <i>h</i> = 3.4 and the bank lowers the distortion instead of raising it, 2.7 % with the reactors in the drives.</li>
+<li><b>Damping.</b> Reduce the other loads to zero: the peak of the plain bank grows, and the resonance becomes sharper. At night, with little load, a bank that was tolerable in the day can resonate.</li>
+<li><b>The generator.</b> On a standby generator of 800 kVA with 15 % subtransient reactance, <i>S<sub>k</sub></i> falls to 5.3 MVA and the full bank resonates on the fifth harmonic.</li>
+<li><b>The ideal bridge.</b> Choose <i>I<sub>h</sub></i> = <i>I</i><sub>1</sub>/<i>h</i>: with the reactor the real drive has a larger fifth and a smaller seventh than the formula, and the resonance near the seventh is less severe than the formula predicts.</li>
+</ol>
+</div>
+<div>
+<h3>Check yourself</h3>
+<details><summary>A 1000 kVA transformer with 6 % gives about what short-circuit power on the LV side?</summary><p>1000/0.06 ≈ 16.7 MVA, a little less with the medium-voltage network in series.</p></details>
+<details><summary>Where does a 300 kvar bank resonate on that busbar?</summary><p>√(16.7/0.3) ≈ 7.4, near the seventh harmonic.</p></details>
+<details><summary>Why does a 7 % reactor protect against the fifth and seventh but not against the third?</summary><p>It tunes the branch to 189 Hz, h = 3.78: above that the branch is inductive, but the parallel resonance moves just below, near h = 3.4, close to the third harmonic. Where single-phase loads inject triplen harmonics, 14 % (134 Hz) is chosen.</p></details>
+<details><summary>Why must the capacitors of a detuned bank be rated for more than the busbar voltage?</summary><p>Because at 50 Hz the voltage across the reactor is in phase opposition with that across the capacitor, which works at 1/(1 − p) times the busbar voltage: 1.075 times for p = 7 %.</p></details>
+</div>
+<div>
+<h3>The model</h3>
+<p>The busbar is the circuit of Fig. 20.5: the network as <i>R<sub>n</sub></i> + j<i>hX<sub>n</sub></i>, from the transformer data (with load losses of 6.5 kW at 630 kVA, scaled as the power to the 0.8) and the short-circuit power of the medium-voltage network (or from the subtransient reactance of the generator, with <i>X</i>/<i>R</i> = 10); the other loads as a resistance; each step of the bank as a capacitance, in series with a reactor if detuned, sized so that every step delivers its rated kvar at 400 V and 50 Hz. The drives are harmonic current sources, with the spectra computed in <code>pq_rectifiers.m</code> for 200 kW on the busbar of Exercise 20.2 and scaled with the power; in reality the spectrum changes with the network, and the drives do not draw the same current from a strongly distorted voltage. Triplen harmonics and the background distortion of the medium-voltage network are not included. The same computation for the cases of the notes is in <code>pq_substation.m</code>.</p>
+</div>
+</div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const L10=Math.log10,PI=Math.PI,C0=299792458,MU0=4e-7*Math.PI,EPS0=8.8541878128e-12;
+// ---------- numbers
+const sig=(v,d=3)=>{if(!isFinite(v))return'∞';if(v===0)return'0';const s=Number(v.toPrecision(d));return s.toLocaleString('en',{maximumSignificantDigits:d,useGrouping:false})};
+function eng(v,unit,d=3){if(!isFinite(v))return'∞ '+unit;if(v===0)return'0 '+unit;const a=Math.abs(v);
+  const P=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p'],[1e-15,'f']];
+  for(const[k,p]of P){if(a>=k*0.9995)return sig(v/k,d)+' '+p+unit}return sig(v/1e-15,d)+' f'+unit}
+const fmtF=f=>eng(f,'Hz');
+const dB=x=>20*L10(x);
+// ---------- complex
+const cx=(re,im=0)=>({re,im});
+const cadd=(a,b)=>cx(a.re+b.re,a.im+b.im),csub=(a,b)=>cx(a.re-b.re,a.im-b.im);
+const cmul=(a,b)=>cx(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const cdiv=(a,b)=>{const d=b.re*b.re+b.im*b.im;return cx((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)};
+const cabs=a=>Math.hypot(a.re,a.im),cinv=a=>cdiv(cx(1),a),cpar=(a,b)=>cdiv(cmul(a,b),cadd(a,b));
+const cexp=a=>{const e=Math.exp(a.re);return cx(e*Math.cos(a.im),e*Math.sin(a.im))};
+const csqrt=a=>{const r=cabs(a),t=Math.atan2(a.im,a.re)/2;return cx(Math.sqrt(r)*Math.cos(t),Math.sqrt(r)*Math.sin(t))};
+const cscale=(a,k)=>cx(a.re*k,a.im*k);
+// ---------- SVG plotting
+function svgsize(s){return[s.clientWidth||600,s.clientHeight||300]}
+/* axes(svg, {x:[lo,hi], y:[lo,hi], xlog, ylog, xt:[[v,'lab']], yt:[[v,'lab']], xlab, ylab, ml, mr, mt, mb}) */
+function axes(s,o){const[W,H]=svgsize(s);const ml=o.ml??58,mr=o.mr??12,mt=o.mt??10,mb=o.mb??34,w=W-ml-mr,h=H-mt-mb;
+  const tx=v=>o.xlog?L10(v):v,ty=v=>o.ylog?L10(v):v;
+  const x0=tx(o.x[0]),x1=tx(o.x[1]),y0=ty(o.y[0]),y1=ty(o.y[1]);
+  const X=v=>ml+(tx(v)-x0)/(x1-x0)*w,Y=v=>mt+(y1-ty(v))/(y1-y0)*h;
+  const id='c'+s.id;
+  let g=`<defs><clipPath id="${id}"><rect x="${ml}" y="${mt}" width="${w}" height="${h}"/></clipPath></defs>`;
+  g+=`<rect x="${ml}" y="${mt}" width="${w}" height="${h}" fill="none" stroke="var(--rule)"/>`;
+  (o.xt||[]).forEach(([v,t])=>{const x=X(v);if(x<ml-1||x>ml+w+1)return;g+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+h}" stroke="var(--grid)"/><text x="${x}" y="${mt+h+16}" text-anchor="middle">${t}</text>`});
+  (o.yt||[]).forEach(([v,t])=>{const y=Y(v);if(y<mt-1||y>mt+h+1)return;g+=`<line x1="${ml}" x2="${ml+w}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${ml-6}" y="${y+4}" text-anchor="end">${t}</text>`});
+  if(o.xlab)g+=`<text x="${ml+w}" y="${mt+h+30}" text-anchor="end" class="lab">${o.xlab}</text>`;
+  if(o.ylab)g+=`<text x="${ml+6}" y="${mt+14}" class="lab">${o.ylab}</text>`;
+  return{g,X,Y,ml,mt,w,h,W,H,clip:`clip-path="url(#${id})"`}}
+function path(pts,X,Y){let p='',pen=false;for(const[a,b]of pts){if(!isFinite(b)||!isFinite(a)){pen=false;continue}p+=(pen?'L':'M')+X(a).toFixed(1)+' '+Y(b).toFixed(1);pen=true}return p}
+function logspace(a,b,n){const r=[];for(let k=0;k<n;k++)r.push(10**(L10(a)+(L10(b)-L10(a))*k/(n-1)));return r}
+function decadeTicks(lo,hi,unit){const r=[];for(let e=Math.floor(L10(lo));e<=Math.ceil(L10(hi));e++){const v=10**e;if(v>=lo*0.999&&v<=hi*1.001)r.push([v,eng(v,unit,1).replace(' ',' ')])}return r}
+function linTicks(lo,hi,step,fmt=v=>v){const r=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)r.push([v,fmt(+v.toFixed(10))]);return r}
+function narrow(s){return (s.clientWidth||600)<480}
+// ---------- log slider helpers
+const logSlider=(lo,hi)=>({toV:s=>10**(L10(lo)+(L10(hi)-L10(lo))*s/1000),toS:v=>Math.round((L10(v)-L10(lo))/(L10(hi)-L10(lo))*1000)});
+let _rz;function onResize(fn){addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(fn,80)})}
+
+const SPEC={nr:[100,0,0,0,50.89,0,25.67,0,0,0,7.24,0,5.20,0,0,0,3.32,0,2.17,0,0,0,1.94,0,1.25,0,0,0,1.26,0,0.86,0,0,0,0.86,0,0.65,0,0,0],
+ r3:[100,0,0,0,31.80,0,9.11,0,0,0,6.25,0,3.30,0,0,0,2.32,0,1.87,0,0,0,1.05,0,1.04,0,0,0,0.67,0,0.59,0,0,0,0.52,0,0.42,0,0,0]};
+SPEC.id=Array.from({length:40},(_,i)=>{const h=i+1;return h===1?100:((h%6===1||h%6===5)?100/h:0)});
+const BASE={src:'tr',Sn:630,uk:6,Pk:6.5,Skm:500,Pd:200,dr:'r3',Pl:250,Qs:50,Ns:4,Non:4,p:0};
+const PRE={ex:{...BASE},nr:{...BASE,dr:'nr'},det:{...BASE,p:0.07},gen:{...BASE,src:'gen',Sn:800,uk:15}};
+let S;const U=400,UPH=U/Math.sqrt(3);
+function net(){if(S.src==='gen'){const X=S.uk/100*U*U/(S.Sn*1e3);return{R:X/10,X}}
+  const Z=S.uk/100*U*U/(S.Sn*1e3),Pk=S.Pk*1e3*Math.pow(S.Sn/630,0.8);const R=Math.min(Pk*U*U/Math.pow(S.Sn*1e3,2),0.5*Z);return{R,X:Math.sqrt(Z*Z-R*R)+U*U/(S.Skm*1e6)}}
+function Zbus(h,withBank){const n=net();let Y=cinv(cx(n.R,h*n.X));if(S.Pl>0)Y=cadd(Y,cx(1/(UPH*UPH/(S.Pl*1e3/3))));
+  const Q=S.Qs*1e3*S.Non;if(withBank&&Q>0){const XC1=UPH*UPH/(Q/3);if(S.p>0){const XC=XC1/(1-S.p),Xr=S.p*XC;Y=cadd(Y,cinv(cx(0,h*Xr-XC/h)))}else Y=cadd(Y,cx(0,h/XC1))}
+  return cinv(Y)}
+const CL=h=>({3:5,5:6,7:5,9:1.5,11:3.5,13:3,15:0.4,21:0.3}[h]??(h%2===0?(h<=8?{2:2,4:1,6:0.5,8:0.5}[h]:0.25*10/h+0.25):(h%3===0?0.2:(h<=37?2.27*17/h-0.27:0))));
+function I1(){return S.Pd*({nr:298.8,r3:300.8}[S.dr]??1000*200/(Math.sqrt(3)*U*0.955))/200}
+function uh(h,wb){return cabs(Zbus(h,wb))*SPEC[S.dr][h-1]/100*I1()/UPH*100}
+function thd(wb){let s=0;for(let h=2;h<=40;h++)s+=uh(h,wb)**2;return Math.sqrt(s)}
+function Sk(){const n=net();return U*U/Math.hypot(n.R,n.X)}
+function resonance(){let best=0,hb=0;for(let h=1.5;h<=40;h+=0.01){const z=cabs(Zbus(h,true));if(z>best){best=z;hb=h}}return{h:hb,z:best}}
+function drawZ(){const s=$('sz');const hs=logspace(1,40,500);const z0=hs.map(h=>[50*h,1e3*cabs(Zbus(h,false))]),z1=hs.map(h=>[50*h,1e3*cabs(Zbus(h,true))]);
+  const mx=Math.max(...z1.map(p=>p[1]),...z0.map(p=>p[1]));const hi=10**Math.ceil(L10(mx*1.2)),lo=Math.max(0.1,10**Math.floor(L10(Math.min(...z1.map(p=>p[1]),...z0.map(p=>p[1]))*0.8)));
+  const a=axes(s,{x:[50,2000],xlog:true,y:[lo,hi],ylog:true,xt:[[50,'50'],[100,'100'],[250,'250'],[350,'350'],[550,'550'],[650,'650'],[1000,'1 kHz'],[2000,'2 kHz']].filter((_,i)=>!narrow(s)||[0,1,2,6,7].includes(i)),yt:decadeTicks(lo,hi,'Ω').map(([v])=>[v,v>=1?sig(v,2)+' mΩ':sig(v,2)+' mΩ']),ylab:'|Z| [mΩ]',ml:64});let g=a.g+`<g ${a.clip}>`;
+  [5,7,11,13].forEach(h=>g+=`<line x1="${a.X(50*h)}" x2="${a.X(50*h)}" y1="${a.mt}" y2="${a.mt+a.h}" stroke="var(--mut)" stroke-dasharray="1.5 3"/>`);
+  g+=`<path d="${path(z0,a.X,a.Y)}" fill="none" stroke="var(--ink)" stroke-dasharray="6 4" stroke-width="1.4"/><path d="${path(z1,a.X,a.Y)}" fill="none" stroke="var(--ac)" stroke-width="2.4"/>`;
+  if(S.Non>0){const r=resonance();g+=`<circle cx="${a.X(50*r.h)}" cy="${a.Y(1e3*r.z)}" r="5" fill="var(--cap)"/><text x="${a.X(50*r.h)+8}" y="${a.Y(1e3*r.z)-6}" class="lab">h = ${sig(r.h,3)}</text>`}
+  g+='</g>';s.innerHTML=g}
+function drawU(){const s=$('su'),[W,H]=svgsize(s);const hs=[5,7,11,13,17,19,23,25];const v0=hs.map(h=>uh(h,false)),v1=hs.map(h=>uh(h,true));
+  const hi=Math.max(8,Math.ceil(Math.max(...v1,...v0)*1.15/2)*2);const ml=44,mr=8,mt=22,mb=30,w=W-ml-mr,h=H-mt-mb,Y=v=>mt+(hi-v)/hi*h;
+  let g=`<text x="${ml}" y="14" class="lab">harmonic voltage [%]</text>`;linTicks(0,hi,hi>20?5:2).forEach(([v,t])=>g+=`<line x1="${ml}" x2="${ml+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end">${t}</text>`);
+  const bw=w/hs.length;hs.forEach((hh,i)=>{const x=ml+i*bw;const c=CL(hh);
+    g+=`<rect x="${x+bw*0.14}" y="${Y(v0[i])}" width="${bw*0.3}" height="${Y(0)-Y(v0[i])}" fill="var(--mut)" opacity=".45"/>`;
+    g+=`<rect x="${x+bw*0.48}" y="${Y(v1[i])}" width="${bw*0.36}" height="${Y(0)-Y(v1[i])}" fill="${v1[i]>c?'var(--ref)':'var(--ac)'}"/>`;
+    g+=`<line x1="${x+bw*0.08}" x2="${x+bw*0.92}" y1="${Y(c)}" y2="${Y(c)}" stroke="var(--ink)" stroke-width="2"/>`;
+    g+=`<text x="${x+bw/2}" y="${H-10}" text-anchor="middle">${hh}</text>`;
+    if(v1[i]>0.05)g+=`<text x="${x+bw*0.66}" y="${Y(v1[i])-4}" text-anchor="middle" font-size="10.5">${sig(v1[i],2)}</text>`});
+  s.innerHTML=g}
+function readouts(){const sk=Sk(),Q=S.Qs*S.Non;$('o1').textContent=eng(sk,'VA');
+  const r=S.Non>0?resonance():null;$('o2').textContent=r?'h = '+sig(r.h,3)+' ('+Math.round(50*r.h)+' Hz)':'–';
+  const t0=thd(false),t1=thd(true);$('o3').textContent=sig(t0,3)+' %';$('o4').textContent=sig(t1,3)+' %';$('o5').textContent=sig(uh(5,true),2)+' / '+sig(uh(7,true),2)+' %';
+  // capacitor current, per unit of its 50 Hz current
+  let ic=1;if(Q>0){const XC1=UPH*UPH/(Q*1e3/3);let s2=1;for(let h=2;h<=40;h++){const V=uh(h,true)/100*UPH;let Ib;if(S.p>0){const XC=XC1/(1-S.p),Xr=S.p*XC;Ib=V/Math.abs(h*Xr-XC/h);s2+=(Ib/(UPH/Math.abs(Xr-XC)))**2}else{Ib=V*h/XC1;s2+=(Ib/(UPH/XC1))**2}}ic=Math.sqrt(s2)}
+  $('o6').textContent=Q>0?sig(ic,3):'–';$('o7').textContent=Q+' kvar';$('o8').textContent=Q>0?sig(U/(1-S.p),3)+' V':'–';
+  const lim=[5,7,11,13,17,19,23,25].filter(h=>uh(h,true)>CL(h));
+  let t=`<i>R<sub>sc</sub></i> of the drives: ${sig(sk/(Math.sqrt(3)*U*I1()),3)}. `;
+  if(Q>0&&S.p===0)t+=`The bank resonates with the network at <i>h<sub>r</sub></i> = √(<i>S<sub>k</sub></i>/<i>Q<sub>c</sub></i>) = ${sig(Math.sqrt(sk/(Q*1e3)),3)}. `;
+  if(Q>0&&S.p>0)t+=`Each step is tuned at <i>h<sub>s</sub></i> = ${sig(1/Math.sqrt(S.p),3)}; above it the bank is inductive. `;
+  t+=Q>0?(t1>t0*1.05?`<b>The bank raises the distortion</b> from ${sig(t0,3)} to ${sig(t1,3)} %. `:t1<t0*0.95?`The bank lowers the distortion from ${sig(t0,3)} to ${sig(t1,3)} %. `:'The bank leaves the distortion almost unchanged. '):'';
+  t+=lim.length?`<b>Above the compatibility level: ${lim.map(h=>'h = '+h).join(', ')}.</b>`:(t1>8?'<b>The distortion exceeds 8 %.</b>':'Every harmonic is below its compatibility level.');
+  if(Q>0&&ic>1.3)t+=` <b>The capacitors carry ${sig(ic,3)} times their rated current.</b>`;
+  const o=$('over');o.innerHTML=t;o.className='verdict'+(lim.length||t1>8||ic>1.3?' bad':'')}
+function render(){$('iNon').max=S.Ns;if(S.Non>S.Ns)S.Non=S.Ns;$('iNon').value=S.Non;$('oNon').textContent=S.Non+' of '+S.Ns;drawZ();drawU();readouts()}
+function sync(){$('ssrc').value=S.src;$('iSn').value=S.Sn;$('iuk').value=S.uk;$('iSkm').value=S.Skm;$('iSkm').disabled=S.src==='gen';
+  $('luk').innerHTML=S.src==='gen'?'<i>x</i>″<sub>d</sub> [%]':'<i>u<sub>k</sub></i> [%]';
+  $('iPd').value=S.Pd;$('oPd').textContent=S.Pd+' kW';$('sdr').value=S.dr;$('iPl').value=S.Pl;$('oPl').textContent=S.Pl+' kW';$('iQs').value=S.Qs;$('iNs').value=S.Ns;$('sp').value=String(S.p)}
+function setPre(k){S={...PRE[k]};sync();render()}
+const custom=()=>{$('spre').value='custom'};
+$('spre').addEventListener('change',e=>{if(e.target.value!=='custom')setPre(e.target.value)});
+$('ssrc').addEventListener('change',e=>{S.src=e.target.value;if(S.src==='gen'){S.uk=15}else{S.uk=6}custom();sync();render()});
+const num=(id,fn,lo)=>$(id).addEventListener('change',e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>=lo){fn(v);custom()}sync();render()});
+num('iSn',v=>S.Sn=v,10);num('iuk',v=>S.uk=v,0.5);num('iSkm',v=>S.Skm=v,5);num('iQs',v=>S.Qs=v,1);num('iNs',v=>{S.Ns=Math.round(Math.min(8,v));S.Non=Math.min(S.Non,S.Ns)},1);
+$('iPd').addEventListener('input',e=>{S.Pd=+e.target.value;$('oPd').textContent=S.Pd+' kW';custom();render()});
+$('iPl').addEventListener('input',e=>{S.Pl=+e.target.value;$('oPl').textContent=S.Pl+' kW';custom();render()});
+$('iNon').addEventListener('input',e=>{S.Non=+e.target.value;custom();render()});
+$('sdr').addEventListener('change',e=>{S.dr=e.target.value;custom();render()});
+$('sp').addEventListener('change',e=>{S.p=+e.target.value;custom();render()});
+onResize(render);setPre('ex');
+
+</script>
+</body>
+</html>

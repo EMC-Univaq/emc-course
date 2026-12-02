@@ -22,13 +22,16 @@ Each folder holds one page, a single self-contained HTML file that also works of
 | 17 | Shielding effectiveness of a plate | `schermatura/` |
 | 18 | Electrostatic discharge | `scarica-esd/` |
 | 19 | The inverter and its common-mode voltage | `inverter-modo-comune/` |
+| 20 | The rectifier with a capacitor and its harmonics | `raddrizzatore-armoniche/` |
+| 20 | A capacitor bank, a transformer and the harmonics of the drives | `rifasamento-risonanza/` |
+| 20 | The flickermeter: from a voltage change to Pst | `flickermetro/` |
 
-The folder `virtual-lab/` holds six emulated measurement benches (spectrum analyzer, conducted
-emission, crosstalk, radiated emission, conducted immunity, shielding effectiveness of an enclosure),
-each a single HTML page, with the worksheet for the students.
+The folder `virtual-lab/` holds seven emulated measurement benches (spectrum analyzer, conducted
+emission, crosstalk, radiated emission, conducted immunity, shielding effectiveness of an enclosure,
+harmonics and flicker), each a single HTML page, with the worksheet for the students.
 Short addresses: `virtual-lab/spectrum-analyzer/`, `virtual-lab/conducted-emission/`,
 `virtual-lab/crosstalk/`, `virtual-lab/radiated-emission/`, `virtual-lab/conducted-immunity/`,
-`virtual-lab/shielding-effectiveness/`.
+`virtual-lab/shielding-effectiveness/`, `virtual-lab/harmonics-flicker/`.
 
 The folder `codes/` holds the MATLAB scripts of the notes, grouped by chapter; Appendix A of the
 notes lists them with the numbers used in the text (Listing A.n). The button *Code* of this page

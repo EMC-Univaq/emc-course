@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual laboratory 6 — Harmonics and flicker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same voice and type as the other pages of the notes: Spectral + Inter. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--ac:light-dark(#1d2bd8,#8f9bff);--ind:light-dark(#0f7a6c,#5fd3c2);--cap:light-dark(#b4560a,#f0a35e);--ci:light-dark(#7a2c86,#d79be0);--ref:light-dark(#c8283f,#ff7a8a);
+--rule:light-dark(#e2e2e8,#262838);--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625);--band:light-dark(rgba(29,43,216,.08),rgba(143,155,255,.14))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:78ch}
+.lede i,.note i,.ro i,.cap i,label i,h2 i,.verdict i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tabs{display:flex;gap:6px}.tabs button{flex:1}.tabs button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 16px}
+.key{display:inline-block;width:22px;height:0;border-top:2.4px solid;vertical-align:middle;margin:0 4px 0 8px}
+aside{display:flex;flex-direction:column;gap:14px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:var(--panel);padding:14px;border-radius:6px}
+.ro div{display:flex;flex-direction:column}
+.ro span{font-size:13px;color:var(--mut)}
+.ro b{font:500 20px/1.2 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .wide{grid-column:1/-1}
+.verdict{font-size:14px;padding:10px 12px;border-radius:6px;background:var(--band)}
+.verdict.bad{background:light-dark(rgba(200,40,63,.10),rgba(255,122,138,.16))}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;accent-color:var(--ac);margin:0}
+input[type=number]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid2 label{flex-direction:column;gap:3px;font-weight:500;font-size:13px}
+.chk{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:400}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:500 14px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);min-width:92px}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:6px 0 2px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:90ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+.note p{margin:0 0 8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}
+
+.learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:26px;border-top:1px solid var(--rule);padding-top:18px}
+.learn h3{font:500 22px/1.2 Spectral,Georgia,serif;margin:0 0 8px}
+.learn p,.learn li{font-size:15px;max-width:72ch}
+.learn ol{padding-left:20px;margin:0}.learn li{margin-bottom:8px}
+.learn li b{font-weight:600}
+.eq{font-family:Spectral,Georgia,serif;font-size:17px;background:var(--panel);padding:8px 12px;border-radius:6px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+details{border:1px solid var(--rule);border-radius:6px;padding:8px 12px;margin:0 0 8px;background:var(--bg)}
+details summary{cursor:pointer;font-weight:500;font-size:15px}
+details[open] summary{margin-bottom:6px}
+details p{margin:4px 0;font-size:14.5px}
+button.mini{min-height:34px;padding:0 10px;font-size:13px}
+.sch{height:150px}
+@media(max-width:900px){.learn{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.duo{grid-template-columns:minmax(0,1fr)}.ro b{font-size:18px}}
+#trec{border-collapse:collapse;font-size:13px;width:100%}#trec th,#trec td{border-bottom:1px solid var(--rule);padding:4px 6px;text-align:right;white-space:nowrap}#trec th{color:var(--mut);font-weight:500}
+input[type=text]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Virtual laboratory 6 — Harmonics and flicker of household equipment</h1>
+<p class="lede">An emulated bench for the emission tests of IEC 61000-3-2 (harmonic currents) and IEC 61000-3-3 (voltage changes and flicker), to be used with Worksheet 6 and Chapter 20 of the course notes. A test source of 230 V feeds the equipment under test either directly, through the small impedance of the laboratory source, or through the reference impedance of the standards. A power analyzer measures the current as IEC 61000-4-7 prescribes and contains the flickermeter of IEC 61000-4-15. There are two reference products, a television receiver of class D and an electric oven of class A, and two products of your own, which come from your student number. Nothing is pre-drawn: every reading is computed from the circuit.</p>
+
+<div class="main">
+<div>
+  <div style="overflow-x:auto"><div class="fig sch" style="height:220px;min-width:760px"><svg id="ssch" viewBox="0 0 900 220" preserveAspectRatio="xMidYMid meet" aria-label="The test bench"></svg></div></div>
+  <p class="cap">The bench. The source impedance is either that of the laboratory source or the reference impedance of IEC 61000-3-3, phase and neutral together. The analyzer reads the current of the equipment under test and the voltage at its terminals. A choke, when chosen, is added in series with the product.</p>
+  <div class="duo">
+    <div><div class="fig" style="height:240px"><svg id="swave" aria-label="Line current over one period"></svg></div>
+    <p class="cap">One period of the line current <span class="key" style="border-color:var(--ac)"></span> and, for its phase, the source voltage <span class="key" style="border-top-style:dotted;border-color:var(--mut)"></span> (not to scale).</p></div>
+    <div><div class="fig" style="height:240px"><svg id="sbins" aria-label="Bins of the window around one harmonic"></svg></div>
+    <p class="cap">The bins of the analysis window around the harmonic of order <span id="lbh">5</span>. Dark band: the harmonic subgroup; light band: the harmonic group, eq. (20.5.1).</p></div>
+  </div>
+  <div class="fig" style="height:320px"><svg id="sspec" aria-label="Harmonic currents against the limits"></svg></div>
+  <p class="cap" id="cspec"></p>
+  <div class="fig" style="height:240px"><svg id="sfl" aria-label="Voltage change and instantaneous flicker sensation"></svg></div>
+  <p class="cap" id="cfl"></p>
+  <h2>Measurement record</h2>
+  <div style="overflow-x:auto"><table id="trec"><thead><tr><th>#</th><th>EUT</th><th>source</th><th>f [Hz]</th><th>window</th><th>modification</th><th>P [W]</th><th>I [A]</th><th>THD<sub>I</sub> [%]</th><th>worst h: I/limit</th><th>3-2</th><th>d [%]</th><th>changes/min</th><th>P<sub>st</sub></th><th>3-3</th><th>control</th></tr></thead><tbody></tbody></table></div>
+  <div class="btns" style="margin-top:8px"><button id="brec" class="mini">Record this measurement</button><button id="bcopy" class="mini">Copy table</button><button id="bclr" class="mini">Clear</button></div>
+</div>
+<aside>
+  <div><h2>Supply</h2>
+    <div class="grid2"><label><span>Source</span><select id="ssrc"><option value="lab">laboratory source</option><option value="ref">reference impedance</option></select></label>
+    <label><span>Frequency [Hz]</span><input type="number" id="ifr" step="0.05" min="49" max="51"></label></div>
+    <label class="chk"><input type="checkbox" id="csync"> analysis window synchronized with the supply</label></div>
+  <div><h2>Equipment under test</h2>
+    <select id="seut"><option value="tv">Television receiver, 250 W (class D)</option><option value="oven">Electric oven, 2.4 kW (class A)</option><option value="me1">My product (class D)</option><option value="me2">My appliance (class A)</option></select>
+    <label id="wnum" style="margin-top:8px"><span>Student number</span><input type="text" id="inum" inputmode="numeric" placeholder="e.g. 285431" style="width:55%"></label>
+    <p class="cap" id="desc" style="margin:6px 0 0"></p>
+    <div class="grid2" style="margin-top:6px"><label><span>Series choke [mH]</span><input type="number" id="iLc" step="1" min="0" max="50"></label>
+    <label class="chk" style="align-self:end"><input type="checkbox" id="cpfc"> active PFC</label></div>
+    <label class="chk" id="wheat"><input type="checkbox" id="cheat"> heater on during the harmonic test</label></div>
+  <div><h2>Harmonics, IEC 61000-3-2</h2>
+    <div class="grid2"><label><span>Show</span><select id="sqty"><option value="g">groups</option><option value="sg">subgroups</option><option value="bin">bins</option></select></label>
+    <label><span>Zoom on order</span><input type="number" id="ihz" step="1" min="1" max="40"></label></div>
+    <div class="ro">
+      <div><span>Active power <i>P</i></span><b id="r1">–</b></div><div><span>r.m.s. current</span><b id="r2">–</b></div>
+      <div><span>Fundamental <i>I</i><sub>1</sub></span><b id="r3">–</b></div><div><span><i>THD<sub>I</sub></i></span><b id="r4">–</b></div>
+      <div><span>Displacement factor</span><b id="r5">–</b></div><div><span>Power factor λ</span><b id="r6">–</b></div>
+      <div><span>Bin, order <span id="lbh2"></span></span><b id="rb1">–</b></div><div><span>Subgroup</span><b id="rb2">–</b></div>
+      <div class="wide"><span>Group</span><b id="rb3">–</b></div>
+    </div>
+    <div class="verdict" id="hver" style="margin-top:10px">–</div></div>
+  <div><h2>Flicker, IEC 61000-3-3</h2>
+    <div id="wfl"><label><span>Control of the heater</span><select id="smode" style="width:55%"><option value="thermo">thermostat, on/off</option><option value="burst">burst firing</option></select></label>
+    <div class="grid2" style="margin-top:6px"><label id="wT"><span>Period <i>T</i> [s]</span><input type="number" id="iT" step="1" min="2" max="1200"></label>
+    <label id="wM"><span>Cycles of the burst <i>M</i></span><input type="number" id="iM" step="1" min="4" max="1000"></label>
+    <label><span>Part switched</span><select id="sfrac"><option value="100">all the heater</option><option value="50">one half</option><option value="33">one third</option><option value="25">one quarter</option></select></label></div>
+    </div><div class="btns" style="margin-top:8px"><button id="bfl" class="pri">Run the flickermeter, 10 min</button></div>
+    <div class="ro" style="margin-top:8px">
+      <div><span><i>d<sub>c</sub></i></span><b id="f1">–</b></div><div><span><i>d<sub>max</sub></i></span><b id="f2">–</b></div>
+      <div><span>Rate of changes</span><b id="f3">–</b></div><div><span><i>P<sub>st</sub></i></span><b id="f4">–</b></div>
+      <div class="wide"><span><i>P<sub>lt</sub></i>, two hours</span><b id="f5">–</b></div>
+    </div>
+    <div class="verdict" id="fver" style="margin-top:10px">–</div></div>
+  <div class="btns"><button id="breset" class="mini">Reset the bench</button></div>
+  <div id="teach" style="display:none" class="note"></div>
+</aside>
+</div>
+<div class="note">
+<p><b>What the page computes.</b> The rectifier with its smoothing capacitor is integrated in time, as in Section 20.2.2, behind the source impedance, the internal resistance and inductance of the product and the choke, and the load resistance is adjusted until the product takes its rated power. The active power factor correction draws a sinusoidal current with 4 % of third and 1.5 % of fifth harmonic. The current is sampled at 10 kHz over a window of ten periods, synchronized, or of exactly 200 ms, not synchronized, and transformed; the bins are combined into subgroups and groups as in Section 20.5, eq. (20.5.1), and the groups are compared with the limits of IEC 61000-3-2, Section 20.4.1. The heater is a resistance switched at the zero crossings of the current. Its voltage change on the source impedance is <i>d</i> = <i>P R</i>/<i>U</i><sup>2</sup>, eq. (20.6.1), and the flickermeter of Section 20.6.1 runs on ten minutes of the resulting voltage at 1000 samples per second, as <code>pq_flicker.m</code> does.</p>
+<p><b>What is not emulated.</b> The 1.5 s smoothing of the groups and the 150 % allowance for short-lived harmonics, which matter only for loads that change; the distortion of the test source; the cold resistance of the heater, which makes the first change larger; the observation periods and operating cycles prescribed product by product in the annexes of IEC 61000-3-3; and the uncertainty of the instruments.</p>
+</div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const L10=Math.log10,PI=Math.PI,C0=299792458,MU0=4e-7*Math.PI,EPS0=8.8541878128e-12;
+// ---------- numbers
+const sig=(v,d=3)=>{if(!isFinite(v))return'∞';if(v===0)return'0';const s=Number(v.toPrecision(d));return s.toLocaleString('en',{maximumSignificantDigits:d,useGrouping:false})};
+function eng(v,unit,d=3){if(!isFinite(v))return'∞ '+unit;if(v===0)return'0 '+unit;const a=Math.abs(v);
+  const P=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p'],[1e-15,'f']];
+  for(const[k,p]of P){if(a>=k*0.9995)return sig(v/k,d)+' '+p+unit}return sig(v/1e-15,d)+' f'+unit}
+const fmtF=f=>eng(f,'Hz');
+const dB=x=>20*L10(x);
+// ---------- complex
+const cx=(re,im=0)=>({re,im});
+const cadd=(a,b)=>cx(a.re+b.re,a.im+b.im),csub=(a,b)=>cx(a.re-b.re,a.im-b.im);
+const cmul=(a,b)=>cx(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const cdiv=(a,b)=>{const d=b.re*b.re+b.im*b.im;return cx((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)};
+const cabs=a=>Math.hypot(a.re,a.im),cinv=a=>cdiv(cx(1),a),cpar=(a,b)=>cdiv(cmul(a,b),cadd(a,b));
+const cexp=a=>{const e=Math.exp(a.re);return cx(e*Math.cos(a.im),e*Math.sin(a.im))};
+const csqrt=a=>{const r=cabs(a),t=Math.atan2(a.im,a.re)/2;return cx(Math.sqrt(r)*Math.cos(t),Math.sqrt(r)*Math.sin(t))};
+const cscale=(a,k)=>cx(a.re*k,a.im*k);
+// ---------- SVG plotting
+function svgsize(s){return[s.clientWidth||600,s.clientHeight||300]}
+/* axes(svg, {x:[lo,hi], y:[lo,hi], xlog, ylog, xt:[[v,'lab']], yt:[[v,'lab']], xlab, ylab, ml, mr, mt, mb}) */
+function axes(s,o){const[W,H]=svgsize(s);const ml=o.ml??58,mr=o.mr??12,mt=o.mt??10,mb=o.mb??34,w=W-ml-mr,h=H-mt-mb;
+  const tx=v=>o.xlog?L10(v):v,ty=v=>o.ylog?L10(v):v;
+  const x0=tx(o.x[0]),x1=tx(o.x[1]),y0=ty(o.y[0]),y1=ty(o.y[1]);
+  const X=v=>ml+(tx(v)-x0)/(x1-x0)*w,Y=v=>mt+(y1-ty(v))/(y1-y0)*h;
+  const id='c'+s.id;
+  let g=`<defs><clipPath id="${id}"><rect x="${ml}" y="${mt}" width="${w}" height="${h}"/></clipPath></defs>`;
+  g+=`<rect x="${ml}" y="${mt}" width="${w}" height="${h}" fill="none" stroke="var(--rule)"/>`;
+  (o.xt||[]).forEach(([v,t])=>{const x=X(v);if(x<ml-1||x>ml+w+1)return;g+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+h}" stroke="var(--grid)"/><text x="${x}" y="${mt+h+16}" text-anchor="middle">${t}</text>`});
+  (o.yt||[]).forEach(([v,t])=>{const y=Y(v);if(y<mt-1||y>mt+h+1)return;g+=`<line x1="${ml}" x2="${ml+w}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${ml-6}" y="${y+4}" text-anchor="end">${t}</text>`});
+  if(o.xlab)g+=`<text x="${ml+w}" y="${mt+h+30}" text-anchor="end" class="lab">${o.xlab}</text>`;
+  if(o.ylab)g+=`<text x="${ml+6}" y="${mt+14}" class="lab">${o.ylab}</text>`;
+  return{g,X,Y,ml,mt,w,h,W,H,clip:`clip-path="url(#${id})"`}}
+function path(pts,X,Y){let p='',pen=false;for(const[a,b]of pts){if(!isFinite(b)||!isFinite(a)){pen=false;continue}p+=(pen?'L':'M')+X(a).toFixed(1)+' '+Y(b).toFixed(1);pen=true}return p}
+function logspace(a,b,n){const r=[];for(let k=0;k<n;k++)r.push(10**(L10(a)+(L10(b)-L10(a))*k/(n-1)));return r}
+function decadeTicks(lo,hi,unit){const r=[];for(let e=Math.floor(L10(lo));e<=Math.ceil(L10(hi));e++){const v=10**e;if(v>=lo*0.999&&v<=hi*1.001)r.push([v,eng(v,unit,1).replace(' ',' ')])}return r}
+function linTicks(lo,hi,step,fmt=v=>v){const r=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)r.push([v,fmt(+v.toFixed(10))]);return r}
+function narrow(s){return (s.clientWidth||600)<480}
+// ---------- log slider helpers
+const logSlider=(lo,hi)=>({toV:s=>10**(L10(lo)+(L10(hi)-L10(lo))*s/1000),toS:v=>Math.round((L10(v)-L10(lo))/(L10(hi)-L10(lo))*1000)});
+let _rz;function onResize(fn){addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(fn,80)})}
+
+// Virtual lab 6: harmonic and flicker emission (IEC 61000-3-2, 61000-3-3). Pure model, usable from Node.
+(function(root){
+const PI=Math.PI,L10=Math.log10,U0=230;
+// ---------------------------------------------------------------- sources
+const SRC={lab:{name:'laboratory source',R:0.06,X:0.04},ref:{name:'reference impedance',R:0.40,X:0.25}};
+// ---------------------------------------------------------------- the EUTs
+const REF_TV={id:'tv',name:'television receiver, 250 W',cls:'D',P:250,C:330e-6,Ri:0.8,Li:0.15e-3,heater:0};
+const REF_OVEN={id:'oven',name:'electric oven, 2.4 kW',cls:'A',P:45,C:47e-6,Ri:2.0,Li:0.2e-3,heater:2400,mode:'thermo',T:30,M:50,Non:25};
+// ---------------------------------------------------------------- rectifier with capacitor
+// one period of the line current at frequency f, source e = sqrt2 U sin(wt) behind R + jX (at 50 Hz),
+// plus the internal Ri, Li and the added choke Lc of the EUT; returns current and capacitor voltage samples
+function rect(p,src,f,Lc,N){N=N||8000;const w=2*PI*f,Vm=U0*Math.SQRT2,dt=1/f/N;
+  const R=src.R+p.Ri,L=src.X/(2*PI*50)+p.Li+Lc;let Rl=Vm*Vm/p.P,I,V;
+  for(let it=0;it<6;it++){let v=0.9*Vm,i=0;I=new Float64Array(N);V=new Float64Array(N);
+    for(let k=0;k<14*N;k++){const vs=Vm*Math.sin(w*k*dt);i+=dt*(Math.abs(vs)-R*i-v)/L;if(i<0)i=0;v+=dt*(i-v/Rl)/p.C;
+      const m=k-13*N;if(m>=0){I[m]=vs>=0?i:-i;V[m]=v}}
+    let pv=0;for(let m=0;m<N;m++)pv+=V[m]*V[m];pv/=N*Rl;Rl*=pv/p.P}
+  return{I,V,N}}
+// active power factor correction: sinusoidal current with a small third and fifth harmonic, efficiency 0.93
+function pfc(p,f,N){N=N||8000;const I1=p.P/0.93/U0,I=new Float64Array(N);
+  for(let m=0;m<N;m++){const a=2*PI*m/N;I[m]=Math.SQRT2*I1*(Math.sin(a)+0.04*Math.sin(3*a+PI)+0.015*Math.sin(5*a))}return{I,N}}
+// the current of the EUT over one period: electronics plus heater (if on); state: {Lc, pfc, heaterOn}
+function current(p,st,f){const src=SRC[st.src];let e=st.pfc?pfc(p,f):rect(p,src,f,st.Lc);const I=Float64Array.from(e.I);
+  if(p.heater&&st.heaterOn){const Ih=Math.SQRT2*p.heater/U0;for(let m=0;m<e.N;m++)I[m]+=Ih*Math.sin(2*PI*m/e.N)}
+  return{I,N:e.N,f}}
+// ---------------------------------------------------------------- the analyser (IEC 61000-4-7)
+// 200 ms window: 10 periods of f if synchronized, exactly 0.200 s otherwise; returns bins every 1/Tw Hz up to 2025 Hz
+function analyse(cur,sync){const f=cur.f,Tw=sync?10/f:0.2,fs=10000,Ns=Math.round(Tw*fs);const x=new Float64Array(Ns);
+  for(let n=0;n<Ns;n++){const m=Math.floor(n*f*cur.N/fs+1e-6)%cur.N;x[n]=cur.I[m]}
+  const df=1/Tw,K=Math.round(2025/df),Y=new Float64Array(K+1);
+  for(let k=1;k<=K;k++){let re=0,im=0;const a=2*PI*k/Ns;for(let n=0;n<Ns;n++){re+=x[n]*Math.cos(a*n);im+=x[n]*Math.sin(a*n)}Y[k]=Math.hypot(re,im)*2/Ns/Math.SQRT2}
+  let s2=0;for(let n=0;n<Ns;n++)s2+=x[n]*x[n];const Irms=Math.sqrt(s2/Ns);
+  // groups and subgroups, with the bin index of order h = 10h (window of 10 periods at the nominal 50 Hz)
+  const g=[],sg=[],bin=[];for(let h=1;h<=40;h++){const n=10*h;bin[h]=Y[n];let s=0;for(let k=-4;k<=4;k++)s+=Y[n+k]**2;s+=0.5*(Y[n-5]**2+(Y[n+5]||0)**2);g[h]=Math.sqrt(s);sg[h]=Math.sqrt(Y[n-1]**2+Y[n]**2+Y[n+1]**2)}
+  let t=0;for(let h=2;h<=40;h++)t+=g[h]**2;return{Y,df,Irms,g,sg,bin,thd:Math.sqrt(t)/g[1],Tw,Ns}}
+function power(cur){let p=0;for(let m=0;m<cur.N;m++)p+=cur.I[m]*U0*Math.SQRT2*Math.sin(2*PI*m/cur.N);return p/cur.N}
+// ---------------------------------------------------------------- limits (IEC 61000-3-2)
+const LA={2:1.08,3:2.30,4:0.43,5:1.14,6:0.30,7:0.77,9:0.40,11:0.33,13:0.21};
+function limA(h){if(LA[h]!==undefined)return LA[h];return h%2?0.15*15/h:0.23*8/h}
+const LD={3:3.4,5:1.9,7:1.0,9:0.5,11:0.35};
+function limD(h,P){if(h%2===0)return limA(h);return Math.min((LD[h]!==undefined?LD[h]:3.85/h)*P/1000,limA(h))}
+function verdict(an,cls,P){if(P<=75)return{worst:0,wh:0,pass:true,none:true};if(cls==='D'&&P>600)cls='A';let worst=0,wh=0;for(let h=2;h<=40;h++){const L=cls==='D'?limD(h,P):limA(h);const r=an.g[h]/L;if(r>worst){worst=r;wh=h}}return{worst,wh,pass:worst<=1,cls}}
+// ---------------------------------------------------------------- flicker (IEC 61000-4-15, 61000-3-3)
+function dHeater(p,srcKey){const s=SRC[srcKey];return p.heater/U0*s.R/U0*100}   // resistive step on R: dU = Ip R
+function cpm(p,st){if(!p.heater)return 0;return st.mode==='burst'?6000/st.M:120/st.T}
+// the flickermeter, as in pq_flicker.m
+const FS=1000;
+function conv(x,y){const r=Array(x.length+y.length-1).fill(0);x.forEach((u,i)=>y.forEach((v,j)=>r[i+j]+=u*v));return r}
+function bilin(b,a){const n=Math.max(a.length,b.length)-1;b=Array(n+1-b.length).fill(0).concat(b);a=Array(n+1-a.length).fill(0).concat(a);const B=Array(n+1).fill(0),A=Array(n+1).fill(0),K=2*FS;
+  for(let k=0;k<=n;k++){let q=[1];for(let i=0;i<n-k;i++)q=conv(q,[1,-1]);for(let i=0;i<k;i++)q=conv(q,[1,1]);for(let j=0;j<=n;j++){B[j]+=b[k]*K**(n-k)*q[j];A[j]+=a[k]*K**(n-k)*q[j]}}
+  return{b:B.map(v=>v/A[0]),a:A.map(v=>v/A[0])}}
+function butter6(){const wc=2*PI*35;let pr=[1],pi=[0];for(let k=0;k<6;k++){const th=PI*(2*k+7)/12,r=wc*Math.cos(th),i=wc*Math.sin(th);// multiply polynomial by (s - p)
+  const nr=Array(pr.length+1).fill(0),ni=Array(pr.length+1).fill(0);for(let j=0;j<pr.length;j++){nr[j]+=pr[j];ni[j]+=pi[j];nr[j+1]-=pr[j]*r-pi[j]*i;ni[j+1]-=pr[j]*i+pi[j]*r}pr=nr;pi=ni}return bilin([wc**6],pr)}
+function filt(fl,x){const{b,a}=fl,n=a.length,z=new Float64Array(n),y=new Float64Array(x.length);for(let i=0;i<x.length;i++){const xi=x[i],yi=b[0]*xi+z[0];for(let k=1;k<n;k++)z[k-1]=b[k]*xi-a[k]*yi+(k<n-1?z[k]:0);y[i]=yi}return y}
+const HP=bilin([1,0],[1,2*PI*0.05]),BW=butter6();
+const k1=1.74802,lam=2*PI*4.05981,w1=2*PI*9.15494,w2=2*PI*2.27979,w3=2*PI*1.22535,w4=2*PI*21.9;
+const WF=bilin(conv([k1*w1,0],[1/w2,1]),conv(conv([1,2*lam,w1*w1],[1/w3,1]),[1/w4,1])),LP=bilin([1],[0.3,1]);
+function meter(u){let s=0;for(let i=0;i<u.length;i++)s+=u[i]*u[i];const k=u.length/(2*s);const y=new Float64Array(u.length);for(let i=0;i<u.length;i++)y[i]=u[i]*u[i]*k;
+  let r=filt(HP,y);r=filt(BW,r);r=filt(WF,r);for(let i=0;i<r.length;i++)r[i]*=r[i];return filt(LP,r)}
+let G=null;function gain(){if(G)return G;const n=30*FS,u=new Float64Array(n);for(let i=0;i<n;i++){const t=i/FS;u[i]=Math.SQRT2*230*(1+0.00125*Math.sin(2*PI*8.8*t))*Math.sin(2*PI*50*t)}const y=meter(u);let m=0;for(let i=15*FS;i<n;i++)m+=y[i];G=(n-15*FS)/m;return G}
+function pstOf(p){const s=Float64Array.from(p).sort(),n=s.length,P=q=>s[Math.max(0,Math.min(n-1,Math.round((1-q/100)*n)))];
+  return Math.sqrt(0.0314*P(0.1)+0.0525*(P(0.7)+P(1)+P(1.5))/3+0.0657*(P(2.2)+P(3)+P(4))/3+0.28*(P(6)+P(8)+P(10)+P(13)+P(17))/5+0.08*(P(30)+P(50)+P(80))/3)}
+// rectangular changes of d percent (the voltage falls while the heater is on), c changes per minute, 10 min;
+// returns Pst and, for the plots, d(t) and Pinst over the first 60 s (every 50 ms)
+function pstRect(d,c,trace){if(!(d>0&&c>0))return trace?{Pst:0,t:[],dt:[],pi:[]}:0;const n=620*FS,u=new Float64Array(n);
+  for(let i=0;i<n;i++){const t=i/FS;const sq=t<20?1:Math.sign(Math.sin(2*PI*c/120*(t-20)+1e-9));u[i]=Math.SQRT2*230*(1-d/200*(1-sq))*Math.sin(2*PI*50*t)}
+  const y=meter(u),g=gain(),p=new Float64Array(n-20*FS);for(let i=0;i<p.length;i++)p[i]=g*y[i+20*FS];const Pst=pstOf(p);
+  if(!trace)return Pst;const T=[],D=[],PI_=[];for(let i=0;i<60*FS;i+=50){const t=i/FS;T.push(t);D.push(Math.sign(Math.sin(2*PI*c/120*t+1e-9))<0?d:0);PI_.push(p[i])}
+  return{Pst,t:T,dt:D,pi:PI_}}
+// the switched power and the voltage change on the chosen source; st: {src, mode:'thermo'|'burst', T, M, frac}
+function flicker(p,st,trace){const frac=(st.frac||100)/100;const d=p.heater?dHeater(p,st.src)*frac:0,c=cpm(p,st);const r=pstRect(d,c,true);
+  const nT=c*10;const tfa=2.3*Math.pow(d,3.2);const Pa=nT>0?Math.pow(nT*tfa/600,1/3.2):0;
+  return{d,c,Pst:r.Pst,Plt:r.Pst,dc:d,dmax:d,Pan:Pa,tf:tfa,t:r.t,dt:r.dt,pi:r.pi,
+    pass:{Pst:r.Pst<=1,Plt:r.Pst<=0.65,dc:d<=3.3,dmax:d<=4}}}
+// ---------------------------------------------------------------- student EUTs
+function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h}
+function studentEuts(num){const s=String(num).replace(/\s+/g,'').replace(/^0+/,'');if(!s)return null;let h=hash('pq'+s);
+  const pick=a=>{const v=a[h%a.length];h=(Math.floor(h/a.length)^hash(String(h)))>>>0;return v};
+  const P=pick([120,160,200,260,320,400,480,550]);
+  const d1={id:'me1',name:'student product D-'+s,cls:'D',P,C:pick([0.8,1.0,1.3,1.6])*1e-6*P,Ri:pick([0.4,0.8,1.5,2.5]),Li:pick([0.05,0.15,0.3])*1e-3,heater:0};
+  const ph=pick([1200,1500,1800,2000,2200,2600,3000]);
+  const d2={id:'me2',name:'student appliance A-'+s,cls:'A',P:pick([30,45,60,90]),C:pick([22,33,47,68])*1e-6,Ri:pick([1,2,3]),Li:0.2e-3,heater:ph,mode:'thermo',T:pick([10,15,20,30,40]),M:pick([20,40,50,100]),Non:0};
+  d2.Non=Math.round(d2.M/2);return[d1,d2]}
+const api={SRC,REF_TV,REF_OVEN,rect,pfc,current,analyse,power,limA,limD,verdict,dHeater,cpm,pstRect,flicker,studentEuts,gain};
+if(typeof module!=='undefined')module.exports=api;else root.PQCore=api;
+})(this);
+const Q=PQCore;
+const BASE={src:'lab',f:50,sync:true,eut:'tv',num:'',Lc:0,pfc:false,heaterOn:true,mode:'thermo',T:30,M:50,frac:100,qty:'g',hz:5};
+let S=JSON.parse(JSON.stringify(BASE));let FL=null,REC=[],AN=null,CUR=null,PW=0;const TEACH=false;
+function eut(){if(S.eut==='tv')return Q.REF_TV;if(S.eut==='oven')return Q.REF_OVEN;const e=Q.studentEuts(S.num);if(!e)return null;return S.eut==='me1'?e[0]:e[1]}
+const mine=()=>S.eut==='me1'||S.eut==='me2';
+const QN={g:'group',sg:'subgroup',bin:'bin'};
+function modLabel(p){const a=[];if(p.heater)a.push(S.heaterOn?'heater on':'heater off');if(S.pfc)a.push('active PFC');else if(S.Lc>0)a.push(`choke ${S.Lc} mH`);return a.join(', ')||'as delivered'}
+function ctlLabel(){return(S.mode==='thermo'?`thermostat, period ${S.T} s`:`burst firing, ${S.M} cycles, half on`)+(S.frac<100?`, ${S.frac} % of the heater switched`:'')}
+// ---------------- the harmonic measurement
+function measure(){const p=eut();if(!p){AN=null;return}const st={src:S.src,Lc:S.Lc*1e-3,pfc:S.pfc,heaterOn:S.heaterOn};
+  CUR=Q.current(p,st,S.f);AN=Q.analyse(CUR,S.sync);PW=Q.power(CUR)}
+function lim(h,p){const c=(p.cls==='D'&&PW>600)?'A':p.cls;return c==='D'?Q.limD(h,PW):Q.limA(h)}
+function drawWave(){const s=$('swave');const p=eut();if(!p||!CUR){s.innerHTML='';return}const N=CUR.N;let mx=0;for(let m=0;m<N;m++)mx=Math.max(mx,Math.abs(CUR.I[m]));
+  const top=Math.max(1,Math.ceil(mx*1.15));const T=1e3/S.f;const a=axes(s,{x:[0,T],y:[-top,top],xt:linTicks(0,20,5,v=>v+' ms'),yt:linTicks(-top,top,top>12?10:top>6?2:1),ylab:'i [A]',ml:44});
+  let g=a.g+`<g ${a.clip}>`;const pts=[],vp=[];for(let m=0;m<N;m+=8){const t=m/N*T;pts.push([t,CUR.I[m]]);vp.push([t,top*0.9*Math.sin(2*PI*m/N)])}
+  g+=`<path d="${path(vp,a.X,a.Y)}" fill="none" stroke="var(--mut)" stroke-width="1" stroke-dasharray="2 3"/><path d="${path(pts,a.X,a.Y)}" fill="none" stroke="var(--ac)" stroke-width="2"/></g>`;s.innerHTML=g}
+function drawSpec(){const s=$('sspec');const p=eut();if(!p||!AN){s.innerHTML='';return}const V=AN[S.qty];const v=Q.verdict(AN,p.cls,PW);
+  const a=axes(s,{x:[1,40.5],y:[1e-3,20],ylog:true,xt:[3,7,11,15,19,23,27,31,35,39].map(h=>[h,String(h)]),yt:[[1e-3,'1 mA'],[1e-2,'10 mA'],[0.1,'0.1 A'],[1,'1 A'],[10,'10 A']],xlab:'h',ylab:'I<tspan font-size="9" baseline-shift="sub">h</tspan>, '+QN[S.qty]+' [A]',ml:52});
+  let g=a.g+`<g ${a.clip}>`;const bw=Math.max(2,a.w/42*0.6);
+  for(let h=2;h<=40;h++){const y=V[h];if(!(y>1.2e-3))continue;const bad=!v.none&&AN.g[h]>lim(h,p);g+=`<rect x="${a.X(h)-bw/2}" y="${a.Y(y)}" width="${bw}" height="${a.Y(1e-3)-a.Y(y)}" fill="${bad?'var(--ref)':(h%2?'var(--ac)':'var(--ind)')}" opacity="0.85"/>`}
+  if(!v.none){let lp=[];for(let h=2;h<=40;h++){const L=lim(h,p);lp.push([h-0.5,L],[h+0.5,L],[h+0.5,NaN])}g+=`<path d="${path(lp,a.X,a.Y)}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`}
+  g+='</g>';s.innerHTML=g;
+  $('cspec').innerHTML=`Harmonic currents of the ${p.name.replace(/^student /,'')}, ${QN[S.qty]}s of IEC 61000-4-7, odd orders <span class="key" style="border-color:var(--ac)"></span>, even <span class="key" style="border-color:var(--ind)"></span>, ${v.none?'<b>no limits apply: the active power is 75 W or less</b>':`against the limits of class ${v.cls} for ${sig(PW,3)} W <span class="key" style="border-color:var(--ink)"></span>; a bar in red has its group above the limit`}.`}
+function drawBins(){const s=$('sbins');if(!AN){s.innerHTML='';return}const h=S.hz,n0=10*h;const a=axes(s,{x:[(n0-11)*AN.df,(n0+11)*AN.df],y:[1e-4,20],ylog:true,xt:[-10,-5,0,5,10].map(k=>[(n0+k)*AN.df,sig((n0+k)*AN.df,4)]),yt:[[1e-4,'0.1 mA'],[1e-3,'1 mA'],[1e-2,'10 mA'],[0.1,'0.1 A'],[1,'1 A'],[10,'10 A']],xlab:'f [Hz]',ml:52});
+  let g=a.g+`<g ${a.clip}>`;g+=`<rect x="${a.X((n0-5)*AN.df)}" y="${a.mt}" width="${a.X((n0+5)*AN.df)-a.X((n0-5)*AN.df)}" height="${a.h}" fill="var(--band)"/>`;
+  g+=`<rect x="${a.X((n0-1.5)*AN.df)}" y="${a.mt}" width="${a.X((n0+1.5)*AN.df)-a.X((n0-1.5)*AN.df)}" height="${a.h}" fill="var(--band)"/>`;
+  for(let k=-10;k<=10;k++){const y=AN.Y[n0+k];if(!(y>1e-5))continue;const x=a.X((n0+k)*AN.df);g+=`<line x1="${x}" x2="${x}" y1="${a.Y(Math.max(y,1e-4))}" y2="${a.Y(1e-4)}" stroke="var(--ac)" stroke-width="3"/>`}
+  g+='</g>';s.innerHTML=g;$('rb1').textContent=eng(AN.bin[h],'A',4);$('rb2').textContent=eng(AN.sg[h],'A',4);$('rb3').textContent=eng(AN.g[h],'A',4);$('lbh').textContent=h;$('lbh2').textContent=h}
+function readouts(){const p=eut();const R=['r1','r2','r3','r4','r5','r6'];if(!p||!AN){R.forEach(k=>$(k).textContent='–');$('hver').textContent='Type your student number to connect your product.';$('hver').className='verdict';return}
+  const I1=AN.g[1];$('r1').textContent=sig(PW,4)+' W';$('r2').textContent=sig(AN.Irms,4)+' A';$('r3').textContent=sig(I1,4)+' A';$('r4').textContent=sig(100*AN.thd,3)+' %';
+  $('r5').textContent=sig(PW/(230*I1),3);$('r6').textContent=sig(PW/(230*AN.Irms),3);
+  const v=Q.verdict(AN,p.cls,PW);const el=$('hver');
+  if(v.none){el.className='verdict';el.innerHTML=`Active power ${sig(PW,3)} W: IEC 61000-3-2 sets no limits at 75 W or less.`}
+  else{el.className='verdict'+(v.pass?'':' bad');el.innerHTML=`Class ${v.cls}${p.cls==='D'&&v.cls==='A'?' (a class D product above 600 W is tested as class A)':''}: the worst order is the ${v.wh}th, at ${sig(v.worst,3)} times its limit. <b>${v.pass?'The product complies.':'The product fails.'}</b>${S.src==='ref'?' Note that the source is the reference impedance.':''}${!S.sync||Math.abs(S.f-50)>1e-9?' The window is '+(S.sync?'synchronized with '+S.f+' Hz.':'a fixed 200 ms, not synchronized with '+S.f+' Hz.'):''}`}
+  if(TEACH){$('teach').style.display='';$('teach').innerHTML='<b>#teacher</b> '+Object.entries(p).filter(([k])=>!['name','id'].includes(k)).map(([k,v])=>`${k} = ${typeof v==='number'?sig(v,4):v}`).join(', ')+(FL?`<br>last flicker: t_f per change ${sig(FL.tf,4)} s, Pst analytical ${sig(FL.Pan,4)}`:'')}}
+// ---------------- flicker
+function runFlicker(){const p=eut();if(!p)return;if(!p.heater){FL=null;$('fver').className='verdict';$('fver').innerHTML='This product switches no heater: its voltage changes are negligible, and the flicker test is not needed for it.';drawFl();return}
+  $('fver').textContent='Running ten minutes of the flickermeter…';setTimeout(()=>{FL=Q.flicker(p,{src:S.src,mode:S.mode,T:S.T,M:S.M,frac:S.frac});FL.lab=ctlLabel();FL.src=S.src;showFl();drawFl();readouts()},20)}
+function showFl(){if(!FL){['f1','f2','f3','f4','f5'].forEach(k=>$(k).textContent='–');return}const ok=FL.pass;
+  $('f1').textContent=sig(FL.dc,3)+' %';$('f2').textContent=sig(FL.dmax,3)+' %';$('f3').textContent=sig(FL.c,3)+' /min';$('f4').textContent=sig(FL.Pst,3);$('f5').textContent=sig(FL.Plt,3);
+  const all=ok.Pst&&ok.Plt&&ok.dc&&ok.dmax;const bad=[];if(!ok.Pst)bad.push('P<sub>st</sub> > 1');if(!ok.Plt)bad.push('P<sub>lt</sub> > 0.65');if(!ok.dc)bad.push('d<sub>c</sub> > 3.3 %');if(!ok.dmax)bad.push('d<sub>max</sub> > 4 %');
+  $('fver').className='verdict'+(all?'':' bad');$('fver').innerHTML=`${FL.lab[0].toUpperCase()+FL.lab.slice(1)}, on the ${FL.src==='ref'?'reference impedance':'<b>laboratory source</b>: IEC 61000-3-3 requires the reference impedance, so this is not a compliance test'}. ${all?'<b>Within the limits of IEC 61000-3-3.</b>':'<b>Fails: '+bad.join(', ')+'.</b>'} P<sub>lt</sub> is the cubic mean of twelve values of P<sub>st</sub>, here all equal.`}
+function drawFl(){const s=$('sfl');if(!FL){s.innerHTML='';$('cfl').textContent='Run the flickermeter to see the first minute of the test.';return}
+  const dm=Math.max(0.5,FL.d*1.2);const pm=Math.max(2,Math.ceil(Math.max(...FL.pi)*1.1));const[W,H]=svgsize(s);
+  const a=axes(s,{x:[0,60],y:[0,pm],xt:linTicks(0,60,10,v=>v+' s'),yt:linTicks(0,pm,pm>10?5:pm>4?1:0.5),ylab:'P<tspan font-size="9" baseline-shift="sub">inst</tspan>',ml:44,mr:44,mt:24});
+  let g=a.g+`<g ${a.clip}>`;const Yd=v=>a.mt+(1-v/dm)*a.h;g+=`<path d="${FL.t.map((t,i)=>(i?'L':'M')+a.X(t).toFixed(1)+' '+Yd(FL.dt[i]).toFixed(1)).join('')}" fill="none" stroke="var(--cap)" stroke-width="1.4"/>`;
+  g+=`<path d="${path(FL.t.map((t,i)=>[t,FL.pi[i]]),a.X,a.Y)}" fill="none" stroke="var(--ac)" stroke-width="1.8"/><line x1="${a.ml}" x2="${a.ml+a.w}" y1="${a.Y(1)}" y2="${a.Y(1)}" stroke="var(--ref)" stroke-dasharray="5 4"/></g>`;
+  for(const v of [0,dm/2,dm])g+=`<text x="${a.ml+a.w+6}" y="${Yd(v)+4}">${sig(v,2)} %</text>`;g+=`<text x="${a.ml+a.w+42}" y="14" text-anchor="end" class="lab">ΔU/U</text>`;s.innerHTML=g;
+  $('cfl').innerHTML=`The first minute of the test: <span class="key" style="border-color:var(--cap)"></span>relative voltage drop ΔU/U at the terminals, right-hand scale; <span class="key" style="border-color:var(--ac)"></span>the instantaneous flicker sensation P<sub>inst</sub>; <span class="key" style="border-top-style:dashed;border-color:var(--ref)"></span>the threshold of perceptibility, 1.`}
+// ---------------- schematic
+function drawSch(){const s=$('ssch');const p=eut();const T=(x,y,t,a='middle',cl='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${cl}>${t}</text>`;let g='';
+  g+=`<circle cx="60" cy="95" r="28" fill="var(--panel)" stroke="var(--ac)" stroke-width="1.4"/>`+T(60,92,'230 V','middle','class="lab"')+T(60,108,`${S.f} Hz`)+T(60,145,'test source');
+  g+=`<line x1="88" y1="95" x2="140" y2="95" stroke="var(--ink)" stroke-width="1.6"/><rect x="140" y="80" width="110" height="30" rx="3" fill="${S.src==='ref'?'var(--band)':'var(--panel)'}" stroke="var(--ink)"/>`+T(195,99,S.src==='ref'?'0.40 + j0.25 Ω':'0.06 + j0.04 Ω','middle','class="lab"')+T(195,130,S.src==='ref'?'reference impedance':'laboratory source');
+  g+=`<line x1="250" y1="95" x2="420" y2="95" stroke="var(--ink)" stroke-width="1.6"/><circle cx="330" cy="95" r="12" fill="none" stroke="var(--cap)" stroke-width="2"/>`+T(330,70,'current sensor');
+  g+=`<line x1="380" y1="95" x2="380" y2="150" stroke="var(--mut)" stroke-dasharray="3 3"/><line x1="330" y1="107" x2="330" y2="170" stroke="var(--mut)" stroke-dasharray="3 3"/><rect x="290" y="160" width="160" height="50" rx="4" fill="var(--panel)" stroke="var(--ink)"/>`+T(370,180,'power analyzer','middle','class="lab"')+T(370,198,'IEC 61000-4-7 and 4-15');
+  g+=`<rect x="420" y="55" width="${S.Lc>0&&!S.pfc?80:0}" height="0"/>`;let x=420;if(S.Lc>0&&!S.pfc){g+=`<path d="M420 95 ${[0,1,2,3].map(k=>`a 10 10 0 0 1 20 0`).join(' ')}" fill="none" stroke="var(--ind)" stroke-width="2"/>`+T(460,75,`choke ${S.Lc} mH`);x=500}
+  g+=`<line x1="${x}" y1="95" x2="560" y2="95" stroke="var(--ink)" stroke-width="1.6"/><rect x="560" y="45" width="330" height="100" rx="5" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
+  g+=T(725,68,p?(mine()?(S.eut==='me1'?'my product, class D':'my appliance, class A'):p.name):'no product','middle','class="lab"');
+  if(p){g+=T(725,90,S.pfc?'active power factor correction':'diode bridge and smoothing capacitor')+(p.heater?T(725,110,`heater${mine()?'':' '+p.heater+' W'}: ${S.heaterOn?'on':'off'} for the harmonic test`):'')+(p.heater?T(725,130,ctlLabel()):'')}
+  s.innerHTML=g}
+// ---------------- record
+function record(){const p=eut();if(!p||!AN)return;const v=Q.verdict(AN,p.cls,PW);const fl=FL&&FL.lab===ctlLabel()&&FL.src===S.src&&p.heater?FL:null;
+  REC.push([REC.length+1,mine()?(S.eut==='me1'?'my D':'my A'):S.eut==='tv'?'TV':'oven',S.src==='ref'?'Z ref':'lab',S.f,S.sync?'sync':'200 ms',modLabel(p),sig(PW,4),sig(AN.Irms,4),sig(100*AN.thd,3),v.none?'≤ 75 W':`${v.wh}: ${sig(v.worst,3)}`,v.none?'–':v.pass?'pass':'fail',
+    fl?sig(fl.d,3):'–',fl?sig(fl.c,3):'–',fl?sig(fl.Pst,3):'–',fl?(fl.pass.Pst&&fl.pass.Plt&&fl.pass.dc&&fl.pass.dmax?'pass':'fail'):'–',fl?fl.lab:'']);
+  $('trec').querySelector('tbody').innerHTML=REC.map(x=>'<tr>'+x.map(y=>`<td>${y}</td>`).join('')+'</tr>').join('')}
+function copyTable(){const h=[...$('trec').querySelectorAll('th')].map(t=>t.textContent).join('\t');const t=[h].concat(REC.map(r=>r.join('\t'))).join('\n');
+  try{navigator.clipboard.writeText(t);$('bcopy').textContent='Copied'}catch(e){$('bcopy').textContent='Not available'}setTimeout(()=>$('bcopy').textContent='Copy table',1500)}
+// ---------------- controls
+function syncUI(){const p=eut();$('ssrc').value=S.src;$('ifr').value=S.f;$('csync').checked=S.sync;$('seut').value=S.eut;$('inum').value=S.num;$('wnum').style.display=mine()?'':'none';
+  $('iLc').value=S.Lc;$('cpfc').checked=S.pfc;$('iLc').disabled=S.pfc;const ht=p&&p.heater;$('wheat').style.display=ht?'':'none';$('cheat').checked=S.heaterOn;
+  $('smode').value=S.mode;$('iT').value=S.T;$('iM').value=S.M;$('wT').style.display=S.mode==='thermo'?'':'none';$('wM').style.display=S.mode==='burst'?'':'none';$('sfrac').value=S.frac;
+  $('wfl').style.display=ht?'':'none';$('sqty').value=S.qty;$('ihz').value=S.hz;$('desc').innerHTML=p?(mine()?'Hidden parameters: find them from the measurements.':`${p.cls==='D'?'Class D':'Class A'}; smoothing capacitor ${sig(p.C*1e6,3)} µF, internal resistance ${p.Ri} Ω, internal inductance ${sig(p.Li*1e3,2)} mH${p.heater?`; electronics ${p.P} W, heater ${p.heater} W`:''}.`):''}
+function upd(){measure();drawSch();drawWave();drawSpec();drawBins();readouts();if(FL&&(FL.lab!==ctlLabel()||FL.src!==S.src)){FL=null;showFl();drawFl();$('fver').className='verdict';$('fver').textContent='Settings changed: run the flickermeter again.'}}
+function bind(){const on=(id,ev,fn)=>$(id).addEventListener(ev,()=>{fn($(id));syncUI();upd()});
+  on('ssrc','change',e=>S.src=e.value);on('ifr','change',e=>{const v=+e.value;if(v>=49&&v<=51)S.f=v});on('csync','change',e=>S.sync=e.checked);
+  on('seut','change',e=>{S.eut=e.value;S.Lc=0;S.pfc=false;FL=null;showFl();drawFl();if(e.value==='me2'||e.value==='oven'){const q=eut();if(q){S.T=q.T||30;S.M=q.M||50}}});
+  on('inum','input',e=>{S.num=e.value.trim();const q=eut();if(q&&q.heater){S.T=q.T;S.M=q.M}});
+  on('iLc','change',e=>{const v=+e.value;if(v>=0&&v<=50)S.Lc=v});on('cpfc','change',e=>S.pfc=e.checked);on('cheat','change',e=>S.heaterOn=e.checked);
+  on('smode','change',e=>S.mode=e.value);on('iT','change',e=>{const v=+e.value;if(v>=2&&v<=1200)S.T=v});on('iM','change',e=>{const v=Math.round(+e.value);if(v>=4&&v<=1000)S.M=v});on('sfrac','change',e=>S.frac=+e.value);
+  on('sqty','change',e=>S.qty=e.value);on('ihz','change',e=>{const v=Math.round(+e.value);if(v>=1&&v<=40)S.hz=v});
+  $('bfl').onclick=runFlicker;$('brec').onclick=record;$('bcopy').onclick=copyTable;$('bclr').onclick=()=>{REC=[];$('trec').querySelector('tbody').innerHTML=''};
+  $('breset').onclick=()=>{const n=S.num;S=JSON.parse(JSON.stringify(BASE));S.num=n;FL=null;showFl();drawFl();syncUI();upd()};
+  onResize(()=>{drawSch();drawWave();drawSpec();drawBins();drawFl()})}
+bind();syncUI();upd();showFl();drawFl();
+
+</script>
+</body>
+</html>
