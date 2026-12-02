@@ -90,13 +90,13 @@ svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);fon
     <h2>Limits [dBμV, or dBμV/m for a radiated test]</h2>
     <div class="two"><div><label for="iLq"><span>Quasi-peak</span></label><input id="iLq" type="number" step="0.5" value="56"></div>
     <div><label for="iLa"><span>Average</span></label><input id="iLa" type="number" step="0.5" value="46"></div></div>
-    <p class="cap" style="margin:6px 0 0">Default: CISPR 32 class B, mains port, 0.5–5 MHz (Table 12.1).</p>
+    <p class="cap" style="margin:6px 0 0">Default: CISPR 32 class B, ac power port, 0.5–5 MHz (Table 12.1).</p>
   </div>
   <div><h2>Cases from the chapter</h2><div class="btns" id="presets"></div></div>
 </aside>
 </div>
 
-<p class="note">Model, as in Section 11.3: the envelope at the output of the filter is a train of rectangular impulses of unit height and duration <i>T</i><sub>p</sub> = 1/<i>B</i>; the quasi-peak capacitor charges towards it with <i>τ</i><sub>c</sub> and discharges with <i>τ</i><sub>d</sub>; the meter shows the mean of the capacitor voltage over a period, (11.3.3); the average detector reads the duty cycle <i>f</i><sub>r</sub>/<i>B</i>. Above <i>f</i><sub>r</sub> = <i>B</i> the disturbance is narrowband and all three read the peak. The model charges the capacitor from the envelope through a resistor; the detector of the standard charges it through a diode from the IF signal, and so reads lower: the model gives 3.8 and 0.4 dB below the peak at 100 Hz and 1 kHz in band B, the standard 6.6 and 2.1 dB. The model shows the trend; the curve of the standard decides a test.</p>
+<p class="note">Model, as in Section 11.3: the envelope at the output of the filter is a train of rectangular impulses of unit height and duration <i>T</i><sub>p</sub> = 1/<i>B</i>; the quasi-peak capacitor charges toward it with <i>τ</i><sub>c</sub> and discharges with <i>τ</i><sub>d</sub>; the meter shows the mean of the capacitor voltage over a period, (11.3.3); the average detector reads the duty cycle <i>f</i><sub>r</sub>/<i>B</i>. Above <i>f</i><sub>r</sub> = <i>B</i> the disturbance is narrowband and all three read the peak. The model charges the capacitor from the envelope through a resistor; the detector of the standard charges it through a diode from the IF signal, and so reads lower: the model gives 3.8 and 0.4 dB below the peak at 100 Hz and 1 kHz in band B, the standard 6.6 and 2.1 dB. The model shows the trend; the curve of the standard decides a test.</p>
 </div>
 
 <script>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A filter is only as good as the impedances around it</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same voice and type as the other pages of the notes: Spectral + Inter. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--ac:light-dark(#1d2bd8,#8f9bff);--ind:light-dark(#0f7a6c,#5fd3c2);--cap:light-dark(#b4560a,#f0a35e);--ci:light-dark(#7a2c86,#d79be0);--ref:light-dark(#c8283f,#ff7a8a);
+--rule:light-dark(#e2e2e8,#262838);--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625);--band:light-dark(rgba(29,43,216,.08),rgba(143,155,255,.14))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:78ch}
+.lede i,.note i,.ro i,.cap i,label i,h2 i,.verdict i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tabs{display:flex;gap:6px}.tabs button{flex:1}.tabs button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 16px}
+.key{display:inline-block;width:22px;height:0;border-top:2.4px solid;vertical-align:middle;margin:0 4px 0 8px}
+aside{display:flex;flex-direction:column;gap:14px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:var(--panel);padding:14px;border-radius:6px}
+.ro div{display:flex;flex-direction:column}
+.ro span{font-size:13px;color:var(--mut)}
+.ro b{font:500 20px/1.2 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .wide{grid-column:1/-1}
+.verdict{font-size:14px;padding:10px 12px;border-radius:6px;background:var(--band)}
+.verdict.bad{background:light-dark(rgba(200,40,63,.10),rgba(255,122,138,.16))}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;accent-color:var(--ac);margin:0}
+input[type=number]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid2 label{flex-direction:column;gap:3px;font-weight:500;font-size:13px}
+.chk{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:400}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:500 14px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);min-width:92px}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:6px 0 2px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:90ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+.note p{margin:0 0 8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}
+
+.learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:26px;border-top:1px solid var(--rule);padding-top:18px}
+.learn h3{font:500 22px/1.2 Spectral,Georgia,serif;margin:0 0 8px}
+.learn p,.learn li{font-size:15px;max-width:72ch}
+.learn ol{padding-left:20px;margin:0}.learn li{margin-bottom:8px}
+.learn li b{font-weight:600}
+.eq{font-family:Spectral,Georgia,serif;font-size:17px;background:var(--panel);padding:8px 12px;border-radius:6px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+details{border:1px solid var(--rule);border-radius:6px;padding:8px 12px;margin:0 0 8px;background:var(--bg)}
+details summary{cursor:pointer;font-weight:500;font-size:15px}
+details[open] summary{margin-bottom:6px}
+details p{margin:4px 0;font-size:14.5px}
+button.mini{min-height:34px;padding:0 10px;font-size:13px}
+.sch{height:150px}
+@media(max-width:900px){.learn{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.duo{grid-template-columns:minmax(0,1fr)}.ro b{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>A filter is only as good as the impedances around it</h1>
+<p class="lede">Companion to Chapter 9, <i>Conducted Emissions</i>, Section 9.7. The insertion loss of a filter, eq. (9.7.5), depends on the source and load impedances between which it works as much as on its own components, and real capacitors and inductors stop behaving as such above their self-resonance. Choose a topology, its components and the two impedances around it, and see when the filter works, when it does nothing, and when it is worse than no filter at all.</p>
+
+<div class="main">
+<div>
+  <div class="fig sch"><svg id="ssch" aria-label="Circuit: source, filter, load"></svg></div>
+  <p class="cap">The circuit being computed: the source <i>E<sub>s</sub></i> with its impedance <i>Z<sub>s</sub></i>, the filter, the load <i>Z</i>. Each capacitor is drawn with its parasitics <i>R<sub>p</sub></i> and <i>L<sub>p</sub></i> in series, each inductor with its winding resistance and its parallel capacitance <i>C<sub>L</sub></i>.</p>
+  <div class="fig" id="fil" style="height:330px"><svg id="sil" aria-label="Insertion loss against frequency"></svg></div>
+  <p class="cap">Insertion loss, eq. (9.7.5), from 10 kHz to 1 GHz:
+  <span class="key" style="border-color:var(--ac)"></span>with the parasitics
+  <span class="key" style="border-top-style:dashed;border-color:var(--ink)"></span>ideal components.
+  The shaded band is the conducted band of CISPR 32, 150 kHz – 30 MHz; the dotted verticals are the self-resonances; the red marker is the frequency chosen below. A negative insertion loss means that the filter <i>increases</i> the disturbance.</p>
+  <div class="duo">
+    <div><div class="fig" style="height:260px"><svg id="sz" aria-label="Impedances of the components against those of the circuit"></svg></div>
+    <p class="cap">Why: the impedance of the shunt branch
+    <span class="key" style="border-color:var(--cap)"></span>and of the series branch
+    <span class="key" style="border-color:var(--ind)"></span>against the source
+    <span class="key" style="border-top-style:dashed;border-color:var(--ink)"></span>and load
+    <span class="key" style="border-top-style:dotted;border-color:var(--ink);border-top-width:2px"></span>impedances. A capacitor helps only where it is well below them, an inductor only where it is well above.</p></div>
+    <div><div class="fig" style="height:260px"><svg id="sbar" aria-label="The six topologies compared at the chosen frequency"></svg></div>
+    <p class="cap">The six topologies of Fig. 9.18 built with the same components and placed between the same impedances, at the chosen frequency. The selected one is in color.</p></div>
+  </div>
+</div>
+
+<aside>
+  <div class="ro">
+    <div><span><i>IL</i> at 150 kHz</span><b id="o1">–</b></div>
+    <div><span><i>IL</i> at 1 MHz</span><b id="o2">–</b></div>
+    <div><span><i>IL</i> at 10 MHz</span><b id="o3">–</b></div>
+    <div><span><i>IL</i> at 30 MHz</span><b id="o4">–</b></div>
+    <div><span>Capacitor resonance</span><b id="o5">–</b></div>
+    <div><span>Inductor resonance</span><b id="o6">–</b></div>
+    <div class="wide"><span>Maximum <i>IL</i>, and where</span><b id="o7">–</b></div>
+  </div>
+  <div class="verdict" id="over">–</div>
+  <div><h2>Case</h2><select id="spre" aria-label="Case">
+    <option value="f1">Fig. 9.19: 0.1 µF between 50 Ω and 50 Ω</option>
+    <option value="f3">Fig. 9.19: 1 nF between 50 Ω and 50 Ω</option>
+    <option value="lowz">A capacitor between two low impedances</option>
+    <option value="highz">An inductor between two high impedances</option>
+    <option value="dm">Differential mode: converter and LISN (100 Ω)</option>
+    <option value="cm">Common mode: stray 100 pF and LISN (25 Ω)</option>
+    <option value="custom">Your own</option></select></div>
+  <div><h2>Topology</h2><select id="stop" aria-label="Topology">
+    <option value="C">(a) shunt capacitor</option>
+    <option value="L">series inductor</option>
+    <option value="LC">half-T, inductor on the source side</option>
+    <option value="CL">half-T, inductor on the load side</option>
+    <option value="pi">(d) π: C – L – C</option>
+    <option value="T">(e) T: L – C – L</option></select></div>
+  <div><h2>Components</h2>
+    <label for="iC"><span>Capacitance <i>C</i></span><output id="oC"></output></label><input type="range" id="iC" min="0" max="1000">
+    <label for="iL"><span>Inductance <i>L</i></span><output id="oL"></output></label><input type="range" id="iL" min="0" max="1000">
+    <div class="grid2"><label><span><i>R<sub>p</sub></i> of <i>C</i> [Ω]</span><input type="number" id="iRp" step="0.01" min="0"></label>
+    <label><span><i>L<sub>p</sub></i> of <i>C</i> [nH]</span><input type="number" id="iLp" step="1" min="0"></label>
+    <label><span><i>C<sub>L</sub></i> of <i>L</i> [pF]</span><input type="number" id="iCL" step="1" min="0"></label>
+    <label><span><i>R</i> of <i>L</i> [Ω]</span><input type="number" id="iRL" step="0.01" min="0"></label></div>
+    <label class="chk"><input type="checkbox" id="cpar" checked> include the parasitics</label></div>
+  <div><h2>Source and load</h2>
+    <div class="grid2"><label><span>Source</span><select id="sst"><option value="R">resistance</option><option value="C">capacitance</option></select></label>
+    <label><span id="lZs"><i>Z<sub>s</sub></i> [Ω]</span><input type="number" id="iZs" step="any" min="0.001"></label>
+    <label><span>Load <i>Z</i> [Ω]</span><input type="number" id="iZ" step="any" min="0.001"></label>
+    <label><span>Frequency [MHz]</span><input type="number" id="ifq" step="any" min="0.01" max="1000"></label></div></div>
+</aside>
+</div>
+
+<div class="learn">
+<div>
+<h3>The idea</h3>
+<p>Insert a two-port between a source and its load and compare the load voltage without it, <i>V</i><sub>1</sub>, with the one with it, <i>V</i><sub>2</sub>. With the chain parameters of the filter,</p>
+<div class="eq">IL = 20 log<sub>10</sub> |(<i>AZ</i> + <i>B</i> + <i>CZZ<sub>s</sub></i> + <i>DZ<sub>s</sub></i>) / (<i>Z<sub>s</sub></i> + <i>Z</i>)| &nbsp;&nbsp;(9.7.5)</div>
+<p>Two impedances appear that do not belong to the filter. For a single shunt capacitor (<i>A</i> = <i>D</i> = 1, <i>B</i> = 0, <i>C</i> = <i>Y</i>) the formula becomes</p>
+<div class="eq">IL = 20 log<sub>10</sub> |1 + <i>Y</i> · <i>Z Z<sub>s</sub></i>/(<i>Z</i> + <i>Z<sub>s</sub></i>)| &nbsp;&nbsp;(9.7.6)</div>
+<p>and the capacitor does something only if its impedance 1/|<i>Y</i>| is small compared with the parallel of the two impedances around it. A series inductor obeys the dual rule: it does something only if its impedance is large compared with their sum. Hence the rule of Section 9.7.1, <b>the inductor faces the low impedance, the capacitor faces the high one</b>, and the choice among the topologies of Fig. 9.18.</p>
+<p>Real components add a second limit. A capacitor has a series inductance <i>L<sub>p</sub></i> of a few nanohenries; above 1/2π√(<i>L<sub>p</sub>C</i>) it is an inductor and its insertion loss falls again. An inductor has a capacitance <i>C<sub>L</sub></i> between its turns; above 1/2π√(<i>LC<sub>L</sub></i>) it is a capacitor. Every filter therefore works in a window, and the window is narrower the larger the component.</p>
+</div>
+<div>
+<h3>What to try</h3>
+<ol>
+<li><b>Fig. 9.19.</b> Start from the first case: 0.1 µF with <i>R<sub>p</sub></i> = 0.04 Ω and <i>L<sub>p</sub></i> = 5 nH between 50 Ω and 50 Ω. The ideal curve rises at 20 dB per decade for ever; the real one stops at 56 dB at the series resonance, 7.1 MHz, and falls again. Change to 1 nF: the resonance moves to 71 MHz, but the insertion loss in the conducted band is far smaller. Neither value is the right one over the whole band, which is why capacitors of different values are put in parallel.</li>
+<li><b>Wrong place.</b> Choose <i>a capacitor between two low impedances</i>: 0.1 µF between 1 Ω and 1 Ω gives half a decibel at 1 MHz, where between 50 Ω and 50 Ω it gave 24 dB. Then <i>an inductor between two high impedances</i>: a series inductor of 100 µH between 1 kΩ and 1 kΩ is equally useless. Look at the impedance plot to see why.</li>
+<li><b>Half-T.</b> With a source of 1 Ω and a load of 1 kΩ compare the two half-T filters in the bar chart. The one with the inductor on the low-impedance side wins by tens of decibels with the same two components.</li>
+<li><b>The two modes of a converter.</b> In differential mode the noise source is the bulk capacitor, a fraction of an ohm, and the LISN presents 100 Ω: the inductor goes on the converter side. In common mode the source is the stray capacitance of the switching node, here 100 pF, which is a high impedance, and the LISN presents 25 Ω: the capacitor goes on the converter side. The same rule, applied twice, gives the two halves of the filter of Fig. 9.20.</li>
+<li><b>The inductor's own resonance.</b> In the common-mode case raise <i>C<sub>L</sub></i> from 5 to 50 pF: at 30 MHz the insertion loss drops by 20 dB, from 62 to 42 dB. This is why chokes are wound in a single layer, and why they are split into sections.</li>
+<li><b>Worse than nothing.</b> Take the half-T with the inductor on the source side, 100 µH and 0.1 µF, between a source of 0.1 Ω and a load of 1 kΩ: the topology is right, but nothing damps the resonance of <i>L</i> with <i>C</i>. At 50 kHz the insertion loss is about −29 dB, and the filter amplifies the disturbance it was meant to remove. Raise the source resistance to a few ohms, or add resistance to the inductor, and watch the peak go down: this is why real filters are damped.</li>
+</ol>
+</div>
+<div>
+<h3>Check yourself</h3>
+<details><summary>A capacitor of 10 nF with 5 nH of leads: up to which frequency does it act as a capacitor?</summary><p>Up to its series resonance, 1/2π√(5 nH · 10 nF) ≈ 22.5 MHz. Above it its impedance grows as 2π<i>f</i> · 5 nH, and the insertion loss falls at 20 dB per decade.</p></details>
+<details><summary>Why can the same filter give 40 dB in the catalog and 5 dB on the bench?</summary><p>The catalog measures it between 50 Ω and 50 Ω. On a power line the source and load impedances may be a few ohms or a few kilohms, and they are different for the two modes; (9.7.5) changes completely.</p></details>
+<details><summary>With source 1 Ω and load 1 kΩ, which half-T should be used, and why?</summary><p>The one with the inductor on the 1 Ω side. The inductor is effective in series with a low impedance; the capacitor is effective across a high one.</p></details>
+<details><summary>Why does a series inductor do nothing between two 1 kΩ impedances at 1 MHz if it is 100 µH?</summary><p>Its impedance at 1 MHz is 2π · 10<sup>6</sup> · 10<sup>−4</sup> ≈ 630 Ω, less than the 2 kΩ of the loop it is inserted in: the current changes by a factor |1 + 630j/2000| ≈ 1.05, about 0.4 dB.</p></details>
+</div>
+<div>
+<h3>The model</h3>
+<p>Each element is a two-port with its chain matrix: a series impedance <i>Z<sub>e</sub></i> is [[1, <i>Z<sub>e</sub></i>], [0, 1]], a shunt admittance <i>Y<sub>e</sub></i> is [[1, 0], [<i>Y<sub>e</sub></i>, 1]]; the filter is their product, from the source to the load, and (9.7.5) gives the insertion loss. The capacitor branch is <i>R<sub>p</sub></i> + j<i>ωL<sub>p</sub></i> + 1/j<i>ωC</i>, as in Fig. 9.19; the inductor is <i>R</i> + j<i>ωL</i> in parallel with <i>C<sub>L</sub></i>. In the π and T topologies both capacitors, or both inductors, have the same value. The source and the load are a resistance; the source can also be a capacitance, which is how the stray capacitance of a switching node appears in common mode (Chapter 10). Losses in the cores, mutual coupling between components and the layout are not modeled: Section 9.7.3 explains why, in practice, they decide whether these curves are reached at all.</p>
+</div>
+</div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const L10=Math.log10,PI=Math.PI,C0=299792458,MU0=4e-7*Math.PI,EPS0=8.8541878128e-12;
+// ---------- numbers
+const sig=(v,d=3)=>{if(!isFinite(v))return'∞';if(v===0)return'0';const s=Number(v.toPrecision(d));return s.toLocaleString('en',{maximumSignificantDigits:d,useGrouping:false})};
+function eng(v,unit,d=3){if(!isFinite(v))return'∞ '+unit;if(v===0)return'0 '+unit;const a=Math.abs(v);
+  const P=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p'],[1e-15,'f']];
+  for(const[k,p]of P){if(a>=k*0.9995)return sig(v/k,d)+' '+p+unit}return sig(v/1e-15,d)+' f'+unit}
+const fmtF=f=>eng(f,'Hz');
+const dB=x=>20*L10(x);
+// ---------- complex
+const cx=(re,im=0)=>({re,im});
+const cadd=(a,b)=>cx(a.re+b.re,a.im+b.im),csub=(a,b)=>cx(a.re-b.re,a.im-b.im);
+const cmul=(a,b)=>cx(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const cdiv=(a,b)=>{const d=b.re*b.re+b.im*b.im;return cx((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)};
+const cabs=a=>Math.hypot(a.re,a.im),cinv=a=>cdiv(cx(1),a),cpar=(a,b)=>cdiv(cmul(a,b),cadd(a,b));
+const cexp=a=>{const e=Math.exp(a.re);return cx(e*Math.cos(a.im),e*Math.sin(a.im))};
+const csqrt=a=>{const r=cabs(a),t=Math.atan2(a.im,a.re)/2;return cx(Math.sqrt(r)*Math.cos(t),Math.sqrt(r)*Math.sin(t))};
+const cscale=(a,k)=>cx(a.re*k,a.im*k);
+// ---------- SVG plotting
+function svgsize(s){return[s.clientWidth||600,s.clientHeight||300]}
+/* axes(svg, {x:[lo,hi], y:[lo,hi], xlog, ylog, xt:[[v,'lab']], yt:[[v,'lab']], xlab, ylab, ml, mr, mt, mb}) */
+function axes(s,o){const[W,H]=svgsize(s);const ml=o.ml??58,mr=o.mr??12,mt=o.mt??10,mb=o.mb??34,w=W-ml-mr,h=H-mt-mb;
+  const tx=v=>o.xlog?L10(v):v,ty=v=>o.ylog?L10(v):v;
+  const x0=tx(o.x[0]),x1=tx(o.x[1]),y0=ty(o.y[0]),y1=ty(o.y[1]);
+  const X=v=>ml+(tx(v)-x0)/(x1-x0)*w,Y=v=>mt+(y1-ty(v))/(y1-y0)*h;
+  const id='c'+s.id;
+  let g=`<defs><clipPath id="${id}"><rect x="${ml}" y="${mt}" width="${w}" height="${h}"/></clipPath></defs>`;
+  g+=`<rect x="${ml}" y="${mt}" width="${w}" height="${h}" fill="none" stroke="var(--rule)"/>`;
+  (o.xt||[]).forEach(([v,t])=>{const x=X(v);if(x<ml-1||x>ml+w+1)return;g+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+h}" stroke="var(--grid)"/><text x="${x}" y="${mt+h+16}" text-anchor="middle">${t}</text>`});
+  (o.yt||[]).forEach(([v,t])=>{const y=Y(v);if(y<mt-1||y>mt+h+1)return;g+=`<line x1="${ml}" x2="${ml+w}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${ml-6}" y="${y+4}" text-anchor="end">${t}</text>`});
+  if(o.xlab)g+=`<text x="${ml+w}" y="${mt+h+30}" text-anchor="end" class="lab">${o.xlab}</text>`;
+  if(o.ylab)g+=`<text x="${ml+6}" y="${mt+14}" class="lab">${o.ylab}</text>`;
+  return{g,X,Y,ml,mt,w,h,W,H,clip:`clip-path="url(#${id})"`}}
+function path(pts,X,Y){let p='',pen=false;for(const[a,b]of pts){if(!isFinite(b)||!isFinite(a)){pen=false;continue}p+=(pen?'L':'M')+X(a).toFixed(1)+' '+Y(b).toFixed(1);pen=true}return p}
+function logspace(a,b,n){const r=[];for(let k=0;k<n;k++)r.push(10**(L10(a)+(L10(b)-L10(a))*k/(n-1)));return r}
+function decadeTicks(lo,hi,unit){const r=[];for(let e=Math.floor(L10(lo));e<=Math.ceil(L10(hi));e++){const v=10**e;if(v>=lo*0.999&&v<=hi*1.001)r.push([v,eng(v,unit,1).replace(' ',' ')])}return r}
+function linTicks(lo,hi,step,fmt=v=>v){const r=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)r.push([v,fmt(+v.toFixed(10))]);return r}
+function narrow(s){return (s.clientWidth||600)<480}
+// ---------- log slider helpers
+const logSlider=(lo,hi)=>({toV:s=>10**(L10(lo)+(L10(hi)-L10(lo))*s/1000),toS:v=>Math.round((L10(v)-L10(lo))/(L10(hi)-L10(lo))*1000)});
+let _rz;function onResize(fn){addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(fn,80)})}
+
+const sC=logSlider(10e-12,100e-6),sL=logSlider(10e-9,100e-3);
+const BASE={top:'C',C:0.1e-6,L:100e-6,Rp:0.04,Lp:5e-9,CL:5e-12,RL:0.01,par:true,st:'R',Zs:50,Cs:100e-12,Z:50,fq:1e6};
+const PRE={f1:{...BASE},f3:{...BASE,C:1e-9},
+ lowz:{...BASE,Zs:1,Z:1},
+ highz:{...BASE,top:'L',Zs:1000,Z:1000},
+ dm:{...BASE,top:'LC',C:0.47e-6,L:100e-6,Zs:0.2,Z:100,Lp:10e-9,CL:10e-12,RL:0.05,fq:0.15e6},
+ cm:{...BASE,top:'CL',C:4.7e-9,L:5e-3,st:'C',Cs:100e-12,Z:25,Lp:10e-9,CL:5e-12,RL:0.05,fq:1e6}};
+let S;
+const TOPS=['C','L','LC','CL','pi','T'],TNAME={C:'C',L:'L',LC:'L–C',CL:'C–L',pi:'π',T:'T'};
+function zc(w,ideal){const zC=cx(0,-1/(w*S.C));return ideal?zC:cadd(cx(S.Rp,w*S.Lp),zC)}
+function zl(w,ideal){const z=cx(ideal?0:S.RL,w*S.L);if(ideal||S.CL<=0)return z;return cpar(z,cx(0,-1/(w*S.CL)))}
+function zsrc(w){return S.st==='C'?cx(0,-1/(w*S.Cs)):cx(S.Zs)}
+function mm(a,b){return[cadd(cmul(a[0],b[0]),cmul(a[1],b[2])),cadd(cmul(a[0],b[1]),cmul(a[1],b[3])),cadd(cmul(a[2],b[0]),cmul(a[3],b[2])),cadd(cmul(a[2],b[1]),cmul(a[3],b[3]))]}
+const ser=z=>[cx(1),z,cx(0),cx(1)],sh=z=>[cx(1),cx(0),cinv(z),cx(1)];
+function chain(top,w,ideal){const c=zc(w,ideal),l=zl(w,ideal);
+  const seq={C:[sh(c)],L:[ser(l)],LC:[ser(l),sh(c)],CL:[sh(c),ser(l)],pi:[sh(c),ser(l),sh(c)],T:[ser(l),sh(c),ser(l)]}[top];
+  return seq.reduce(mm,[cx(1),cx(0),cx(0),cx(1)])}
+function IL(f,top=S.top,ideal=!S.par){const w=2*PI*f,[A,B,C,D]=chain(top,w,ideal),Zs=zsrc(w),Z=cx(S.Z);
+  const num=cadd(cadd(cmul(A,Z),B),cadd(cmul(cmul(C,Z),Zs),cmul(D,Zs)));return dB(cabs(num)/cabs(cadd(Zs,Z)))}
+const F=logspace(1e4,1e9,500);
+function fC(){return S.Lp>0?1/(2*PI*Math.sqrt(S.Lp*S.C)):Infinity}
+function fL(){return S.CL>0?1/(2*PI*Math.sqrt(S.L*S.CL)):Infinity}
+const usesC=t=>t!=='L',usesL=t=>t!=='C';
+// ---------------- schematic
+function drawSch(){const s=$('ssch'),[W,H]=svgsize(s);const top=S.top,y0=34,y1=H-24;let g='';
+  const st='stroke="var(--ink)" stroke-width="1.6" fill="none"';
+  const elems={C:['c'],L:['l'],LC:['l','c'],CL:['c','l'],pi:['c','l','c'],T:['l','c','l']}[top];
+  const xs=90,xe=W-80;const n=elems.length;const step=(xe-xs)/(n+1);
+  // source
+  g+=`<circle cx="30" cy="${(y0+y1)/2}" r="13" ${st}/><text x="30" y="${(y0+y1)/2+4}" text-anchor="middle" class="lab">E<tspan font-size="9" baseline-shift="sub">s</tspan></text>`;
+  g+=`<path d="M30 ${(y0+y1)/2-13} V${y0} H52" ${st}/><path d="M30 ${(y0+y1)/2+13} V${y1} H${W-20}" ${st}/>`;
+  g+=`<rect x="52" y="${y0-8}" width="30" height="16" ${st}/><text x="67" y="${y0-12}" text-anchor="middle">${S.st==='C'?'C<tspan font-size="9" baseline-shift="sub">s</tspan>':'Z<tspan font-size="9" baseline-shift="sub">s</tspan>'}</text>`;
+  let x=82;
+  elems.forEach((e,i)=>{const xc=xs+step*(i+1);
+    if(e==='l'){g+=`<path d="M${x} ${y0} H${xc-22}" ${st}/>`;let p=`M${xc-22} ${y0}`;for(let k=0;k<4;k++)p+=` a5.5 6 0 0 1 11 0`;g+=`<path d="${p}" stroke="var(--ind)" stroke-width="2" fill="none"/>`;
+      if(S.par&&S.CL>0)g+=`<path d="M${xc-22} ${y0} v-14 h14 m0 -6 v12 m4 -12 v12 m0 -6 h14 v14" stroke="var(--ind)" stroke-width="1.2" fill="none" opacity=".75"/>`;
+      g+=`<text x="${xc}" y="${y0+20}" text-anchor="middle">L</text>`;x=xc+22}
+    else{g+=`<path d="M${x} ${y0} H${xc}" ${st}/><circle cx="${xc}" cy="${y0}" r="2.6" fill="var(--ink)"/><circle cx="${xc}" cy="${y1}" r="2.6" fill="var(--ink)"/>`;
+      const ym=(y0+y1)/2;g+=`<path d="M${xc} ${y0} V${ym-6} M${xc-12} ${ym-6} H${xc+12} M${xc-12} ${ym+2} H${xc+12} M${xc} ${ym+2} V${y1}" stroke="var(--cap)" stroke-width="2" fill="none"/>`;
+      if(S.par)g+=`<text x="${xc+16}" y="${ym-14}" font-size="10">R<tspan font-size="8" baseline-shift="sub">p</tspan>, L<tspan font-size="8" baseline-shift="sub">p</tspan></text>`;
+      g+=`<text x="${xc+16}" y="${ym+4}">C</text>`;x=xc}});
+  g+=`<path d="M${x} ${y0} H${W-20} V${(y0+y1)/2-14}" ${st}/><rect x="${W-28}" y="${(y0+y1)/2-14}" width="16" height="28" ${st}/><path d="M${W-20} ${(y0+y1)/2+14} V${y1}" ${st}/><text x="${W-34}" y="${(y0+y1)/2+4}" text-anchor="end">Z</text>`;
+  s.innerHTML=g}
+// ---------------- IL plot
+function drawIL(){const s=$('sil');const xt=[[1e4,'10 kHz'],[1e5,'100 kHz'],[1e6,'1 MHz'],[1e7,'10 MHz'],[1e8,'100 MHz'],[1e9,'1 GHz']];
+  const re=F.map(f=>[f,IL(f,S.top,!S.par)]),id=F.map(f=>[f,IL(f,S.top,true)]);
+  let mx=Math.max(...re.map(p=>p[1]),...id.map(p=>Math.min(p[1],140)),20),mn=Math.min(...re.map(p=>p[1]),0);
+  const yhi=Math.min(160,Math.ceil(mx/20)*20),ylo=Math.max(-80,Math.floor(Math.min(mn,0)/20)*20);
+  const a=axes(s,{x:[1e4,1e9],xlog:true,y:[ylo,yhi],xt:narrow(s)?xt.filter((_,i)=>i%2==0):xt,yt:linTicks(ylo,yhi,20),ylab:'IL [dB]'});let g=a.g;
+  g+=`<rect x="${a.X(1.5e5)}" y="${a.mt}" width="${a.X(3e7)-a.X(1.5e5)}" height="${a.h}" fill="var(--band)"/>`;
+  if(ylo<0)g+=`<line x1="${a.ml}" x2="${a.ml+a.w}" y1="${a.Y(0)}" y2="${a.Y(0)}" stroke="var(--mut)"/>`;
+  g+=`<g ${a.clip}><path d="${path(id,a.X,a.Y)}" fill="none" stroke="var(--ink)" stroke-dasharray="6 4" stroke-width="1.3"/><path d="${path(re,a.X,a.Y)}" fill="none" stroke="var(--ac)" stroke-width="2.4"/>`;
+  if(S.par){if(usesC(S.top)&&isFinite(fC()))g+=`<line x1="${a.X(fC())}" x2="${a.X(fC())}" y1="${a.mt}" y2="${a.mt+a.h}" stroke="var(--cap)" stroke-dasharray="1.5 3"/>`;
+    if(usesL(S.top)&&isFinite(fL()))g+=`<line x1="${a.X(fL())}" x2="${a.X(fL())}" y1="${a.mt}" y2="${a.mt+a.h}" stroke="var(--ind)" stroke-dasharray="1.5 3"/>`}
+  const v=IL(S.fq);g+=`<circle cx="${a.X(S.fq)}" cy="${a.Y(v)}" r="5" fill="var(--ref)"/></g>`;
+  s.innerHTML=g}
+// ---------------- impedance plot
+function drawZ(){const s=$('sz');const xt=[[1e4,'10k'],[1e5,'100k'],[1e6,'1M'],[1e7,'10M'],[1e8,'100M'],[1e9,'1G']];
+  const zcP=F.map(f=>[f,cabs(zc(2*PI*f,!S.par))]),zlP=F.map(f=>[f,cabs(zl(2*PI*f,!S.par))]),zsP=F.map(f=>[f,cabs(zsrc(2*PI*f))]);
+  const a=axes(s,{x:[1e4,1e9],xlog:true,y:[1e-3,1e7],ylog:true,xt,yt:[[1e-3,'1 mΩ'],[1e-1,'0.1 Ω'],[10,'10 Ω'],[1e3,'1 kΩ'],[1e5,'100 kΩ'],[1e7,'10 MΩ']],ylab:'|Z|',xlab:'Hz',ml:62});let g=a.g+`<g ${a.clip}>`;
+  if(usesC(S.top))g+=`<path d="${path(zcP,a.X,a.Y)}" fill="none" stroke="var(--cap)" stroke-width="2.2"/>`;
+  if(usesL(S.top))g+=`<path d="${path(zlP,a.X,a.Y)}" fill="none" stroke="var(--ind)" stroke-width="2.2"/>`;
+  g+=`<path d="${path(zsP,a.X,a.Y)}" fill="none" stroke="var(--ink)" stroke-dasharray="6 4" stroke-width="1.3"/><line x1="${a.ml}" x2="${a.ml+a.w}" y1="${a.Y(S.Z)}" y2="${a.Y(S.Z)}" stroke="var(--ink)" stroke-dasharray="1.5 3" stroke-width="2"/>`;
+  g+=`<line x1="${a.X(S.fq)}" x2="${a.X(S.fq)}" y1="${a.mt}" y2="${a.mt+a.h}" stroke="var(--ref)" stroke-width="1"/></g>`;s.innerHTML=g}
+// ---------------- topology bars
+function drawBar(){const s=$('sbar'),[W,H]=svgsize(s);const vals=TOPS.map(t=>IL(S.fq,t));
+  const hi=Math.max(20,Math.ceil(Math.max(...vals)/20)*20),lo=Math.min(0,Math.floor(Math.min(...vals)/20)*20);
+  const ml=48,mr=8,mt=26,mb=30,w=W-ml-mr,h=H-mt-mb,Y=v=>mt+(hi-v)/(hi-lo)*h;
+  let g=`<text x="${ml}" y="14" class="lab">IL at ${fmtF(S.fq)} [dB]</text>`;
+  linTicks(lo,hi,20).forEach(([v,t])=>g+=`<line x1="${ml}" x2="${ml+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end">${t}</text>`);
+  const bw=w/TOPS.length;TOPS.forEach((t,i)=>{const v=vals[i],x=ml+i*bw+bw*0.18,y=Math.min(Y(v),Y(0)),hh=Math.abs(Y(v)-Y(0));
+    g+=`<rect x="${x}" y="${y}" width="${bw*0.64}" height="${Math.max(hh,1)}" fill="${t===S.top?'var(--ac)':'var(--mut)'}" opacity="${t===S.top?1:.45}"/><text x="${x+bw*0.32}" y="${H-10}" text-anchor="middle" class="${t===S.top?'lab':''}">${TNAME[t]}</text><text x="${x+bw*0.32}" y="${v>=0?y-4:y+hh+12}" text-anchor="middle" font-size="11">${sig(v,2)}</text>`});
+  g+=`<line x1="${ml}" x2="${ml+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)"/>`;s.innerHTML=g}
+function readouts(){const f=v=>sig(v,3)+' dB';$('o1').textContent=f(IL(1.5e5));$('o2').textContent=f(IL(1e6));$('o3').textContent=f(IL(1e7));$('o4').textContent=f(IL(3e7));
+  $('o5').textContent=usesC(S.top)&&S.par&&isFinite(fC())?fmtF(fC()):'–';$('o6').textContent=usesL(S.top)&&S.par&&isFinite(fL())?fmtF(fL()):'–';
+  let best=-1e9,bf=0;for(const q of F){const v=IL(q);if(v>best){best=v;bf=q}}$('o7').textContent=sig(best,3)+' dB at '+fmtF(bf);
+  const w=2*PI*S.fq,Zs=cabs(zsrc(w)),Z=S.Z,zC=cabs(zc(w,!S.par)),zL=cabs(zl(w,!S.par)),v=IL(S.fq);
+  let t=`At ${fmtF(S.fq)}: |<i>Z<sub>s</sub></i>| = ${eng(Zs,'Ω')}, <i>Z</i> = ${eng(Z,'Ω')}. `;
+  if(usesC(S.top))t+=`The capacitor branch is ${eng(zC,'Ω')}${zC<0.1*Math.min(Zs,Z)?', well below both: it short-circuits the disturbance':zC>Zs*Z/(Zs+Z)?', above the impedances it is in parallel with: it does little':''}${S.par&&isFinite(fC())&&S.fq>fC()?' (it is past its resonance: it behaves as an inductor)':''}. `;
+  if(usesL(S.top))t+=`The inductor is ${eng(zL,'Ω')}${zL>10*Math.max(Zs,Z)?', well above both: it blocks the disturbance':zL<Zs+Z?', below the impedances it is in series with: it does little':''}${S.par&&isFinite(fL())&&S.fq>fL()?' (it is past its resonance: it behaves as a capacitor)':''}. `;
+  const vals=TOPS.map(x=>IL(S.fq,x)),bi=vals.indexOf(Math.max(...vals));
+  t+=v<0?`<b>The filter amplifies here: ${sig(v,3)} dB.</b> `:'';
+  t+=TOPS[bi]===S.top?'Among the six topologies, this is the best one at this frequency.':`At this frequency the ${TNAME[TOPS[bi]]} topology would give ${sig(vals[bi],3)} dB instead of ${sig(v,3)} dB.`;
+  const o=$('over');o.innerHTML=t;o.className='verdict'+(v<3?' bad':'')}
+function render(){drawSch();drawIL();drawZ();drawBar();readouts()}
+function sync(){$('stop').value=S.top;$('iC').value=sC.toS(S.C);$('oC').textContent=eng(S.C,'F');$('iL').value=sL.toS(S.L);$('oL').textContent=eng(S.L,'H');
+  $('iRp').value=S.Rp;$('iLp').value=+(S.Lp*1e9).toPrecision(4);$('iCL').value=+(S.CL*1e12).toPrecision(4);$('iRL').value=S.RL;$('cpar').checked=S.par;
+  $('sst').value=S.st;$('lZs').innerHTML=S.st==='C'?'<i>C<sub>s</sub></i> [pF]':'<i>Z<sub>s</sub></i> [Ω]';$('iZs').value=S.st==='C'?+(S.Cs*1e12).toPrecision(4):S.Zs;$('iZ').value=S.Z;$('ifq').value=+(S.fq/1e6).toPrecision(4)}
+function setPre(k){S={...PRE[k]};sync();render()}
+const custom=()=>{$('spre').value='custom'};
+$('spre').addEventListener('change',e=>{if(e.target.value!=='custom')setPre(e.target.value)});
+$('stop').addEventListener('change',e=>{S.top=e.target.value;custom();render()});
+$('iC').addEventListener('input',e=>{S.C=sC.toV(+e.target.value);$('oC').textContent=eng(S.C,'F');custom();render()});
+$('iL').addEventListener('input',e=>{S.L=sL.toV(+e.target.value);$('oL').textContent=eng(S.L,'H');custom();render()});
+$('cpar').addEventListener('change',e=>{S.par=e.target.checked;custom();render()});
+$('sst').addEventListener('change',e=>{S.st=e.target.value;custom();sync();render()});
+const num=(id,fn)=>$(id).addEventListener('change',e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>=0){fn(v);custom()}sync();render()});
+num('iRp',v=>S.Rp=v);num('iLp',v=>S.Lp=v*1e-9);num('iCL',v=>S.CL=v*1e-12);num('iRL',v=>S.RL=v);
+num('iZs',v=>{if(v<=0)return;if(S.st==='C')S.Cs=v*1e-12;else S.Zs=v});num('iZ',v=>{if(v>0)S.Z=v});num('ifq',v=>{if(v>=0.01&&v<=1000)S.fq=v*1e6});
+onResize(render);setPre('f1');
+
+</script>
+</body>
+</html>

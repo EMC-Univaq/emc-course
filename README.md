@@ -9,19 +9,26 @@ Each folder holds one page, a single self-contained HTML file that also works of
 | 3 | Real components against frequency | `componenti-reali/` |
 | 4 | Spectrum of a trapezoidal pulse train | `spettro-trapezio/` |
 | 5 | Reflections on a transmission line | `riflessioni-linea/` |
+| 6 | A surge on a three-phase cable | `surge-cavo/` |
 | 7 | Crosstalk in the time domain | `diafonia-tempo/` |
+| 8 | The skin effect in a round wire | `effetto-pelle/` |
+| 9 | A filter is only as good as the impedances around it | `filtro-rete/` |
 | 11 | Peak, quasi-peak and average detectors | `rivelatori/` |
+| 12 | Two tests, two cures: fast transients and surges | `prove-eft-surge/` |
 | 13 | Near field and far field of the elementary dipoles | `campo-vicino-lontano/` |
 | 14 | Field-to-line coupling | `campo-linea/` |
 | 15 | The height scan on a test site | `scansione-altezza/` |
+| 16 | One end, both ends, and how the shield ends | `schermo-terminazioni/` |
 | 17 | Shielding effectiveness of a plate | `schermatura/` |
 | 18 | Electrostatic discharge | `scarica-esd/` |
 | 19 | The inverter and its common-mode voltage | `inverter-modo-comune/` |
 
-The folder `virtual-lab/` holds four emulated measurement benches (spectrum analyzer, conducted
-emission, crosstalk, radiated emission), each a single HTML page, with the worksheet for the students.
+The folder `virtual-lab/` holds six emulated measurement benches (spectrum analyzer, conducted
+emission, crosstalk, radiated emission, conducted immunity, shielding effectiveness of an enclosure),
+each a single HTML page, with the worksheet for the students.
 Short addresses: `virtual-lab/spectrum-analyzer/`, `virtual-lab/conducted-emission/`,
-`virtual-lab/crosstalk/`, `virtual-lab/radiated-emission/`.
+`virtual-lab/crosstalk/`, `virtual-lab/radiated-emission/`, `virtual-lab/conducted-immunity/`,
+`virtual-lab/shielding-effectiveness/`.
 
 The folder `codes/` holds the MATLAB scripts of the notes, grouped by chapter; Appendix A of the
 notes lists them with the numbers used in the text (Listing A.n). The button *Code* of this page

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One end, both ends, and how the shield ends</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same voice and type as the other pages of the notes: Spectral + Inter. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--ac:light-dark(#1d2bd8,#8f9bff);--ind:light-dark(#0f7a6c,#5fd3c2);--cap:light-dark(#b4560a,#f0a35e);--ci:light-dark(#7a2c86,#d79be0);--ref:light-dark(#c8283f,#ff7a8a);
+--rule:light-dark(#e2e2e8,#262838);--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625);--band:light-dark(rgba(29,43,216,.08),rgba(143,155,255,.14))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:78ch}
+.lede i,.note i,.ro i,.cap i,label i,h2 i,.verdict i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tabs{display:flex;gap:6px}.tabs button{flex:1}.tabs button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 16px}
+.key{display:inline-block;width:22px;height:0;border-top:2.4px solid;vertical-align:middle;margin:0 4px 0 8px}
+aside{display:flex;flex-direction:column;gap:14px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:var(--panel);padding:14px;border-radius:6px}
+.ro div{display:flex;flex-direction:column}
+.ro span{font-size:13px;color:var(--mut)}
+.ro b{font:500 20px/1.2 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .wide{grid-column:1/-1}
+.verdict{font-size:14px;padding:10px 12px;border-radius:6px;background:var(--band)}
+.verdict.bad{background:light-dark(rgba(200,40,63,.10),rgba(255,122,138,.16))}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;accent-color:var(--ac);margin:0}
+input[type=number]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid2 label{flex-direction:column;gap:3px;font-weight:500;font-size:13px}
+.chk{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:400}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:500 14px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);min-width:92px}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:6px 0 2px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:90ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+.note p{margin:0 0 8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}
+
+.learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:26px;border-top:1px solid var(--rule);padding-top:18px}
+.learn h3{font:500 22px/1.2 Spectral,Georgia,serif;margin:0 0 8px}
+.learn p,.learn li{font-size:15px;max-width:72ch}
+.learn ol{padding-left:20px;margin:0}.learn li{margin-bottom:8px}
+.learn li b{font-weight:600}
+.eq{font-family:Spectral,Georgia,serif;font-size:17px;background:var(--panel);padding:8px 12px;border-radius:6px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+details{border:1px solid var(--rule);border-radius:6px;padding:8px 12px;margin:0 0 8px;background:var(--bg)}
+details summary{cursor:pointer;font-weight:500;font-size:15px}
+details[open] summary{margin-bottom:6px}
+details p{margin:4px 0;font-size:14.5px}
+button.mini{min-height:34px;padding:0 10px;font-size:13px}
+.sch{height:150px}
+@media(max-width:900px){.learn{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.duo{grid-template-columns:minmax(0,1fr)}.ro b{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>One end, both ends, and how the shield ends</h1>
+<p class="lede">Companion to Chapter 16, <i>Grounding and Bonding</i>, Section 16.7, and to Section 19.6, <i>The shield is only as good as its ends</i>. A shielded signal cable joins two units whose grounds differ by a voltage <i>V<sub>g</sub></i>: at the line frequency and its harmonics, and also by anything fast that the installation carries. The page computes how much of that difference reaches the signal, from 1 Hz to 100 MHz, for the three ways of bonding the shield of Fig. 16.10. It also shows what a pigtail does when a fast current runs along the shield into the enclosure. The same piece of wire is harmless in one band and decisive in another.</p>
+
+<div class="main">
+<div>
+  <div style="overflow-x:auto"><div class="fig sch" style="height:200px;min-width:720px"><svg id="ssch" viewBox="0 0 900 200" preserveAspectRatio="xMidYMid meet" aria-label="Two units joined by a shielded cable"></svg></div></div>
+  <p class="cap">The installation being computed. The shield is bonded to unit A through its termination, a 360° gland or a pigtail. At unit B it is bonded the same way (both ends), through a capacitor (hybrid), or not at all (one end): then the receiver floats and only its stray capacitance closes the loop. The ground network closes the loop under the cable, and the ground difference <i>V<sub>g</sub></i> drives it.</p>
+  <div class="fig" style="height:330px"><svg id="sn" aria-label="Noise at the receiver per volt of ground difference"></svg></div>
+  <p class="cap">Voltage in series with the signal per volt of ground difference, |<i>V<sub>n</sub></i>/<i>V<sub>g</sub></i>|:
+  <span class="key" style="border-color:var(--ac)"></span>both ends,
+  <span class="key" style="border-color:var(--cap)"></span>hybrid,
+  <span class="key" style="border-color:var(--ind)"></span>one end.
+  The arrangement chosen is drawn solid and the other two dashed, with the same terminations. The grey band begins where the cable is a twentieth of a wavelength long. Beyond it the loop is a transmission line and the lumped curves are only indicative.</p>
+  <div class="duo">
+    <div><div class="fig" style="height:250px"><svg id="sf" aria-label="Fraction of the return current on the shield"></svg></div>
+    <p class="cap">The return current that chooses the shield rather than the ground network, as in Fig. 16.9:
+    <span class="key" style="border-color:var(--ac)"></span>the arrangement chosen,
+    <span class="key" style="border-top-style:dashed;border-color:var(--ink)"></span>both ends with glands. The dotted vertical is <i>f<sub>c</sub></i>.</p></div>
+    <div><div class="fig" style="height:250px"><svg id="se" aria-label="Voltage across the termination during a discharge"></svg></div>
+    <p class="cap">A contact discharge of IEC 61000-4-2 runs along the shield into unit B. The plot shows the voltage between the shield and the enclosure of B
+    <span class="key" style="border-color:var(--cap)"></span>with the termination chosen and
+    <span class="key" style="border-top-style:dashed;border-color:var(--ink)"></span>with the other kind. The grey line is the shape of the current. The inner conductors are referred to the shield, so this voltage is in series with the signal, Exercise 18.6.</p></div>
+  </div>
+</div>
+
+<aside>
+  <div class="ro">
+    <div><span>Shield cutoff <i>f<sub>c</sub></i>, eq. (16.7.1)</span><b id="o1">–</b></div>
+    <div><span>Return on the shield, 50 Hz / 10 kHz</span><b id="o2">–</b></div>
+    <div><span>Hum at 50 Hz in the signal</span><b id="o3">–</b></div>
+    <div><span>|<i>V<sub>n</sub></i>/<i>V<sub>g</sub></i>| at 1 MHz</span><b id="o4">–</b></div>
+    <div><span>Terminations, A / B</span><b id="o5">–</b></div>
+    <div><span id="l6">Resonance</span><b id="o6">–</b></div>
+    <div><span>Discharge, peak at B</span><b id="o7">–</b></div>
+    <div><span>9.8 A at 10 MHz across B</span><b id="o8">–</b></div>
+    <div class="wide"><span>The worse termination</span><b id="o9" style="font-size:16px;white-space:normal">–</b></div>
+  </div>
+  <div class="verdict" id="over">–</div>
+  <div><h2>Case</h2><select id="spre" aria-label="Case">
+    <option value="f169">Fig. 16.9: braid bonded at both ends, 10 m</option>
+    <option value="tc">A thermocouple: one end only</option>
+    <option value="h10">Hybrid, 10 nF (Exercise 16.5)</option>
+    <option value="h100">Hybrid, 100 nF (Exercise 16.5)</option>
+    <option value="pig">Both ends, 10 cm pigtails (Exercise 19.2)</option>
+    <option value="esd">A 3 cm pigtail and a discharge (Exercise 18.6)</option>
+    <option value="short">One end on a 2 m cable</option>
+    <option value="custom">Your own</option></select></div>
+  <div><h2>Bonding of the shield</h2><div class="tabs"><button id="m_one">one end</button><button id="m_both">both ends</button><button id="m_hyb">hybrid</button></div></div>
+  <div><h2>Cable</h2>
+    <label for="ilen"><span>Length ℓ</span><output id="olen"></output></label><input type="range" id="ilen" min="0" max="1000">
+    <div class="grid2">
+      <label><span><i>r<sub>sh</sub></i> [mΩ/m]</span><input type="number" id="ir" step="1" min="0.1"></label>
+      <label><span>Loop <i>l<sub>sh</sub></i> [µH/m]</span><input type="number" id="il" step="0.1" min="0.05"></label>
+      <label><span>Transfer <i>m<sub>t</sub></i> [nH/m]</span><input type="number" id="imt" step="0.1" min="0.01"></label>
+      <label><span>Ground difference <i>V<sub>g</sub></i> at 50 Hz [V]</span><input type="number" id="iVg" step="0.1" min="0.001"></label>
+    </div></div>
+  <div><h2>Terminations</h2>
+    <div class="grid2">
+      <label><span>At A</span><select id="kA"><option value="gland">360° gland</option><option value="pig">pigtail</option></select></label>
+      <label id="wB"><span>At B</span><select id="kB"><option value="gland">360° gland</option><option value="pig">pigtail</option></select></label>
+      <label><span>Pigtail A, length [cm]</span><input type="number" id="pA" step="0.5" min="0.5"></label>
+      <label><span>Pigtail B, length [cm]</span><input type="number" id="pB" step="0.5" min="0.5"></label>
+      <label><span>Pigtail A, diameter [mm]</span><input type="number" id="dA" step="0.1" min="0.2"></label>
+      <label><span>Pigtail B, diameter [mm]</span><input type="number" id="dB" step="0.1" min="0.2"></label>
+    </div></div>
+  <div><h2>Capacitances at B</h2>
+    <label for="iC"><span>Hybrid capacitor <i>C</i></span><output id="oC"></output></label><input type="range" id="iC" min="0" max="1000">
+    <label for="iCi"><span>Stray capacitance of the floating input</span><output id="oCi"></output></label><input type="range" id="iCi" min="0" max="1000">
+  </div>
+</aside>
+</div>
+
+<div class="learn">
+<div>
+<h3>The idea</h3>
+<p>Bonding a shield at both ends closes a loop: the shield, its two terminations, and the ground network underneath. The ground difference <i>V<sub>g</sub></i> drives a current around it,</p>
+<div class="eq"><i>I<sub>s</sub></i> = <i>V<sub>g</sub></i> / (<i>Z<sub>A</sub></i> + <i>r<sub>sh</sub></i>ℓ + jω<i>l<sub>sh</sub></i>ℓ + <i>Z<sub>B</sub></i>)</div>
+<p>Only part of the loop impedance is a nuisance to the signal. The inductance <i>l<sub>sh</sub></i>ℓ belongs to flux that also links the inner conductor, so it induces the same voltage in both and cancels. What does not cancel is everything the shield current crosses that the inner conductor does not share: the resistance of the braid, its transfer inductance, and the two terminations,</p>
+<div class="eq"><i>V<sub>n</sub></i> = <i>I<sub>s</sub></i> (<i>Z<sub>A</sub></i> + <i>Z<sub>t</sub></i>ℓ + <i>Z<sub>B</sub></i>), &nbsp; <i>Z<sub>t</sub></i> = <i>r<sub>sh</sub></i> + jω<i>m<sub>t</sub></i></div>
+<p>At low frequency the resistance dominates the loop and the noise: <i>V<sub>n</sub></i> ≈ <i>V<sub>g</sub></i>, and the whole ground difference sits in series with the signal. That is the hum. Above the shield cutoff</p>
+<div class="eq"><i>f<sub>c</sub></i> = <i>r<sub>sh</sub></i> / 2π<i>l<sub>sh</sub></i> &nbsp;&nbsp;(16.7.1)</div>
+<p>the inductance limits the current and the shield becomes the return conductor. The noise falls at 20 dB per decade, down to a floor (<i>m<sub>t</sub></i>ℓ + <i>L<sub>A</sub></i> + <i>L<sub>B</sub></i>)/<i>l<sub>sh</sub></i>ℓ, where all the impedances are inductive. A pigtail is a wire, and by</p>
+<div class="eq"><i>L<sub>p</sub></i> = (µ<sub>0</sub>ℓ<sub><i>p</i></sub>/2π) [ln(2ℓ<sub><i>p</i></sub>/<i>a<sub>p</sub></i>) − 1] &nbsp;&nbsp;(19.6.1)</div>
+<p>10 cm of 1 mm wire is 100 nH, against 0.5 nH for a gland. That is 46 dB, eq. (19.6.2), at every frequency where both are inductive.</p>
+<p>With one end bonded there is no loop at the line frequency. The receiver must then float, and its stray capacitance closes the loop again at high frequency. The hybrid bond puts a capacitor <i>C</i> at the second end. It behaves as a direct bond only above its series resonance with the loop,</p>
+<div class="eq"><i>f<sub>r</sub></i> = 1 / 2π√(<i>l<sub>sh</sub></i>ℓ<i>C</i>) &nbsp;&nbsp;(16.7.3)</div>
+<p>which lies two decades above <i>f<sub>c</sub></i>, not at <i>f<sub>c</sub></i>.</p>
+</div>
+<div>
+<h3>What to try</h3>
+<ol>
+<li><b>Fig. 16.9.</b> Start from the first case: 14 mΩ/m, 1 µH/m, 10 m, glands at both ends. The cutoff is 2.2 kHz. The return on the shield is about 2 % at 50 Hz and 98 % at 10 kHz, as in Exercise 16.5. Now look at the noise plot: at 50 Hz it is 0 dB. One volt of ground difference becomes about one volt in series with the signal, and that is the hum.</li>
+<li><b>One end.</b> Choose the thermocouple. The hum drops below a nanovolt per volt, because there is no loop. Follow the green curve upward, though: it climbs at 20 dB per decade, because the 100 pF of the floating input close the loop more and more. At 10 MHz it is no better than the shield bonded at both ends. With a 2 m cable (last case) the stray capacitance resonates with the loop at about 11 MHz, just beyond the λ/20 limit of 7.5 MHz. Around that frequency the floating shield carries more current than the bonded one, and the noise peaks.</li>
+<li><b>Hybrid.</b> 10 nF and then 100 nF at the second end. The hum stays more than 100 dB down, as with one end. Now look at the return-current plot. Below the resonances of Exercise 16.5, 500 kHz and 160 kHz, the shield carries little of the return, so against a fast field coupled to the cable it does not yet act as a shield. The hybrid catches up with the direct bond only above <i>f<sub>r</sub></i>, two decades above <i>f<sub>c</sub></i>. At <i>f<sub>r</sub></i> itself the capacitor and the loop are in series resonance, and the noise curve shows a sharp peak. Here only the 0.14 Ω of the braid limits it; real losses lower it, but that band deserves attention.</li>
+<li><b>Pigtails.</b> Both ends with 10 cm pigtails of 1 mm wire. Nothing changes at 50 Hz or in the return division: 200 nH in a loop of 10 µH are invisible. The floor, however, rises from about −58 dB to −34 dB, because the pigtails now outweigh the 10 nH of transfer inductance of the whole braid. This is Exercise 19.2: a pigtail shorter than 4 cm already costs as much as 30 m of braid.</li>
+<li><b>A discharge on a short pigtail.</b> Exercise 18.6: 3 cm of pigtail made of a braid gathered to 3 mm. Eq. (19.6.1) gives 16 nH. Exercise 18.6 uses (16.3.1), which adds the internal inductance, and takes 18 nH. With the 36 A/ns of an 8 kV contact discharge the pigtail develops about 580 V between shield and enclosure, against 650 V in the exercise, while a gland develops 18 V. Yet at 1 MHz the same pigtail is 0.1 Ω, and no conducted-emission test will ever notice it.</li>
+<li><b>Your own cable.</b> Make the cable 30 m and watch the grey band move down to 500 kHz: above it the cable is electrically long and the shield must be bonded at both ends, and more often than that.</li>
+</ol>
+</div>
+<div>
+<h3>Check yourself</h3>
+<details><summary>Why does bonding both ends bring in the hum at 50 Hz but cure the noise at 1 MHz?</summary><p>At 50 Hz the loop impedance is the 0.14 Ω of the braid: the inductive part, 2π · 50 · 10 µH ≈ 3 mΩ, is negligible. So the current is set by the resistance, and that resistance is entirely common to the signal: <i>V<sub>n</sub></i> ≈ <i>V<sub>g</sub></i>. At 1 MHz the loop is 63 Ω of inductance, almost all of it shared with the inner conductor, and only the transfer impedance and the terminations remain in the signal.</p></details>
+<details><summary>A 10 m braid has <i>f<sub>c</sub></i> = 2.2 kHz. Does the cable length change <i>f<sub>c</sub></i>?</summary><p>No. Both <i>r<sub>sh</sub></i>ℓ and <i>l<sub>sh</sub></i>ℓ scale with the length, so <i>f<sub>c</sub></i> depends only on the per-unit-length values. The length moves the hybrid resonance, as 1/√ℓ, and the λ/20 limit, as 1/ℓ.</p></details>
+<details><summary>Why does a 10 cm pigtail cost 46 dB against a gland, yet change nothing at 50 Hz?</summary><p>Both terminations are inductances, 100 nH and 0.5 nH, so their ratio is the same at every frequency, eq. (19.6.2). But at 50 Hz they are 31 µΩ and 0.16 µΩ, nothing against the 140 mΩ of the braid. Their ratio only matters where they dominate what is left in series with the signal, that is above a few hundred kilohertz.</p></details>
+<details><summary>What does the hybrid bond buy, and where does it fail?</summary><p>It keeps the 50 Hz loop open, so there is no hum, and it closes the loop for fast disturbances. It does so only above its series resonance, 1/2π√(<i>l<sub>sh</sub></i>ℓ<i>C</i>): 160 kHz for 100 nF on 10 m. If something important lives in the decade between <i>f<sub>c</sub></i> and <i>f<sub>r</sub></i>, the choice has to be made outright, Exercise 16.5.</p></details>
+<details><summary>Why does the pigtail voltage appear in series with the signal?</summary><p>The inner conductors are referred to the shield all along the cable, and the circuit at each end is referred to its enclosure. The termination is the step between the two references, so whatever voltage the shield current develops across it is added to the signal at the input of the circuit.</p></details>
+</div>
+<div>
+<h3>The model</h3>
+<p><b>The loop.</b> The model is lumped and in the frequency domain, valid while the cable is electrically short. The loop consists of termination A, the braid (<i>r<sub>sh</sub></i>ℓ and the loop inductance <i>l<sub>sh</sub></i>ℓ against the ground network) and termination B, driven by <i>V<sub>g</sub></i>. The noise in the signal is the voltage the shield current develops across what the inner conductor does not share. That is the transfer impedance <i>r<sub>sh</sub></i> + jω<i>m<sub>t</sub></i> of the braid, in the low-frequency and inductive form of eq. (14.10.2), plus the terminations.</p>
+<p><b>The terminations.</b> A gland is taken as 0.5 nH, and a pigtail is given by (19.6.1). With both ends bonded, both units are referred to their enclosures, and both terminations count. With one end, the receiver floats: its input is referred to the shield, and its stray capacitance to the enclosure closes the loop. With the hybrid bond, the capacitor, with the inductance of the B termination in series, is in parallel with that stray capacitance, and the receiver again floats.</p>
+<p><b>The return current.</b> The fraction on the shield is |jω<i>l<sub>sh</sub></i>ℓ / <i>Z</i><sub>loop</sub>|, the expression of Exercise 16.5 with the terminations added.</p>
+<p><b>The discharge.</b> The current is the 8 kV contact discharge of IEC 61000-4-2, the sum of two Heidler terms used in the companion page on discharges: 30 A peak and 36 A/ns at most. The voltage at B is <i>L<sub>B</sub></i> d<i>i</i>/d<i>t</i> plus, for the hybrid bond, <i>q</i>/<i>C</i>. With one end the discharge would charge the stray capacitance through the generator's own impedance, and the standard waveform no longer applies.</p>
+<p><b>What is left out.</b> The model leaves out the skin effect in the braid, the aperture coupling that makes the transfer impedance of a real braid rise faster above some megahertz, the resonances of the loop as a transmission line, and radiation by the floating end above λ/20.</p>
+</div>
+</div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const L10=Math.log10,PI=Math.PI,C0=299792458,MU0=4e-7*Math.PI,EPS0=8.8541878128e-12;
+// ---------- numbers
+const sig=(v,d=3)=>{if(!isFinite(v))return'∞';if(v===0)return'0';const s=Number(v.toPrecision(d));return s.toLocaleString('en',{maximumSignificantDigits:d,useGrouping:false})};
+function eng(v,unit,d=3){if(!isFinite(v))return'∞ '+unit;if(v===0)return'0 '+unit;const a=Math.abs(v);
+  const P=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p'],[1e-15,'f']];
+  for(const[k,p]of P){if(a>=k*0.9995)return sig(v/k,d)+' '+p+unit}return sig(v/1e-15,d)+' f'+unit}
+const fmtF=f=>eng(f,'Hz');
+const dB=x=>20*L10(x);
+// ---------- complex
+const cx=(re,im=0)=>({re,im});
+const cadd=(a,b)=>cx(a.re+b.re,a.im+b.im),csub=(a,b)=>cx(a.re-b.re,a.im-b.im);
+const cmul=(a,b)=>cx(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const cdiv=(a,b)=>{const d=b.re*b.re+b.im*b.im;return cx((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)};
+const cabs=a=>Math.hypot(a.re,a.im),cinv=a=>cdiv(cx(1),a),cpar=(a,b)=>cdiv(cmul(a,b),cadd(a,b));
+const cexp=a=>{const e=Math.exp(a.re);return cx(e*Math.cos(a.im),e*Math.sin(a.im))};
+const csqrt=a=>{const r=cabs(a),t=Math.atan2(a.im,a.re)/2;return cx(Math.sqrt(r)*Math.cos(t),Math.sqrt(r)*Math.sin(t))};
+const cscale=(a,k)=>cx(a.re*k,a.im*k);
+// ---------- SVG plotting
+function svgsize(s){return[s.clientWidth||600,s.clientHeight||300]}
+/* axes(svg, {x:[lo,hi], y:[lo,hi], xlog, ylog, xt:[[v,'lab']], yt:[[v,'lab']], xlab, ylab, ml, mr, mt, mb}) */
+function axes(s,o){const[W,H]=svgsize(s);const ml=o.ml??58,mr=o.mr??12,mt=o.mt??10,mb=o.mb??34,w=W-ml-mr,h=H-mt-mb;
+  const tx=v=>o.xlog?L10(v):v,ty=v=>o.ylog?L10(v):v;
+  const x0=tx(o.x[0]),x1=tx(o.x[1]),y0=ty(o.y[0]),y1=ty(o.y[1]);
+  const X=v=>ml+(tx(v)-x0)/(x1-x0)*w,Y=v=>mt+(y1-ty(v))/(y1-y0)*h;
+  const id='c'+s.id;
+  let g=`<defs><clipPath id="${id}"><rect x="${ml}" y="${mt}" width="${w}" height="${h}"/></clipPath></defs>`;
+  g+=`<rect x="${ml}" y="${mt}" width="${w}" height="${h}" fill="none" stroke="var(--rule)"/>`;
+  (o.xt||[]).forEach(([v,t])=>{const x=X(v);if(x<ml-1||x>ml+w+1)return;g+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+h}" stroke="var(--grid)"/><text x="${x}" y="${mt+h+16}" text-anchor="middle">${t}</text>`});
+  (o.yt||[]).forEach(([v,t])=>{const y=Y(v);if(y<mt-1||y>mt+h+1)return;g+=`<line x1="${ml}" x2="${ml+w}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${ml-6}" y="${y+4}" text-anchor="end">${t}</text>`});
+  if(o.xlab)g+=`<text x="${ml+w}" y="${mt+h+30}" text-anchor="end" class="lab">${o.xlab}</text>`;
+  if(o.ylab)g+=`<text x="${ml+6}" y="${mt+14}" class="lab">${o.ylab}</text>`;
+  return{g,X,Y,ml,mt,w,h,W,H,clip:`clip-path="url(#${id})"`}}
+function path(pts,X,Y){let p='',pen=false;for(const[a,b]of pts){if(!isFinite(b)||!isFinite(a)){pen=false;continue}p+=(pen?'L':'M')+X(a).toFixed(1)+' '+Y(b).toFixed(1);pen=true}return p}
+function logspace(a,b,n){const r=[];for(let k=0;k<n;k++)r.push(10**(L10(a)+(L10(b)-L10(a))*k/(n-1)));return r}
+function decadeTicks(lo,hi,unit){const r=[];for(let e=Math.floor(L10(lo));e<=Math.ceil(L10(hi));e++){const v=10**e;if(v>=lo*0.999&&v<=hi*1.001)r.push([v,eng(v,unit,1).replace(' ',' ')])}return r}
+function linTicks(lo,hi,step,fmt=v=>v){const r=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)r.push([v,fmt(+v.toFixed(10))]);return r}
+function narrow(s){return (s.clientWidth||600)<480}
+// ---------- log slider helpers
+const logSlider=(lo,hi)=>({toV:s=>10**(L10(lo)+(L10(hi)-L10(lo))*s/1000),toS:v=>Math.round((L10(v)-L10(lo))/(L10(hi)-L10(lo))*1000)});
+let _rz;function onResize(fn){addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(fn,80)})}
+
+// ---------------- model (lumped, frequency domain; cable electrically short)
+const ESD={AF:172.796,tA:1.345e-9,tB:1.224e-9,AS:32.482,tC:6e-9,tD:4.285e-8};
+function iesd(t,kv){if(t<=0)return 0;const a=(t/ESD.tA)**3,b=(t/ESD.tC)**3;return (kv/8)*(ESD.AF*a/(1+a)*Math.exp(-t/ESD.tB)+ESD.AS*b/(1+b)*Math.exp(-t/ESD.tD))}
+const L360=0.5e-9;
+const Lpig=(lp,d)=>MU0*lp/(2*PI)*(Math.log(2*lp/(d/2))-1);   // eq. (19.6.1)
+const Lterm=t=>t.kind==='gland'?L360:Lpig(t.len,t.d);
+const BASE={mode:'both',len:10,r:14e-3,l:1e-6,mt:1e-9,tA:{kind:'gland',len:0.10,d:1e-3},tB:{kind:'gland',len:0.10,d:1e-3},C:100e-9,Ciso:100e-12,Vg:1,kv:8};
+const PRE={
+ f169:{...BASE},
+ tc:{...BASE,mode:'one'},
+ h10:{...BASE,mode:'hyb',C:10e-9},
+ h100:{...BASE,mode:'hyb',C:100e-9},
+ pig:{...BASE,tA:{kind:'pig',len:0.10,d:1e-3},tB:{kind:'pig',len:0.10,d:1e-3}},
+ esd:{...BASE,len:2,tB:{kind:'pig',len:0.03,d:3e-3}},
+ short:{...BASE,len:2,mode:'one'}};
+let S;
+function Zs(f,s,mode){const w=2*PI*f,LA=Lterm(s.tA),LB=Lterm(s.tB);
+  const ZA=cx(0,w*LA),Zt=cx(s.r*s.len,w*s.mt*s.len),Zl=cx(s.r*s.len,w*s.l*s.len);
+  let ZB,inSig;
+  if(mode==='one'){ZB=cx(0,-1/(w*s.Ciso));inSig=false}
+  else if(mode==='hyb'){ZB=cpar(cadd(cx(0,w*LB),cx(0,-1/(w*s.C))),cx(0,-1/(w*s.Ciso)));inSig=false}
+  else{ZB=cx(0,w*LB);inSig=true}
+  const Zloop=cadd(cadd(ZA,Zl),ZB);const Is=cdiv(cx(1),Zloop);// per volt of ground difference
+  const Zsig=inSig?cadd(cadd(ZA,Zt),ZB):cadd(ZA,Zt);
+  return{Is,Vn:cmul(Is,Zsig),VB:cmul(Is,ZB),frac:cabs(cdiv(cx(0,w*s.l*s.len),Zloop))}}
+const FR=logspace(1,1e8,500);
+const fc=s=>s.r/(2*PI*s.l),fr=s=>1/(2*PI*Math.sqrt((s.l*s.len+Lterm(s.tA)+Lterm(s.tB))*s.C)),f20=s=>C0/(20*s.len);
+const fres1=s=>1/(2*PI*Math.sqrt((s.l*s.len+Lterm(s.tA))*s.Ciso));
+// ESD current on the shield entering unit B: v = L_B di/dt + q/C_B
+function esdWave(s,mode,kind){const LB=kind==='gland'?L360:kind==='pig'?Lterm({...s.tB,kind:'pig'}):Lterm(s.tB);const T=[],V=[],I=[];let q=0;const dt=0.02e-9;
+  const CB=mode==='one'?s.Ciso:mode==='hyb'?s.C:Infinity;const Lx=mode==='one'?0:LB;
+  for(let t=0;t<=80e-9+1e-15;t+=dt){const i=iesd(t,s.kv),di=(iesd(t+1e-12,s.kv)-iesd(t-1e-12,s.kv))/2e-12;q+=i*dt;T.push(t);I.push(i);V.push(Lx*di+(isFinite(CB)?q/CB:0))}
+  return{T,V,I}}
+// ---------------- schematic
+function drawSch(){const s=$('ssch');let g='';const on='var(--ink)',mut='var(--mut)';
+  const W=(x1,y1,x2,y2,c=on,sw=1.6,da='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${sw}" ${da?`stroke-dasharray="${da}"`:''}/>`;
+  const T=(x,y,t,a='middle',cl='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${cl}>${t}</text>`;
+  const yG=170,yC=70;
+  // units
+  g+=`<rect x="20" y="30" width="120" height="90" rx="4" fill="var(--panel)" stroke="${on}" stroke-width="1.4"/>`+T(80,50,'unit A','middle','class="lab"')+T(80,66,'source');
+  g+=`<rect x="760" y="30" width="120" height="90" rx="4" fill="var(--panel)" stroke="${on}" stroke-width="1.4"/>`+T(820,50,'unit B','middle','class="lab"')+T(820,66,S.mode==='both'?'receiver, grounded':'receiver, floating');
+  // cable: shield = two thick lines, inner = thin
+  g+=`<rect x="190" y="${yC-12}" width="520" height="24" rx="12" fill="none" stroke="var(--ac)" stroke-width="3"/>`+W(140,yC,760,yC,on,1.4)+T(450,yC-20,`shield, ${S.len} m`,'middle');
+  // terminations
+  const term=(x,t,side)=>{const L=Lterm(t);const xc=side<0?x:x;let h='';
+    if(t.kind==='gland'){h+=`<rect x="${side<0?x-40:x}" y="${yC-18}" width="40" height="36" fill="var(--band)" stroke="var(--ac)" stroke-width="2"/>`+T(side<0?x-20:x+20,yC+34,'360°')}
+    else{const x0=side<0?x-40:x+40;h+=`<path d="M${side<0?x-40:x+40} ${yC+12} C ${side<0?x-40:x+40} ${yC+45}, ${side<0?x-5:x+5} ${yC+30}, ${side<0?x:x} ${yC+44}" fill="none" stroke="var(--cap)" stroke-width="2.4"/>`+T(side<0?x-20:x+20,yC+62,`pigtail ${sig(t.len*100,2)} cm`)}
+    return h+T(side<0?x-20:x+20,yC-26,eng(L,'H',2))};
+  g+=term(190,S.tA,-1);
+  // ground network
+  g+=W(20,yG,880,yG,mut,4)+T(450,yG+18,'ground network of the installation (loop inductance '+sig(S.l*1e6,2)+' µH/m)','middle');
+  g+=W(80,120,80,yG)+W(820,120,820,yG-26)+`<circle cx="820" cy="${yG-13}" r="13" fill="var(--bg)" stroke="var(--ref)" stroke-width="1.6"/>`+T(820,yG-9,'~')+T(841,yG-9,'V<tspan font-size="9" dy="3">g</tspan>','start');
+  if(S.mode==='both')g+=term(710,S.tB,1);
+  else if(S.mode==='hyb'){g+=term(710,S.tB,1);g+=W(730,yC+44,730,yC+60)+W(718,yC+60,742,yC+60)+W(718,yC+67,742,yC+67)+W(730,yC+67,730,yC+80)+T(748,yC+68,`C ${eng(S.C,'F',2)}`,'start')}
+  else{g+=T(730,yC+36,`floating: ${eng(S.Ciso,'F',2)} stray`,'middle')+W(730,yC+12,730,yC+44,mut,1.4,'3 3')}
+  s.innerHTML=g}
+// ---------------- plots
+function dBt(x){return 20*L10(Math.max(x,1e-15))}
+function drawN(){const s=$('sn');const fm=Math.min(1e8,1e8);
+  const a=axes(s,{x:[1,1e8],y:[-180,20],xlog:true,xt:decadeTicks(1,1e8,'Hz'),yt:linTicks(-180,20,20,v=>v+' dB'),ml:58});let g=a.g+`<g ${a.clip}>`;
+  const x20=a.X(f20(S));if(x20<a.ml+a.w)g+=`<rect x="${x20}" y="${a.mt}" width="${a.ml+a.w-x20}" height="${a.h}" fill="var(--grid)"/><text x="${x20+4}" y="${a.mt+14}">λ/20: indicative</text>`;
+  for(const [f,t] of [[50,'50 Hz'],[fc(S),'f<tspan font-size="9" dy="3">c</tspan>']]){g+=`<line x1="${a.X(f)}" x2="${a.X(f)}" y1="${a.mt}" y2="${a.mt+a.h}" stroke="var(--mut)" stroke-dasharray="1.5 3"/><text x="${a.X(f)+3}" y="${a.mt+a.h-6}">${t}</text>`}
+  const st={one:'var(--ind)',both:'var(--ac)',hyb:'var(--cap)'};
+  for(const m of ['one','hyb','both']){const p=FR.map(f=>[f,dBt(cabs(Zs(f,S,m).Vn))]);const cur=m===S.mode;
+    g+=`<path d="${path(p,a.X,a.Y)}" fill="none" stroke="${st[m]}" stroke-width="${cur?2.6:1.2}" opacity="${cur?1:.45}" ${cur?'':'stroke-dasharray="5 4"'}/>`}
+  s.innerHTML=g+'</g>'}
+function drawF(){const s=$('sf');const a=axes(s,{x:[1,1e8],y:[0,120],xlog:true,xt:decadeTicks(1,1e8,'Hz').filter((_,i)=>i%2===0),yt:linTicks(0,120,20,v=>v+' %'),ml:48});let g=a.g+`<g ${a.clip}>`;
+  const x20=a.X(f20(S));if(x20<a.ml+a.w)g+=`<rect x="${x20}" y="${a.mt}" width="${a.ml+a.w-x20}" height="${a.h}" fill="var(--grid)"/>`;
+  g+=`<line x1="${a.X(fc(S))}" x2="${a.X(fc(S))}" y1="${a.mt}" y2="${a.mt+a.h}" stroke="var(--mut)" stroke-dasharray="1.5 3"/>`;
+  const pb=FR.map(f=>[f,100*Zs(f,{...S,tA:{kind:'gland'},tB:{kind:'gland'}},'both').frac]);g+=`<path d="${path(pb,a.X,a.Y)}" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="5 4"/>`;
+  const p=FR.map(f=>[f,Math.min(125,100*Zs(f,S,S.mode).frac)]);g+=`<path d="${path(p,a.X,a.Y)}" fill="none" stroke="var(--ac)" stroke-width="2.4"/>`;
+  s.innerHTML=g+'</g>'}
+function drawE(){const s=$('se');if(S.mode==='one'){const a=axes(s,{x:[0,60],y:[0,1],xt:linTicks(0,60,10,v=>v+' ns'),yt:[],ml:52});s.innerHTML=a.g+`<text x="${a.ml+a.w/2}" y="${a.mt+a.h/2-8}" text-anchor="middle">no bond at B: the discharge current reaches</text><text x="${a.ml+a.w/2}" y="${a.mt+a.h/2+10}" text-anchor="middle">the circuit through the stray capacitance</text>`;return}const W=esdWave(S,S.mode,null);const alt=S.mode==='one'?null:esdWave(S,S.mode,S.tB.kind==='gland'?'pig':'gland');
+  const vals=W.V.concat(alt?alt.V:[]);let hi=Math.max(...vals)*1.1||1;const lo=Math.min(-hi*0.12,Math.min(...vals)*1.1);
+  const a=axes(s,{x:[0,60],y:[lo,hi],xt:linTicks(0,60,10,v=>v+' ns'),yt:linTicks(0,hi,niceStep(hi),v=>sig(v,3)),ml:52,ylab:'V'});let g=a.g+`<g ${a.clip}>`;
+  const P=w=>w.T.map((t,i)=>[t*1e9,w.V[i]]);
+  const im=Math.max(...W.I);g+=`<path d="${path(W.T.map((t,i)=>[t*1e9,W.I[i]/im*hi*0.35]),a.X,a.Y)}" fill="none" stroke="var(--mut)" stroke-width="1.2"/>`;
+  if(alt)g+=`<path d="${path(P(alt),a.X,a.Y)}" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="5 4"/>`;
+  g+=`<path d="${path(P(W),a.X,a.Y)}" fill="none" stroke="var(--cap)" stroke-width="2.4"/>`;
+  const pk=w=>sig(Math.max(...w.V),3)+' V';g+=`<text x="${a.ml+a.w-6}" y="${a.mt+16}" text-anchor="end" fill="var(--cap)">${S.tB.kind==='gland'?'gland':'pigtail'}: ${pk(W)}</text>`;if(alt)g+=`<text x="${a.ml+a.w-6}" y="${a.mt+32}" text-anchor="end">${S.tB.kind==='gland'?sig(S.tB.len*100,2)+' cm pigtail':'gland'}: ${pk(alt)}</text>`;
+  s.innerHTML=g+'</g>'}
+function niceStep(r){const raw=r/4,e=10**Math.floor(L10(raw)),m=raw/e;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*e}
+// ---------------- readouts
+const fmtV=v=>v>=0.9995?sig(v,3)+' V':v>=1e-3?sig(v*1e3,3)+' mV':v>=1e-6?sig(v*1e6,3)+' µV':sig(v*1e9,3)+' nV';
+function readouts(){const LA=Lterm(S.tA),LB=Lterm(S.tB);
+  $('o1').textContent=fmtF(fc(S));
+  $('o2').textContent=`${sig(100*Zs(50,S,S.mode).frac,2)} % / ${sig(100*Zs(1e4,S,S.mode).frac,2)} %`;
+  const hum=cabs(Zs(50,S,S.mode).Vn)*S.Vg;$('o3').textContent=fmtV(hum);
+  $('o4').textContent=sig(dBt(cabs(Zs(1e6,S,S.mode).Vn)),3)+' dB';
+  $('o5').textContent=`${eng(LA,'H',2)} / ${S.mode==='one'?'–':eng(LB,'H',2)}`;
+  $('o6').textContent=S.mode==='hyb'?fmtF(fr(S)):S.mode==='one'?fmtF(fres1(S)):'–';$('l6').textContent=S.mode==='hyb'?'Series resonance of C, eq. (16.7.3)':S.mode==='one'?'Resonance of the stray capacitance':'Resonance';
+  if(S.mode==='one')$('o7').textContent='– (no bond at B)';else{const W=esdWave(S,S.mode,null);const vp=Math.max(...W.V.map(Math.abs));$('o7').textContent=sig(vp,3)+' V'}
+  $('o8').textContent=S.mode==='one'?'– (no bond at B)':`${sig(2*PI*10e6*LB*9.8,3)} V`;
+  $('o9').innerHTML=`${sig(dBt(Math.max(LA,LB)/L360),3)} dB against a gland, eq. (19.6.2); ω<i>L</i> at 1 MHz = ${sig(2*PI*1e6*Math.max(LA,LB),2)} Ω`;
+  const e=$('over');let t='',bad=false;
+  if(S.mode==='both'){t=`<b>Both ends.</b> At 50 Hz a ground difference of ${S.Vg} V puts ${fmtV(hum)} in series with the signal: the shield resistance is the only impedance in the loop, and almost all of it is common to the signal. `;bad=hum>1e-3;
+    t+=`Above f<sub>c</sub> = ${fmtF(fc(S))} the shield takes the return and the noise falls at 20 dB per decade, down to the floor set by the transfer inductance${Math.max(LA,LB)>5e-9?' and, here, by the pigtails, which dominate it':''}.`}
+  else if(S.mode==='one'){t=`<b>One end.</b> No loop at 50 Hz: the hum is ${fmtV(hum)}. But the floating end is closed by ${eng(S.Ciso,'F',2)} of stray capacitance, which resonates with the loop at ${fmtF(fres1(S))}; ${fres1(S)<f20(S)?'there, and above,':'above λ/20,'} the shield no longer protects anything.`}
+  else{t=`<b>Hybrid.</b> The capacitor is open at 50 Hz (hum ${fmtV(hum)}) and behaves as a direct bond only above its series resonance with the loop, ${fmtF(fr(S))}, about ${sig(L10(fr(S)/fc(S)),2)} decades above f<sub>c</sub>. In between the shield is neither one thing nor the other.`}
+  e.innerHTML=t;e.className='verdict'+(bad?' bad':'')}
+// ---------------- controls
+const slLen=logSlider(1,30),slC=logSlider(1e-9,1e-6),slCi=logSlider(10e-12,10e-9);
+function sync(){for(const m of ['one','both','hyb'])$('m_'+m).classList.toggle('on',S.mode===m);
+  $('ilen').value=slLen.toS(S.len);$('ir').value=S.r*1e3;$('il').value=S.l*1e6;$('imt').value=S.mt*1e9;
+  for(const k of ['A','B']){const t=S['t'+k];$('k'+k).value=t.kind;$('p'+k).value=t.len*100;$('d'+k).value=t.d*1e3;$('p'+k).disabled=$('d'+k).disabled=t.kind==='gland'}
+  $('iC').value=slC.toS(S.C);$('iCi').value=slCi.toS(S.Ciso);$('iVg').value=S.Vg;labels()}
+function labels(){$('olen').textContent=sig(S.len,2)+' m';$('oC').textContent=eng(S.C,'F',2);$('oCi').textContent=eng(S.Ciso,'F',2);$('iC').disabled=S.mode!=='hyb';$('iCi').disabled=S.mode==='both';
+  $('wB').style.opacity=S.mode==='one'?0.45:1}
+function drawAll(){drawSch();drawN();drawF();drawE();readouts()}
+function custom(){$('spre').value='custom'}
+function setPre(k){S=JSON.parse(JSON.stringify(PRE[k]));$('spre').value=k;sync();drawAll()}
+function bind(){$('spre').onchange=e=>{if(e.target.value!=='custom')setPre(e.target.value)};
+  for(const m of ['one','both','hyb'])$('m_'+m).onclick=()=>{S.mode=m;custom();sync();drawAll()};
+  $('ilen').oninput=e=>{S.len=+sig(slLen.toV(+e.target.value),2);custom();labels();drawAll()};
+  $('iC').oninput=e=>{S.C=slC.toV(+e.target.value);custom();labels();drawAll()};$('iCi').oninput=e=>{S.Ciso=slCi.toV(+e.target.value);custom();labels();drawAll()};
+  const num=(id,f,k)=>{$(id).onchange=e=>{const v=+e.target.value;if(v>0){f(v*k);custom();drawAll()}}};
+  num('ir',v=>S.r=v,1e-3);num('il',v=>S.l=v,1e-6);num('imt',v=>S.mt=v,1e-9);num('iVg',v=>S.Vg=v,1);
+  for(const k of ['A','B']){$('k'+k).onchange=e=>{S['t'+k].kind=e.target.value;custom();sync();drawAll()};num('p'+k,v=>S['t'+k].len=v,1e-2);num('d'+k,v=>S['t'+k].d=v,1e-3)}}
+bind();setPre('f169');onResize(drawAll);
+
+</script>
+</body>
+</html>

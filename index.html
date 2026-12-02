@@ -35,7 +35,7 @@ li p{margin:0;font-size:15px}
 <p>Companions to the course notes <i>Electromagnetic Compatibility</i>, Università degli Studi dell'Aquila, laurea magistrale in Electrical Engineering. Each page is a figure of the notes that you can change: the QR code next to it in the PDF leads here.</p>
 <ol id="list"></ol>
 <h2 style="font:500 26px/1.2 Spectral,Georgia,serif;margin:36px 0 6px">Virtual laboratory</h2>
-<p>Four emulated measurement benches with the same spectrum analyzer and EMI receiver. Each comes with a worksheet; start from bench 0.</p>
+<p>Six emulated measurement benches. Benches 0 to 3 share the same spectrum analyzer and EMI receiver; bench 4 is an immunity bench with generator, amplifier and CDN, bench 5 a shielding-effectiveness set-up. Each comes with a worksheet; start from bench 0.</p>
 <ol id="lab"></ol>
 <p class="foot">The MATLAB scripts of the notes (Appendix A) are in the folder <a href="https://github.com/EMC-Univaq/emc-course/tree/main/codes" style="font-size:14px">codes</a> of the repository.</p>
 <p class="foot">Each page is a single file and also works offline. Text and figures: CC BY 4.0. Code: MIT.</p>
@@ -46,12 +46,18 @@ const A=[
  {ch:'3',href:'componenti-reali/',t:'Real components against frequency',d:'The impedance of a resistor, a capacitor and an inductor with their parasitics, and how well the capacitor and the inductor filter.'},
  {ch:'4',href:'spettro-trapezio/',t:'Spectrum of a trapezoidal pulse train',d:'Rise time, duty cycle and repetition rate against the spectral bounds; freeze a case and compare.'},
  {ch:'5',href:'riflessioni-linea/',t:'Reflections on a transmission line',d:'The lattice diagram drawn while the wave travels, the voltage at the two ends, the peak at a motor against the cable length.'},
+ {ch:'6',href:'surge-cavo/',t:'A surge on a three-phase cable',d:'The FDTD solution of a lightning or switching surge running along a three-phase cable, with its terminations and its two modes.'},
  {ch:'7',href:'diafonia-tempo/',t:'Crosstalk in the time domain',d:'The near- and far-end pulses on the two edges of a trapezoid, the inductive, capacitive and common-impedance parts of the model against the exact line, and what a fast edge does.'},
+ {ch:'8',href:'effetto-pelle/',t:'The skin effect in a round wire',d:'The current density across the section of a wire or a bar, and its resistance and internal inductance from direct current to the gigahertz.'},
+ {ch:'9',href:'filtro-rete/',t:'A filter is only as good as the impedances around it',d:'The insertion loss of six filter topologies with real components, between source and load impedances of your choice.'},
  {ch:'11',href:'rivelatori/',t:'Peak, quasi-peak and average detectors',d:'The quasi-peak capacitor charging impulse after impulse, the three readings against the repetition rate, the verdict against the limit.'}
+,
+ {ch:'12',href:'prove-eft-surge/',t:'Two tests, two cures: fast transients and surges',d:'The burst and the surge on the same power port, with a capacitor, a varistor and their leads: what each one stops and why.'}
 ,
  {ch:'13',href:'campo-vicino-lontano/',t:'Near field and far field of the elementary dipoles',d:'The field around a short wire and a small loop, its three terms and the wave impedance, at the distance and frequency you choose.'},
  {ch:'14',href:'campo-linea/',t:'Field-to-line coupling',d:'A plane wave on a wire above a plane: the voltages at the two ends against frequency, the standing wave along the line and a map of the voltage against the direction of incidence.'},
  {ch:'15',href:'scansione-altezza/',t:'The height scan on a test site',d:'The direct and the reflected ray, the field along the scan of the antenna from 1 to 4 m, and why 3 m and 10 m do not differ by the 1/r law.'},
+ {ch:'16',href:'schermo-terminazioni/',t:'One end, both ends, and how the shield ends',d:'The noise that a ground difference puts in series with the signal for the three ways of bonding a shield, and a discharge on a pigtail.'},
  {ch:'17',href:'schermatura/',t:'Shielding effectiveness of a plate',d:'Reflection, absorption and multiple reflections against frequency, for a plane wave and in the near field of a dipole, and what slots, seams and holes leave of them.'}
 ,
  {ch:'18',href:'scarica-esd/',t:'Electrostatic discharge',d:'The current of the IEC 61000-4-2 generator against its tolerances, the voltage it induces in a nearby loop, its spectrum, and the RLC discharge of a charged object.'},
@@ -61,7 +67,9 @@ const L=[
  {ch:'0',href:'virtual-lab/spectrum-analyzer/',sh:'virtual-lab/Lab_sheet_0_Spectrum_analyser.pdf',t:'Spectrum analyzer',d:'A signal generator on the analyzer: span, RBW, noise, sweep time, mixer overload and detectors on known signals.'},
  {ch:'1',href:'virtual-lab/conducted-emission/',sh:'virtual-lab/Lab_sheet_1_Conducted_emission.pdf',t:'Conducted emission',d:'A switching converter behind a LISN, with its mains filter, against the CISPR limits.'},
  {ch:'2',href:'virtual-lab/crosstalk/',sh:'virtual-lab/Lab_sheet_2_Crosstalk.pdf',t:'Crosstalk',d:'Two neighboring circuits (ribbon cable, two wires over a plane, shielded wire) measured with a tracking generator.'},
- {ch:'3',href:'virtual-lab/radiated-emission/',sh:'virtual-lab/Lab_sheet_3_Radiated_emission.pdf',t:'Radiated emission',d:'A digital board with its cable on a test site, with antenna, preamplifier and cable.'}
+ {ch:'3',href:'virtual-lab/radiated-emission/',sh:'virtual-lab/Lab_sheet_3_Radiated_emission.pdf',t:'Radiated emission',d:'A digital board with its cable on a test site, with antenna, preamplifier and cable.'},
+ {ch:'4',href:'virtual-lab/conducted-immunity/',sh:'virtual-lab/Lab_sheet_4_Conducted_immunity.pdf',t:'Conducted immunity',d:'A sensor preamplifier on a CDN: setting the level, testing from 150 kHz to 80 MHz, finding why it fails, and designing the protection.'},
+ {ch:'5',href:'virtual-lab/shielding-effectiveness/',sh:'virtual-lab/Lab_sheet_5_Shielding_effectiveness.pdf',t:'Shielding effectiveness',d:'A metal enclosure with a slot, a vent, a screwed panel and a cable entry, measured with a reference and a reading.'}
 ];
 document.getElementById('lab').innerHTML=L.map(a=>`<li><span class="ch">${a.ch}</span><a href="${a.href}">${a.t}</a><p>${a.d} <a href="${a.sh}" style="font-size:15px;font-weight:500">Worksheet (PDF)</a></p></li>`).join('');
 document.getElementById('list').innerHTML=A.map(a=>`<li><span class="ch">${a.ch}</span><a href="${a.href}">${a.t}</a><p>${a.d}</p></li>`).join('');

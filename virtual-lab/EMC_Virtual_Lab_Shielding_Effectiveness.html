@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMC Virtual Lab 5 — Shielding effectiveness of an enclosure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same voice and type as the other pages of the notes: Spectral + Inter. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--ac:light-dark(#1d2bd8,#8f9bff);--ind:light-dark(#0f7a6c,#5fd3c2);--cap:light-dark(#b4560a,#f0a35e);--ci:light-dark(#7a2c86,#d79be0);--ref:light-dark(#c8283f,#ff7a8a);
+--rule:light-dark(#e2e2e8,#262838);--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625);--band:light-dark(rgba(29,43,216,.08),rgba(143,155,255,.14))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:78ch}
+.lede i,.note i,.ro i,.cap i,label i,h2 i,.verdict i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tabs{display:flex;gap:6px}.tabs button{flex:1}.tabs button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 16px}
+.key{display:inline-block;width:22px;height:0;border-top:2.4px solid;vertical-align:middle;margin:0 4px 0 8px}
+aside{display:flex;flex-direction:column;gap:14px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:var(--panel);padding:14px;border-radius:6px}
+.ro div{display:flex;flex-direction:column}
+.ro span{font-size:13px;color:var(--mut)}
+.ro b{font:500 20px/1.2 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .wide{grid-column:1/-1}
+.verdict{font-size:14px;padding:10px 12px;border-radius:6px;background:var(--band)}
+.verdict.bad{background:light-dark(rgba(200,40,63,.10),rgba(255,122,138,.16))}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;accent-color:var(--ac);margin:0}
+input[type=number]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid2 label{flex-direction:column;gap:3px;font-weight:500;font-size:13px}
+.chk{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:400}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:500 14px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);min-width:92px}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:6px 0 2px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:90ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+.note p{margin:0 0 8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}
+
+.learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:26px;border-top:1px solid var(--rule);padding-top:18px}
+.learn h3{font:500 22px/1.2 Spectral,Georgia,serif;margin:0 0 8px}
+.learn p,.learn li{font-size:15px;max-width:72ch}
+.learn ol{padding-left:20px;margin:0}.learn li{margin-bottom:8px}
+.learn li b{font-weight:600}
+.eq{font-family:Spectral,Georgia,serif;font-size:17px;background:var(--panel);padding:8px 12px;border-radius:6px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+details{border:1px solid var(--rule);border-radius:6px;padding:8px 12px;margin:0 0 8px;background:var(--bg)}
+details summary{cursor:pointer;font-weight:500;font-size:15px}
+details[open] summary{margin-bottom:6px}
+details p{margin:4px 0;font-size:14.5px}
+button.mini{min-height:34px;padding:0 10px;font-size:13px}
+.sch{height:150px}
+@media(max-width:900px){.learn{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.duo{grid-template-columns:minmax(0,1fr)}.ro b{font-size:18px}}
+#trec{border-collapse:collapse;font-size:13px;width:100%}#trec th,#trec td{border-bottom:1px solid var(--rule);padding:4px 6px;text-align:right;white-space:nowrap}#trec th{color:var(--mut);font-weight:500}
+input[type=text]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Virtual laboratory 5 — Shielding effectiveness of an enclosure</h1>
+<p class="lede">An emulated bench for measuring the shielding effectiveness of a small metal enclosure in the manner of IEEE Std 299, to be used with Worksheet 5 and Chapter 17 of the course notes. A transmitting antenna outside the enclosure and a receiving probe inside it are read twice. First the <i>reference</i> is taken without the enclosure, then the reading <i>with</i> it, and the shielding effectiveness is the difference in decibels. The enclosure has a slot, a ventilation opening, a screwed front panel and a cable entry, each of which you can change. The receiver has its own noise, which sets the largest effectiveness the bench can measure.</p>
+
+<div class="main">
+<div>
+  <div style="overflow-x:auto"><div class="fig sch" style="height:230px;min-width:760px"><svg id="ssch" viewBox="0 0 920 230" preserveAspectRatio="xMidYMid meet" aria-label="The measurement set-up"></svg></div></div>
+  <p class="cap">The set-up. The transmitter feeds the outside antenna: a loop below 30 MHz, a biconical antenna up to 300 MHz, and a log-periodic antenna up to 1 GHz. The receiver reads the probe inside the enclosure at the depth <i>p</i> from the front wall. For the reference the enclosure is removed and everything else stays where it is.</p>
+  <div class="fig" style="height:340px"><svg id="sse" aria-label="Shielding effectiveness against frequency"></svg></div>
+  <p class="cap" id="cse">Take a reference sweep first.</p>
+  <h2>Measurement record</h2>
+  <div style="overflow-x:auto"><table id="trec"><thead><tr><th>#</th><th>enclosure</th><th>f [MHz]</th><th>antenna</th><th>P<sub>t</sub> [dBm]</th><th>RBW</th><th>preamp</th><th>reference [dBµV]</th><th>reading [dBµV]</th><th>noise [dBµV]</th><th>SE [dB]</th><th>configuration</th></tr></thead><tbody></tbody></table></div>
+  <div class="btns" style="margin-top:8px"><button id="brec" class="mini">Record this reading</button><button id="bcopy" class="mini">Copy table</button><button id="bclr" class="mini">Clear</button></div>
+</div>
+<aside>
+  <div><h2>Enclosure</h2>
+    <div class="grid2"><label><span>Enclosure</span><select id="sbox"><option value="ref">Reference, 300 × 120 × 300 mm</option><option value="me">My enclosure</option></select></label>
+    <label><span>Student number</span><input type="text" id="imat" inputmode="numeric" placeholder="e.g. 285431"></label>
+    <label><span>Material</span><select id="smat"><option value="al">aluminum</option><option value="cu">copper</option><option value="st">steel</option></select></label>
+    <label><span>Wall [mm]</span><input type="number" id="it" step="0.1" min="0.05"></label></div></div>
+  <div><h2>Openings and joints</h2>
+    <label class="chk"><input type="checkbox" id="cslot"> slot in the front wall</label>
+    <div class="grid2"><label><span>length [mm]</span><input type="number" id="isl" step="1" min="1"></label><label><span>width [mm]</span><input type="number" id="isw" step="0.5" min="0.1"></label></div>
+    <label><span>Ventilation</span><select id="svent" style="width:55%"><option value="none">none</option><option value="holes">perforated, holes</option><option value="honey">honeycomb</option></select></label>
+    <div class="grid2" id="wvent"><label><span id="lv1">holes</span><input type="number" id="iv1" step="1" min="1"></label><label><span id="lv2">diameter [mm]</span><input type="number" id="iv2" step="0.5" min="0.5"></label><label id="wv3"><span>cell depth [mm]</span><input type="number" id="iv3" step="1" min="1"></label></div>
+    <label><span>Front panel</span><select id="sjoint" style="width:55%"><option value="gasket">conductive gasket</option><option value="screws">screws only</option></select></label>
+    <label id="wN"><span>screws along 300 mm</span><input type="number" id="iN" step="1" min="1" max="60" style="width:30%"></label>
+    <label><span>Cable entry</span><select id="scab" style="width:55%"><option value="none">none</option><option value="gland">shield, 360° gland</option><option value="pig">shield, pigtail</option><option value="wire">unshielded wire</option></select></label>
+    <label id="wpig"><span>pigtail length [cm] (1 mm wire)</span><input type="number" id="ipig" step="0.5" min="0.5" style="width:30%"></label>
+    <label for="ip"><span>Probe depth <i>p</i></span><output id="op"></output></label><input type="range" id="ip" min="5" max="295" step="5">
+  </div>
+  <div><h2>Transmitter and receiver</h2>
+    <div class="grid2"><label><span>Transmitter [dBm]</span><input type="number" id="iPt" step="1" min="-30" max="40"></label>
+    <label><span>RBW</span><select id="srbw"><option value="100">100 Hz</option><option value="1000">1 kHz</option><option value="10000">10 kHz</option><option value="100000">100 kHz</option></select></label></div>
+    <label class="chk"><input type="checkbox" id="cpre"> preamplifier, 20 dB</label>
+    <div class="btns"><button id="bref" class="mini">Reference sweep</button><button id="bmeas" class="mini">Sweep with the enclosure</button><button id="bkeep" class="mini">Keep trace</button><button id="bdel" class="mini">Clear traces</button></div></div>
+  <div><h2>At one frequency</h2>
+    <label><span>Frequency [MHz]</span><input type="number" id="ifq" step="any" min="0.01" max="1000" style="width:40%"></label>
+    <div class="ro">
+      <div><span>Antenna</span><b id="r0">–</b></div>
+      <div><span>Reference reading</span><b id="r1">–</b></div>
+      <div><span>Reading with enclosure</span><b id="r2">–</b></div>
+      <div><span>Noise of the receiver</span><b id="r3">–</b></div>
+      <div class="wide"><span>Shielding effectiveness, reference − reading</span><b id="r4">–</b></div>
+    </div></div>
+  <div class="verdict" id="over">–</div>
+  <div id="teach" style="display:none" class="note"></div>
+</aside>
+</div>
+<div class="note">
+<p><b>What the page computes.</b> The true field inside is the sum, in power, of the fields that come through the different paths. The <i>wall</i> uses the reflection, absorption and multiple-reflection terms of Section 17.2, with the wave impedance of a plane wave for the dipoles and of a magnetic source 0.3 m away for the loops; materials as in Table 17.1. The <i>openings of the front wall</i> (the slot and the segments of the joint between the screws) use the transmission-line model of Robinson et al. (IEEE Trans. EMC, 1998): the openings are a slot line, the enclosure a short-circuited waveguide, the probe a point at depth <i>p</i>. This model contains the resonances of the box, which the plate formulas of the notes do not. The <i>perforated vent</i> uses eq. (17.2.51) of the notes for <i>n</i> small circular holes, and the <i>honeycomb</i> the waveguide below cut-off of Exercise 17.2, 27.3 ℓ/<i>g</i> per cell with the cells adding in power. The <i>cable</i> uses an order-of-magnitude model: the field drives a common-mode current on 1 m of cable outside, the termination at the wall turns it into a voltage that drives 10 cm of wire inside, and the probe is 10 cm away. The reading is the reference minus the effectiveness, added in power to the noise of the receiver.</p>
+<p><b>What is not emulated.</b> The field polarization (the openings are assumed driven in the worst way), the magnetic behavior of apertures with the loops, the modes of the box beyond the first family, the loading of the box by the probe, the reflections of the room, and the variation of the antenna factors with the enclosure in place.</p>
+</div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const L10=Math.log10,PI=Math.PI,C0=299792458,MU0=4e-7*Math.PI,EPS0=8.8541878128e-12;
+// ---------- numbers
+const sig=(v,d=3)=>{if(!isFinite(v))return'∞';if(v===0)return'0';const s=Number(v.toPrecision(d));return s.toLocaleString('en',{maximumSignificantDigits:d,useGrouping:false})};
+function eng(v,unit,d=3){if(!isFinite(v))return'∞ '+unit;if(v===0)return'0 '+unit;const a=Math.abs(v);
+  const P=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p'],[1e-15,'f']];
+  for(const[k,p]of P){if(a>=k*0.9995)return sig(v/k,d)+' '+p+unit}return sig(v/1e-15,d)+' f'+unit}
+const fmtF=f=>eng(f,'Hz');
+const dB=x=>20*L10(x);
+// ---------- complex
+const cx=(re,im=0)=>({re,im});
+const cadd=(a,b)=>cx(a.re+b.re,a.im+b.im),csub=(a,b)=>cx(a.re-b.re,a.im-b.im);
+const cmul=(a,b)=>cx(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const cdiv=(a,b)=>{const d=b.re*b.re+b.im*b.im;return cx((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)};
+const cabs=a=>Math.hypot(a.re,a.im),cinv=a=>cdiv(cx(1),a),cpar=(a,b)=>cdiv(cmul(a,b),cadd(a,b));
+const cexp=a=>{const e=Math.exp(a.re);return cx(e*Math.cos(a.im),e*Math.sin(a.im))};
+const csqrt=a=>{const r=cabs(a),t=Math.atan2(a.im,a.re)/2;return cx(Math.sqrt(r)*Math.cos(t),Math.sqrt(r)*Math.sin(t))};
+const cscale=(a,k)=>cx(a.re*k,a.im*k);
+// ---------- SVG plotting
+function svgsize(s){return[s.clientWidth||600,s.clientHeight||300]}
+/* axes(svg, {x:[lo,hi], y:[lo,hi], xlog, ylog, xt:[[v,'lab']], yt:[[v,'lab']], xlab, ylab, ml, mr, mt, mb}) */
+function axes(s,o){const[W,H]=svgsize(s);const ml=o.ml??58,mr=o.mr??12,mt=o.mt??10,mb=o.mb??34,w=W-ml-mr,h=H-mt-mb;
+  const tx=v=>o.xlog?L10(v):v,ty=v=>o.ylog?L10(v):v;
+  const x0=tx(o.x[0]),x1=tx(o.x[1]),y0=ty(o.y[0]),y1=ty(o.y[1]);
+  const X=v=>ml+(tx(v)-x0)/(x1-x0)*w,Y=v=>mt+(y1-ty(v))/(y1-y0)*h;
+  const id='c'+s.id;
+  let g=`<defs><clipPath id="${id}"><rect x="${ml}" y="${mt}" width="${w}" height="${h}"/></clipPath></defs>`;
+  g+=`<rect x="${ml}" y="${mt}" width="${w}" height="${h}" fill="none" stroke="var(--rule)"/>`;
+  (o.xt||[]).forEach(([v,t])=>{const x=X(v);if(x<ml-1||x>ml+w+1)return;g+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+h}" stroke="var(--grid)"/><text x="${x}" y="${mt+h+16}" text-anchor="middle">${t}</text>`});
+  (o.yt||[]).forEach(([v,t])=>{const y=Y(v);if(y<mt-1||y>mt+h+1)return;g+=`<line x1="${ml}" x2="${ml+w}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${ml-6}" y="${y+4}" text-anchor="end">${t}</text>`});
+  if(o.xlab)g+=`<text x="${ml+w}" y="${mt+h+30}" text-anchor="end" class="lab">${o.xlab}</text>`;
+  if(o.ylab)g+=`<text x="${ml+6}" y="${mt+14}" class="lab">${o.ylab}</text>`;
+  return{g,X,Y,ml,mt,w,h,W,H,clip:`clip-path="url(#${id})"`}}
+function path(pts,X,Y){let p='',pen=false;for(const[a,b]of pts){if(!isFinite(b)||!isFinite(a)){pen=false;continue}p+=(pen?'L':'M')+X(a).toFixed(1)+' '+Y(b).toFixed(1);pen=true}return p}
+function logspace(a,b,n){const r=[];for(let k=0;k<n;k++)r.push(10**(L10(a)+(L10(b)-L10(a))*k/(n-1)));return r}
+function decadeTicks(lo,hi,unit){const r=[];for(let e=Math.floor(L10(lo));e<=Math.ceil(L10(hi));e++){const v=10**e;if(v>=lo*0.999&&v<=hi*1.001)r.push([v,eng(v,unit,1).replace(' ',' ')])}return r}
+function linTicks(lo,hi,step,fmt=v=>v){const r=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)r.push([v,fmt(+v.toFixed(10))]);return r}
+function narrow(s){return (s.clientWidth||600)<480}
+// ---------- log slider helpers
+const logSlider=(lo,hi)=>({toV:s=>10**(L10(lo)+(L10(hi)-L10(lo))*s/1000),toS:v=>Math.round((L10(v)-L10(lo))/(L10(hi)-L10(lo))*1000)});
+let _rz;function onResize(fn){addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(fn,80)})}
+
+// Virtual lab 5: shielding effectiveness of an enclosure. Pure model, usable from Node.
+(function(root){
+const PI=Math.PI,C0=299792458,MU0=4e-7*PI,EPS0=8.8541878128e-12,Z0=120*PI,L10=Math.log10;
+const cx=(re,im=0)=>({re,im}),ca=(a,b)=>cx(a.re+b.re,a.im+b.im),cm=(a,b)=>cx(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const cd=(a,b)=>{const d=b.re*b.re+b.im*b.im;return cx((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)},cabs=a=>Math.hypot(a.re,a.im);
+const csqrt=a=>{const r=cabs(a),t=Math.atan2(a.im,a.re)/2;return cx(Math.sqrt(r)*Math.cos(t),Math.sqrt(r)*Math.sin(t))};
+const cexp=a=>{const e=Math.exp(a.re);return cx(e*Math.cos(a.im),e*Math.sin(a.im))};
+const ccos=z=>cx(Math.cos(z.re)*Math.cosh(z.im),-Math.sin(z.re)*Math.sinh(z.im)),csin=z=>cx(Math.sin(z.re)*Math.cosh(z.im),Math.cos(z.re)*Math.sinh(z.im));
+const ctan=z=>cd(csin(z),ccos(z));const J=cx(0,1);
+const MAT={al:{name:'aluminum',s:2.8e7,mr:1},cu:{name:'copper',s:5.8e7,mr:1},st:{name:'steel',s:2.2e6,mr:5000}};// Table 17.1 of the notes
+// ---- 1. the wall: plane-wave or magnetic near-field shielding of a plate, R + A + B (Section 17.2 of the notes)
+function wallSE(f,mat,t,Zw){const M=MAT[mat],w=2*PI*f,mu=MU0*M.mr;const g=csqrt(cx(0,w*mu*M.s));// propagation constant sqrt(j w mu sigma)
+  const eta=cd(cx(0,w*mu),g);const gd=cm(g,cx(t));
+  const k=cd(cs(Zw,eta),ca(Zw,eta));
+  const T=cd(cm(cx(4),cm(Zw,eta)),cm(ca(Zw,eta),ca(Zw,eta)));// transmission at the two faces
+  const e2=cexp(cm(cx(-2),gd));const Bm=cs(cx(1),cm(cm(k,k),e2));
+  if(gd.re>345)return 3000;const tau=cd(cm(T,cexp(cm(cx(-1),gd))),Bm);return Math.min(3000,-20*L10(cabs(tau)))}
+function cs(a,b){return cx(a.re-b.re,a.im-b.im)}
+// ---- 2. openings of the front wall: transmission-line model of Robinson et al. (IEEE Trans. EMC, 1998)
+function Z0s(we,b){const k=Math.min(we/b,0.999);if(k<=Math.SQRT1_2){const kp=Math.sqrt(1-k*k);return 120*PI*PI/Math.log(2*(1+Math.sqrt(kp))/(1-Math.sqrt(kp)))}return 120*Math.log(2*(1+Math.sqrt(k))/(1-Math.sqrt(k)))}
+function apZ(f,box,l,w,n){const k0=2*PI*f/C0;const we=Math.max(1e-6,w-(box.t/PI)*(1+Math.log(4*PI*w/box.t)));
+  const arg=Math.min(k0*l/2,1.45);// beyond its own half-wave resonance the aperture is held at its resonance value
+  return cx(0,0.5*(l/box.a)*Z0s(Math.max(we,1e-6),box.b)*Math.tan(arg)/n)}
+function frontSE(f,box,aps,p){if(!aps.length)return Infinity;const k0=2*PI*f/C0,lam=C0/f;
+  let Y=cx(0);for(const a of aps)Y=ca(Y,cd(cx(1),apZ(f,box,a.l,a.w,a.n)));const Zap=cd(cx(1),Y);
+  const q=csqrt(cx(1-(lam/(2*box.a))**2,-1/(2*box.Q)));const kg=cm(cx(k0),q),Zg=cd(cx(Z0),q);
+  const v1=cd(Zap,ca(cx(Z0),Zap)),Z1=cd(cm(cx(Z0),Zap),ca(cx(Z0),Zap));
+  const kp=cm(kg,cx(p)),kdp=cm(kg,cx(box.d-p));
+  const vth=cd(v1,ca(ccos(kp),cm(J,cm(cd(Z1,Zg),csin(kp)))));const tp=ctan(kp);
+  const Zth=cd(ca(Z1,cm(J,cm(Zg,tp))),ca(cx(1),cm(J,cm(cd(Z1,Zg),tp))));const ZL=cm(J,cm(Zg,ctan(kdp)));
+  return -20*L10(2*cabs(cd(cm(vth,ZL),ca(Zth,ZL))))}
+// ---- 3a. perforated vent: n circular holes of radius a in a wall of thickness t, eq. (17.2.51) of the notes
+function holesSE(f,n,a,t){const lam=C0/f;return Math.max(0,20*L10(Math.pow(n,-0.5)*lam/(2*PI*a))+32*t/(2*a))}
+// ---- 3. honeycomb vent: waveguides below cut-off, Exercise 17.2: 27.3 l/g per cell, cells add in power
+function honeySE(f,g,depth,n){const fc=C0/(2*g);if(f>=fc)return 0;const a=(PI/g)*Math.sqrt(1-(f/fc)**2);return 8.686*a*depth-10*L10(n)}
+// ---- 4. a cable through the wall (indicative): 1 m outside, 10 cm inside, probe 10 cm away
+function cableSE(f,cab){if(cab.kind==='none')return Infinity;const w=2*PI*f,lam=C0/f,h=1.0,ra=2e-3;
+  const Ca=2*PI*EPS0*h/(Math.log(h/ra)-1),fq=C0/(4*h),La=1/((2*PI*fq)**2*Ca),Rr=36*(f/fq)**2;
+  const Za=cx(Rr,w*La-1/(w*Ca));const he=Math.min(h/2,lam/(2*PI));
+  let Zt;if(cab.kind==='gland')Zt=cx(0,w*0.5e-9);else if(cab.kind==='pig')Zt=cx(0,w*cab.Lp);else Zt=null;
+  const Icm=cabs(cd(cx(he),Za));// per V/m of incident field (termination neglected in the loop)
+  let Iin;const lin=0.1,r=0.1,Cin=2*PI*EPS0*lin/(Math.log(lin/1e-3)-1);
+  if(Zt)Iin=Icm*cabs(Zt)*w*Cin;else Iin=Icm;// shielded: the termination voltage drives the inner wire; unshielded: the current enters
+  const k=w/C0;const E=Iin*lin/(4*PI*EPS0*w)*cabs(cx(1/r**3-k*k/r,k/r**2));return -20*L10(E)}
+// ---- the enclosure: all the paths, the transmitted fields adding in power
+function enclosure(f,cfg){const box=cfg.box;const H=cfg.ant==='loop';
+  const Zw=H?cx(0,2*PI*f*MU0*0.3):cx(Z0);// loops 0.3 m from the wall: wave impedance of a magnetic source
+  const parts={};parts.wall=wallSE(f,cfg.mat,box.t,Zw);
+  const aps=[];if(cfg.slot.on)aps.push({l:cfg.slot.l,w:cfg.slot.w,n:1});
+  if(cfg.joint.kind==='screws'){const N=cfg.joint.N;const seg=box.a/(N+1);aps.push({l:seg,w:cfg.joint.gap,n:N+1})}
+  parts.front=frontSE(f,box,aps,cfg.p);
+  parts.holes=cfg.vent.kind==='holes'?holesSE(f,cfg.vent.n,cfg.vent.D/2,box.t):Infinity;
+  parts.honey=cfg.vent.kind==='honey'?honeySE(f,cfg.vent.g,cfg.vent.depth,cfg.vent.n):Infinity;
+  parts.cable=cableSE(f,cfg.cab);
+  let s=0;for(const k in parts)if(isFinite(parts[k]))s+=Math.pow(10,-parts[k]/10);
+  return{SE:-10*L10(s),parts}}
+// ---- the measurement chain
+const ANT={loop:{name:'loops',lo:9e3,hi:30e6},bic:{name:'biconical',lo:30e6,hi:300e6},lpda:{name:'log-periodic',lo:300e6,hi:1e9}};
+const antFor=f=>f<30e6?'loop':f<300e6?'bic':'lpda';
+function coupling(f,ant){const x=L10(f);if(ant==='loop')return 52+4*Math.sin(2*PI*(x-4)/1.7)+3*(x-6);if(ant==='bic')return 33+2*Math.sin(2*PI*(x-7.5)/0.6);return 37+1.5*Math.sin(2*PI*(x-8.5)/0.4)}// dB between the transmitter output and the receiver input, without the enclosure
+function noise(st){return -174+(st.pre?6:25)+10*L10(st.rbw)+107-(st.pre?20:0)}// dBuV at the receiver input, referred to the antenna (preamp gain removed)
+function reading(f,st,SE){const ref=st.Pt+107-coupling(f,antFor(f));const sig=ref-SE,N=noise(st);const r=10*L10(Math.pow(10,sig/10)+Math.pow(10,N/10));return{ref,r,N,SEm:ref-r}}
+// student enclosure
+function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h}
+function studentBox(n){const s=String(n).replace(/\s+/g,'').replace(/^0+/,'');if(!s)return null;let h=hash('se'+s);const pick=a=>{const v=a[h%a.length];h=(Math.floor(h/a.length)^hash(String(h)))>>>0;return v};
+  return{a:pick([0.24,0.3,0.36]),b:pick([0.08,0.1,0.12]),d:pick([0.2,0.25,0.3]),slotL:pick([0.04,0.06,0.08,0.12]),slotW:pick([0.002,0.004,0.006]),N:pick([3,5,7,11]),mat:pick(['al','st'])}}
+const api={holesSE,MAT,ANT,antFor,wallSE,frontSE,honeySE,cableSE,enclosure,coupling,noise,reading,studentBox,apZ};
+if(typeof module!=='undefined')module.exports=api;else root.SECore=api;
+})(this);
+const X=SECore;
+const BASE={box:'ref',mat:'al',t:1,slot:{on:true,l:100,w:5},vent:{kind:'none',n:80,D:4,g:4,depth:10},joint:{kind:'gasket',N:5},cab:{kind:'none',pig:10},p:150,Pt:10,rbw:1000,pre:false,f:100e6,mat_no:''};
+let S=JSON.parse(JSON.stringify(BASE));let REF=null,MEAS=null,KEPT=[],REC=[];const TEACH=false;
+const FR=(()=>{const r=[];for(let k=0;k<=420;k++)r.push(10**(4+5*k/420));return r})();
+function boxDims(){if(S.box==='me'){const b=X.studentBox(S.mat_no);if(b)return b}return null}
+function cfg(f){const sb=boxDims();const box=sb?{a:sb.a,b:sb.b,d:sb.d,t:S.t*1e-3,Q:300}:{a:0.3,b:0.12,d:0.3,t:S.t*1e-3,Q:300};
+  const slot=sb?{on:S.slot.on,l:sb.slotL,w:sb.slotW}:{on:S.slot.on,l:S.slot.l*1e-3,w:S.slot.w*1e-3};
+  const joint=sb&&S.joint.kind==='screws'?{kind:'screws',N:sb.N,gap:0.3e-3}:{kind:S.joint.kind,N:S.joint.N,gap:0.3e-3};
+  const v=S.vent;const vent=v.kind==='holes'?{kind:'holes',n:v.n,D:v.D*1e-3}:v.kind==='honey'?{kind:'honey',n:v.n,g:v.g*1e-3,depth:v.depth*1e-3}:{kind:'none'};
+  const Lp=MU0*S.cab.pig*1e-2/(2*PI)*(Math.log(2*S.cab.pig*1e-2/0.5e-3)-1);
+  return{box,mat:sb?sb.mat:S.mat,ant:X.antFor(f)==='loop'?'loop':'dip',slot,vent,joint,cab:{kind:S.cab.kind,Lp},p:Math.min(S.p*1e-3,box.d-5e-3)}}
+const st=()=>({Pt:S.Pt,rbw:S.rbw,pre:S.pre});
+function confLabel(){const a=[];if(S.box==='me')a.push('my enclosure');else{a.push(X.MAT[S.mat].name+' '+S.t+' mm');if(S.slot.on)a.push(`slot ${S.slot.l}×${S.slot.w}`)}
+  if(S.box==='me'){a.push(S.slot.on?'slot':'no slot')}
+  if(S.vent.kind==='holes')a.push(`${S.vent.n} holes ⌀${S.vent.D}`);if(S.vent.kind==='honey')a.push(`honeycomb ${S.vent.n}×${S.vent.g} mm, ${S.vent.depth} mm deep`);
+  a.push(S.joint.kind==='gasket'?'gasket':(S.box==='me'?'screws':`${S.joint.N} screws`));if(S.cab.kind!=='none')a.push(S.cab.kind==='pig'?`pigtail ${S.cab.pig} cm`:S.cab.kind==='gland'?'gland':'bare wire');a.push(`p ${S.p} mm`);return a.join(', ')}
+function trueSE(f){return X.enclosure(f,cfg(f)).SE}
+// ---------------- sweeps
+function refSweep(){REF={st:st(),pts:FR.map(f=>X.reading(f,st(),0).r)};MEAS=null;draw();$('cse').innerHTML=`Reference stored: transmitter ${S.Pt} dBm, RBW ${S.rbw>=1000?S.rbw/1000+' kHz':S.rbw+' Hz'}${S.pre?', preamplifier':''}. Now sweep with the enclosure in place.`}
+function measSweep(){if(!REF){$('cse').textContent='Take the reference first: without it there is nothing to subtract from.';return}
+  const pts=FR.map((f,i)=>{const r=X.reading(f,st(),trueSE(f));return[f,REF.pts[i]-r.r,REF.pts[i]-r.N]});MEAS={pts,label:confLabel(),same:JSON.stringify(REF.st)===JSON.stringify(st())};draw();
+  const mn=pts.reduce((a,b)=>b[1]<a[1]?b:a);$('cse').innerHTML=`Shielding effectiveness, reference minus reading (${MEAS.label}). Lowest value ${sig(mn[1],3)} dB at ${fmtF(mn[0])}. The dotted line is the largest value this set-up can measure, the reference minus the noise: where the trace lies on it, it shows the bench, not the enclosure.${MEAS.same?'':' <b>The transmitter or the receiver settings differ from those of the reference</b>: the difference is not the shielding effectiveness.'}`}
+// ---------------- drawing
+const COL=['var(--cap)','var(--ind)','var(--ci)','var(--mut)'];
+function draw(){const s=$('sse');const a=axes(s,{x:[1e4,1e9],y:[-20,200],xlog:true,xt:decadeTicks(1e4,1e9,'Hz'),yt:linTicks(-20,200,20,v=>v+' dB'),ml:58});let g=a.g+`<g ${a.clip}>`;
+  g+=`<line x1="${a.ml}" x2="${a.ml+a.w}" y1="${a.Y(0)}" y2="${a.Y(0)}" stroke="var(--mut)"/>`;
+  for(const fb of [30e6,300e6])g+=`<line x1="${a.X(fb)}" x2="${a.X(fb)}" y1="${a.mt}" y2="${a.mt+a.h}" stroke="var(--grid)" stroke-width="3"/>`;
+  KEPT.forEach((k,i)=>{g+=`<path d="${path(k.pts.map(x=>[x[0],x[1]]),a.X,a.Y)}" fill="none" stroke="${COL[i%4]}" stroke-width="1.6"/>`});
+  if(MEAS){g+=`<path d="${path(MEAS.pts.map(x=>[x[0],x[2]]),a.X,a.Y)}" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="1.5 3"/>`;
+    g+=`<path d="${path(MEAS.pts.map(x=>[x[0],x[1]]),a.X,a.Y)}" fill="none" stroke="var(--ac)" stroke-width="2.4"/>`}
+  if(TEACH){g+=`<path d="${path(FR.map(f=>[f,Math.min(250,trueSE(f))]),a.X,a.Y)}" fill="none" stroke="var(--ref)" stroke-width="1.2" stroke-dasharray="6 4"/>`}
+  g+='</g>';let ly=a.mt+16;KEPT.forEach((k,i)=>{g+=`<text x="${a.ml+a.w-6}" y="${ly}" text-anchor="end" fill="${COL[i%4]}">${k.label.slice(0,70)}</text>`;ly+=15});
+  g+=`<text x="${a.X(1e5)}" y="${a.mt+a.h-6}">loops</text><text x="${a.X(5e7)}" y="${a.mt+a.h-6}">biconical</text><text x="${a.X(4e8)}" y="${a.mt+a.h-6}">log-periodic</text>`;
+  s.innerHTML=g;drawSch()}
+function drawSch(){const s=$('ssch');let g='';const T=(x,y,t,a='middle',cl='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${cl}>${t}</text>`;
+  const c=cfg(S.f);const ant=X.ANT[X.antFor(S.f)].name;
+  g+=`<rect x="10" y="60" width="120" height="50" rx="4" fill="var(--panel)" stroke="var(--ac)" stroke-width="1.4"/>`+T(70,82,'transmitter','middle','class="lab"')+T(70,98,`${S.Pt} dBm`);
+  g+=`<line x1="130" y1="85" x2="200" y2="85" stroke="var(--ink)" stroke-width="1.6"/>`+`<path d="M200 60 L240 85 L200 110 Z" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`+T(225,128,ant);
+  for(let k=0;k<3;k++)g+=`<path d="M${270+k*22} 60 q 12 25 0 50" fill="none" stroke="var(--ac)" stroke-width="1.4"/>`;
+  const x0=360,w=360,y0=30,h=150;g+=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="none" stroke="var(--ink)" stroke-width="4"/>`+T(x0+w/2,y0-8,`enclosure ${Math.round(c.box.a*1e3)} × ${Math.round(c.box.b*1e3)} × ${Math.round(c.box.d*1e3)} mm, ${X.MAT[c.mat].name}`,'middle','class="lab"');
+  if(c.slot.on)g+=`<rect x="${x0-4}" y="${y0+40}" width="8" height="${Math.max(6,c.slot.l/c.box.b*h*0.4)}" fill="var(--bg)"/>`+T(x0-10,y0+36,'slot','end');
+  if(c.vent.kind!=='none')g+=T(x0+30,y0+h-12,c.vent.kind==='holes'?'perforated vent':'honeycomb vent','start');
+  g+=T(x0+30,y0+20,S.joint.kind==='gasket'?'front panel: gasket':'front panel: screws','start');
+  if(S.cab.kind!=='none'){g+=`<line x1="${x0+w}" y1="${y0+h-30}" x2="${x0+w+150}" y2="${y0+h-30}" stroke="var(--cap)" stroke-width="3"/>`+T(x0+w+80,y0+h-38,S.cab.kind==='pig'?'cable, pigtail':S.cab.kind==='gland'?'cable, gland':'bare wire')}
+  const px=x0+Math.min(c.p/c.box.d,1)*w;g+=`<line x1="${px}" y1="${y0+60}" x2="${px}" y2="${y0+110}" stroke="var(--cap)" stroke-width="3"/>`+T(px,y0+126,`probe, p = ${S.p} mm`);
+  g+=`<line x1="${px}" y1="${y0+110}" x2="${px}" y2="215" stroke="var(--mut)" stroke-dasharray="3 3"/>`+`<rect x="${px+20}" y="195" width="110" height="30" rx="4" fill="var(--panel)" stroke="var(--ink)"/>`+T(px+75,214,`receiver ${S.rbw>=1000?S.rbw/1000+' kHz':S.rbw+' Hz'}`);
+  s.innerHTML=g}
+function point(){const f=S.f;const r=X.reading(f,st(),trueSE(f));const ant=X.ANT[X.antFor(f)].name;$('r0').textContent=ant;$('r1').textContent=sig(r.ref,4)+' dBµV';$('r2').textContent=sig(r.r,4)+' dBµV';$('r3').textContent=sig(r.N,3)+' dBµV';
+  $('r4').textContent=sig(r.SEm,3)+' dB';const dr=r.ref-r.N;$('over').innerHTML=`At ${fmtF(f)} the bench can measure up to ${sig(dr,3)} dB (reference minus noise). ${r.SEm>dr-3?'<b>The reading is at the noise: the effectiveness is larger than this, and the bench cannot tell by how much.</b>':'The reading is well above the noise.'}`;
+  $('over').className='verdict'+(r.SEm>dr-3?' bad':'');
+  if(TEACH){const e=X.enclosure(f,cfg(f));const sb=boxDims();$('teach').style.display='';$('teach').innerHTML=`<b>#teacher</b> true SE ${sig(e.SE,4)} dB: `+Object.entries(e.parts).map(([k,v])=>`${k} ${isFinite(v)?sig(v,4):'∞'}`).join(', ')+(sb?'<br>my enclosure: '+Object.entries(sb).map(([k,v])=>`${k} = ${v}`).join(', '):'')}}
+function record(){const r=X.reading(S.f,st(),trueSE(S.f));REC.push([REC.length+1,S.box==='me'?'mine':'ref.',sig(S.f/1e6,5),X.ANT[X.antFor(S.f)].name,S.Pt,S.rbw>=1000?S.rbw/1000+' kHz':S.rbw+' Hz',S.pre?'on':'off',sig(r.ref,4),sig(r.r,4),sig(r.N,3),sig(r.SEm,4),confLabel()]);$('trec').querySelector('tbody').innerHTML=REC.map(x=>'<tr>'+x.map(y=>`<td>${y}</td>`).join('')+'</tr>').join('')}
+// ---------------- controls
+function sync(){$('sbox').value=S.box;$('imat').value=S.mat_no;$('smat').value=S.mat;$('it').value=S.t;$('cslot').checked=S.slot.on;$('isl').value=S.slot.l;$('isw').value=S.slot.w;
+  const me=S.box==='me';['smat','it','isl','isw','iN'].forEach(k=>$(k).disabled=me);if(me){['isl','isw','iN'].forEach(k=>$(k).value='');$('smat').value='';}
+  $('svent').value=S.vent.kind;$('wvent').style.display=S.vent.kind==='none'?'none':'';$('wv3').style.display=S.vent.kind==='honey'?'':'none';
+  $('lv1').textContent=S.vent.kind==='honey'?'cells':'holes';$('lv2').textContent=S.vent.kind==='honey'?'cell side [mm]':'diameter [mm]';
+  $('iv1').value=S.vent.n;$('iv2').value=S.vent.kind==='honey'?S.vent.g:S.vent.D;$('iv3').value=S.vent.depth;
+  $('sjoint').value=S.joint.kind;$('wN').style.display=S.joint.kind==='screws'?'':'none';$('iN').value=S.joint.N;
+  $('scab').value=S.cab.kind;$('wpig').style.display=S.cab.kind==='pig'?'':'none';$('ipig').value=S.cab.pig;
+  $('ip').value=S.p;$('op').textContent=S.p+' mm';$('iPt').value=S.Pt;$('srbw').value=S.rbw;$('cpre').checked=S.pre;$('ifq').value=+(S.f/1e6).toPrecision(6)}
+function ch(){MEAS=null;sync();draw();point()}
+function bind(){const num=(id,fn)=>{$(id).onchange=e=>{const v=+e.target.value;if(isFinite(v)&&v>0){fn(v);ch()}}};
+  $('sbox').onchange=e=>{S.box=e.target.value;ch()};$('imat').onchange=e=>{S.mat_no=e.target.value.trim();ch()};$('smat').onchange=e=>{S.mat=e.target.value;ch()};
+  num('it',v=>S.t=v);$('cslot').onchange=e=>{S.slot.on=e.target.checked;ch()};num('isl',v=>S.slot.l=Math.min(v,280));num('isw',v=>S.slot.w=Math.min(v,100));
+  $('svent').onchange=e=>{S.vent.kind=e.target.value;if(S.vent.kind==='honey'){S.vent.n=46}else if(S.vent.kind==='holes'){S.vent.n=80}ch()};
+  num('iv1',v=>S.vent.n=Math.round(v));num('iv2',v=>{if(S.vent.kind==='honey')S.vent.g=v;else S.vent.D=v});num('iv3',v=>S.vent.depth=v);
+  $('sjoint').onchange=e=>{S.joint.kind=e.target.value;ch()};num('iN',v=>S.joint.N=Math.min(60,Math.round(v)));
+  $('scab').onchange=e=>{S.cab.kind=e.target.value;ch()};num('ipig',v=>S.cab.pig=v);
+  $('ip').oninput=e=>{S.p=+e.target.value;$('op').textContent=S.p+' mm';MEAS=null;draw();point()};
+  num('iPt',v=>S.Pt=Math.min(40,v));$('iPt').onchange=e=>{const v=+e.target.value;if(isFinite(v)){S.Pt=Math.max(-30,Math.min(40,v));sync();point()}};
+  $('srbw').onchange=e=>{S.rbw=+e.target.value;point()};$('cpre').onchange=e=>{S.pre=e.target.checked;point()};
+  $('ifq').onchange=e=>{const v=+e.target.value;if(v>0){S.f=Math.max(1e4,Math.min(1e9,v*1e6));sync();drawSch();point()}};
+  $('bref').onclick=refSweep;$('bmeas').onclick=measSweep;$('bkeep').onclick=()=>{if(MEAS){KEPT.push(MEAS);if(KEPT.length>4)KEPT.shift();draw()}};$('bdel').onclick=()=>{KEPT=[];draw()};
+  $('brec').onclick=record;$('bclr').onclick=()=>{REC=[];$('trec').querySelector('tbody').innerHTML=''};
+  $('bcopy').onclick=()=>{const h=[...document.querySelectorAll('#trec th')].map(x=>x.textContent).join('\t');try{navigator.clipboard.writeText(h+'\n'+REC.map(r=>r.join('\t')).join('\n'))}catch(e){}}}
+bind();sync();draw();point();onResize(draw);
+
+</script>
+</body>
+</html>
