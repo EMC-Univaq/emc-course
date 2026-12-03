@@ -124,7 +124,7 @@ input[type=text]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1p
     <label><span>Ferrite on the cable</span><select id="sfer" style="width:55%"><option value="none">none</option><option value="small">small clamp</option><option value="large">large clamp</option></select></label>
     <label><span>Enclosure</span><select id="senc" style="width:55%"><option value="plastic">plastic</option><option value="metal">metal</option></select></label>
     <label class="chk"><input type="checkbox" id="cy"> Y capacitors at the connector</label>
-    <div class="grid2"><label><span><i>C<sub>y</sub></i> [nF]</span><input type="number" id="iCy" step="0.1" min="0.1"></label><label><span>their leads [nH]</span><input type="number" id="iLy" step="1" min="1"></label></div>
+    <div class="grid2"><label><span><i>C<sub>Y</sub></i> [nF]</span><input type="number" id="iCy" step="0.1" min="0.1"></label><label><span>their leads [nH]</span><input type="number" id="iLy" step="1" min="1"></label></div>
     <label class="chk"><input type="checkbox" id="crc"> RC filter at the op-amp input</label>
     <div class="grid2"><label><span><i>R<sub>f</sub></i> [Ω]</span><input type="number" id="iRf" step="10" min="10"></label><label><span><i>C<sub>f</sub></i> [pF]</span><input type="number" id="iCf" step="10" min="1"></label>
     <label><span><i>C<sub>f</sub></i> returned to</span><select id="sgnd"><option value="conn">connector ground</option><option value="amp">op-amp ground</option></select></label>
@@ -254,7 +254,7 @@ const db=x=>20*Math.log10(x);
 const fmtW=w=>w>=1?sig(w,3)+' W':w>=1e-3?sig(w*1e3,3)+' mW':sig(w*1e6,3)+' µW';
 const fmtmV=v=>v>=1?sig(v,3)+' V':v>=1e-3?sig(v*1e3,3)+' mV':sig(v*1e6,3)+' µV';
 function now(){const st={f:S.f,PdBm:S.P,am:S.am,amp:S.amp};return st}
-function protLabel(){const p=S.pr,a=[];if(p.fer!=='none')a.push('ferrite '+p.fer);if(p.ycap)a.push(`Cy ${sig(p.Cy*1e9,3)} nF/${sig(p.Ly*1e9,3)} nH${p.metal?'':' (plastic)'}`);if(p.rc)a.push(`RC ${p.Rf} Ω/${sig(p.Cf*1e12,3)} pF ${p.gnd==='conn'?'conn.':'op-amp'}`);if(p.opamp==='emi')a.push('EMI op-amp');return a.join(', ')||'none'}
+function protLabel(){const p=S.pr,a=[];if(p.fer!=='none')a.push('ferrite '+p.fer);if(p.ycap)a.push(`CY ${sig(p.Cy*1e9,3)} nF/${sig(p.Ly*1e9,3)} nH${p.metal?'':' (plastic)'}`);if(p.rc)a.push(`RC ${p.Rf} Ω/${sig(p.Cf*1e12,3)} pF ${p.gnd==='conn'?'conn.':'op-amp'}`);if(p.opamp==='emi')a.push('EMI op-amp');return a.join(', ')||'none'}
 // ---------------- schematic
 function drawSch(){const s=$('ssch');let g='';const on='var(--ink)',mut='var(--mut)',off='var(--rule)';
   const W=(x1,y1,x2,y2,c=on,w=1.6)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;

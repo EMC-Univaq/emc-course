@@ -205,7 +205,7 @@ function drawMain(){
   g+=`<text x="${ml+6}" y="${mt+14}" class="lab">dB</text>`;
   // crossover d = delta: f = 1/(pi mu sigma d^2)
   const fx=1/(Math.PI*4e-7*Math.PI*S.mr*S.s*S.d*S.d);
-  if(fx>10**FMIN&&fx<10**FMAX)g+=`<line x1="${X(fx)}" x2="${X(fx)}" y1="${mt}" y2="${mt+h}" stroke="var(--mut)" stroke-dasharray="1.5 3"/><text x="${X(fx)+4}" y="${mt+h-6}">d = δ</text>`;
+  if(fx>10**FMIN&&fx<10**FMAX)g+=`<line x1="${X(fx)}" x2="${X(fx)}" y1="${mt}" y2="${mt+h}" stroke="var(--mut)" stroke-dasharray="1.5 3"/><text x="${X(fx)+4}" y="${mt+h-6}">d = δ<tspan font-size="9" baseline-shift="sub">s</tspan></text>`;
   if(S.src!=='pw'){const fn=C0/(2*Math.PI*S.r);if(fn<10**FMAX)g+=`<line x1="${X(fn)}" x2="${X(fn)}" y1="${mt}" y2="${mt+h}" stroke="var(--mut)" stroke-dasharray="6 4"/>${w>460?`<text x="${X(fn)-4}" y="${mt+14}" text-anchor="end">near field</text><text x="${X(fn)+4}" y="${mt+14}">far field</text>`:''}`}
   const path=k=>'M'+curve.map(([f,v])=>X(f).toFixed(1)+' '+Y(v[k]).toFixed(1)).join('L');
   g+=`<g clip-path="url(#cm)">`;

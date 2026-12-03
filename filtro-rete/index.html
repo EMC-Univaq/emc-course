@@ -75,7 +75,7 @@ button.mini{min-height:34px;padding:0 10px;font-size:13px}
 <div class="main">
 <div>
   <div class="fig sch"><svg id="ssch" aria-label="Circuit: source, filter, load"></svg></div>
-  <p class="cap">The circuit being computed: the source <i>E<sub>s</sub></i> with its impedance <i>Z<sub>s</sub></i>, the filter, the load <i>Z</i>. Each capacitor is drawn with its parasitics <i>R<sub>p</sub></i> and <i>L<sub>p</sub></i> in series, each inductor with its winding resistance and its parallel capacitance <i>C<sub>L</sub></i>.</p>
+  <p class="cap">The circuit being computed: the source <i>E<sub>s</sub></i> with its impedance <i>Z<sub>s</sub></i>, the filter, the load <i>Z</i>. Each capacitor is drawn with its parasitics <i>R<sub>p</sub></i> and <i>L<sub>p</sub></i> in series, each inductor with its winding resistance and its parallel capacitance <i>C<sub>p</sub></i>.</p>
   <div class="fig" id="fil" style="height:330px"><svg id="sil" aria-label="Insertion loss against frequency"></svg></div>
   <p class="cap">Insertion loss, eq. (9.7.5), from 10 kHz to 1 GHz:
   <span class="key" style="border-color:var(--ac)"></span>with the parasitics
@@ -124,8 +124,8 @@ button.mini{min-height:34px;padding:0 10px;font-size:13px}
     <label for="iL"><span>Inductance <i>L</i></span><output id="oL"></output></label><input type="range" id="iL" min="0" max="1000">
     <div class="grid2"><label><span><i>R<sub>p</sub></i> of <i>C</i> [Ω]</span><input type="number" id="iRp" step="0.01" min="0"></label>
     <label><span><i>L<sub>p</sub></i> of <i>C</i> [nH]</span><input type="number" id="iLp" step="1" min="0"></label>
-    <label><span><i>C<sub>L</sub></i> of <i>L</i> [pF]</span><input type="number" id="iCL" step="1" min="0"></label>
-    <label><span><i>R</i> of <i>L</i> [Ω]</span><input type="number" id="iRL" step="0.01" min="0"></label></div>
+    <label><span><i>C<sub>p</sub></i> of <i>L</i> [pF]</span><input type="number" id="iCL" step="1" min="0"></label>
+    <label><span><i>R<sub>w</sub></i> of <i>L</i> [Ω]</span><input type="number" id="iRL" step="0.01" min="0"></label></div>
     <label class="chk"><input type="checkbox" id="cpar" checked> include the parasitics</label></div>
   <div><h2>Source and load</h2>
     <div class="grid2"><label><span>Source</span><select id="sst"><option value="R">resistance</option><option value="C">capacitance</option></select></label>
@@ -143,7 +143,7 @@ button.mini{min-height:34px;padding:0 10px;font-size:13px}
 <p>Two impedances appear that do not belong to the filter. For a single shunt capacitor (<i>A</i> = <i>D</i> = 1, <i>B</i> = 0, <i>C</i> = <i>Y</i>) the formula becomes</p>
 <div class="eq">IL = 20 log<sub>10</sub> |1 + <i>Y</i> · <i>Z Z<sub>s</sub></i>/(<i>Z</i> + <i>Z<sub>s</sub></i>)| &nbsp;&nbsp;(9.7.6)</div>
 <p>and the capacitor does something only if its impedance 1/|<i>Y</i>| is small compared with the parallel of the two impedances around it. A series inductor obeys the dual rule: it does something only if its impedance is large compared with their sum. Hence the rule of Section 9.7.1, <b>the inductor faces the low impedance, the capacitor faces the high one</b>, and the choice among the topologies of Fig. 9.18.</p>
-<p>Real components add a second limit. A capacitor has a series inductance <i>L<sub>p</sub></i> of a few nanohenries; above 1/2π√(<i>L<sub>p</sub>C</i>) it is an inductor and its insertion loss falls again. An inductor has a capacitance <i>C<sub>L</sub></i> between its turns; above 1/2π√(<i>LC<sub>L</sub></i>) it is a capacitor. Every filter therefore works in a window, and the window is narrower the larger the component.</p>
+<p>Real components add a second limit. A capacitor has a series inductance <i>L<sub>p</sub></i> of a few nanohenries; above 1/2π√(<i>L<sub>p</sub>C</i>) it is an inductor and its insertion loss falls again. An inductor has a capacitance <i>C<sub>p</sub></i> between its turns; above 1/2π√(<i>LC<sub>p</sub></i>) it is a capacitor. Every filter therefore works in a window, and the window is narrower the larger the component.</p>
 </div>
 <div>
 <h3>What to try</h3>
@@ -152,7 +152,7 @@ button.mini{min-height:34px;padding:0 10px;font-size:13px}
 <li><b>Wrong place.</b> Choose <i>a capacitor between two low impedances</i>: 0.1 µF between 1 Ω and 1 Ω gives half a decibel at 1 MHz, where between 50 Ω and 50 Ω it gave 24 dB. Then <i>an inductor between two high impedances</i>: a series inductor of 100 µH between 1 kΩ and 1 kΩ is equally useless. Look at the impedance plot to see why.</li>
 <li><b>Half-T.</b> With a source of 1 Ω and a load of 1 kΩ compare the two half-T filters in the bar chart. The one with the inductor on the low-impedance side wins by tens of decibels with the same two components.</li>
 <li><b>The two modes of a converter.</b> In differential mode the noise source is the bulk capacitor, a fraction of an ohm, and the LISN presents 100 Ω: the inductor goes on the converter side. In common mode the source is the stray capacitance of the switching node, here 100 pF, which is a high impedance, and the LISN presents 25 Ω: the capacitor goes on the converter side. The same rule, applied twice, gives the two halves of the filter of Fig. 9.20.</li>
-<li><b>The inductor's own resonance.</b> In the common-mode case raise <i>C<sub>L</sub></i> from 5 to 50 pF: at 30 MHz the insertion loss drops by 20 dB, from 62 to 42 dB. This is why chokes are wound in a single layer, and why they are split into sections.</li>
+<li><b>The inductor's own resonance.</b> In the common-mode case raise <i>C<sub>p</sub></i> from 5 to 50 pF: at 30 MHz the insertion loss drops by 20 dB, from 62 to 42 dB. This is why chokes are wound in a single layer, and why they are split into sections.</li>
 <li><b>Worse than nothing.</b> Take the half-T with the inductor on the source side, 100 µH and 0.1 µF, between a source of 0.1 Ω and a load of 1 kΩ: the topology is right, but nothing damps the resonance of <i>L</i> with <i>C</i>. At 50 kHz the insertion loss is about −29 dB, and the filter amplifies the disturbance it was meant to remove. Raise the source resistance to a few ohms, or add resistance to the inductor, and watch the peak go down: this is why real filters are damped.</li>
 </ol>
 </div>
@@ -165,7 +165,7 @@ button.mini{min-height:34px;padding:0 10px;font-size:13px}
 </div>
 <div>
 <h3>The model</h3>
-<p>Each element is a two-port with its chain matrix: a series impedance <i>Z<sub>e</sub></i> is [[1, <i>Z<sub>e</sub></i>], [0, 1]], a shunt admittance <i>Y<sub>e</sub></i> is [[1, 0], [<i>Y<sub>e</sub></i>, 1]]; the filter is their product, from the source to the load, and (9.7.5) gives the insertion loss. The capacitor branch is <i>R<sub>p</sub></i> + j<i>ωL<sub>p</sub></i> + 1/j<i>ωC</i>, as in Fig. 9.19; the inductor is <i>R</i> + j<i>ωL</i> in parallel with <i>C<sub>L</sub></i>. In the π and T topologies both capacitors, or both inductors, have the same value. The source and the load are a resistance; the source can also be a capacitance, which is how the stray capacitance of a switching node appears in common mode (Chapter 10). Losses in the cores, mutual coupling between components and the layout are not modeled: Section 9.7.3 explains why, in practice, they decide whether these curves are reached at all.</p>
+<p>Each element is a two-port with its chain matrix: a series impedance <i>Z<sub>e</sub></i> is [[1, <i>Z<sub>e</sub></i>], [0, 1]], a shunt admittance <i>Y<sub>e</sub></i> is [[1, 0], [<i>Y<sub>e</sub></i>, 1]]; the filter is their product, from the source to the load, and (9.7.5) gives the insertion loss. The capacitor branch is <i>R<sub>p</sub></i> + j<i>ωL<sub>p</sub></i> + 1/j<i>ωC</i>, as in Fig. 9.19; the inductor is <i>R</i> + j<i>ωL</i> in parallel with <i>C<sub>p</sub></i>. In the π and T topologies both capacitors, or both inductors, have the same value. The source and the load are a resistance; the source can also be a capacitance, which is how the stray capacitance of a switching node appears in common mode (Chapter 10). Losses in the cores, mutual coupling between components and the layout are not modeled: Section 9.7.3 explains why, in practice, they decide whether these curves are reached at all.</p>
 </div>
 </div>
 </div>

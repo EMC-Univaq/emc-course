@@ -139,14 +139,14 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
 <div class="wrap">
   <div class="head">
     <h1>Crosstalk Bench</h1>
-    <p>Two circuits that run side by side, measured with an emulated spectrum analyser and its tracking generator. Find how much of the signal of one circuit appears at the two ends of the other, why, and what reduces it.</p>
+    <p>Two circuits that run side by side, measured with an emulated spectrum analyzer and its tracking generator. Find how much of the signal of one circuit appears at the two ends of the other, why, and what reduces it.</p>
   </div>
 
   <div class="grid">
-    <section class="dev" aria-label="Spectrum analyser">
-      <h2>Spectrum analyser with tracking generator <span>1 kHz &ndash; 300 MHz, 50 &Omega;</span></h2>
+    <section class="dev" aria-label="Spectrum analyzer">
+      <h2>Spectrum analyzer with tracking generator <span>1 kHz &ndash; 300 MHz, 50 &Omega;</span></h2>
       <div class="screen">
-        <canvas id="scr" width="960" height="600" aria-label="Analyser screen"></canvas>
+        <canvas id="scr" width="960" height="600" aria-label="Analyzer screen"></canvas>
         <div class="busy" id="busy" hidden>MEASURING</div>
       </div>
       <div class="readout" id="readout"></div>
@@ -167,25 +167,25 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
         </div>
         <div class="kg">
           <h3>Amplitude</h3>
-          <div class="row"><label for="ref">Ref level</label><input type="number" id="ref" value="110" step="5"> <span class="hint" id="refUnit">dB&mu;V (dB when normalised)</span></div>
+          <div class="row"><label for="ref">Ref level</label><input type="number" id="ref" value="110" step="5"> <span class="hint" id="refUnit">dB&mu;V (dB when normalized)</span></div>
           <div class="row"><label for="scale">Scale</label><select id="scale"><option value="10" selected>10 dB/div</option><option value="5">5 dB/div</option><option value="2">2 dB/div</option></select></div>
           <div class="row"><label for="att">Attenuator</label><select id="att"><option value="0">0</option><option value="10" selected>10</option><option value="20">20</option><option value="30">30</option><option value="40">40</option><option value="50">50</option><option value="60">60</option></select> <span class="hint">dB</span></div>
           <div class="row"><button type="button" id="preamp" aria-pressed="false">Preamp 20 dB</button><button type="button" id="corr" aria-pressed="false">Transducer corr.</button></div>
         </div>
         <div class="kg">
           <h3>Trace, marker</h3>
-          <div class="row"><button type="button" id="run" aria-pressed="true">Run</button><button type="button" id="single">Single</button><button type="button" id="hold" aria-pressed="false">Max hold</button><button type="button" id="norm" aria-pressed="false">Normalise</button></div>
+          <div class="row"><button type="button" id="run" aria-pressed="true">Run</button><button type="button" id="single">Single</button><button type="button" id="hold" aria-pressed="false">Max hold</button><button type="button" id="norm" aria-pressed="false">Normalize</button></div>
           <div class="row"><button type="button" id="mPeak">Peak</button><button type="button" id="mNext">Next peak</button><button type="button" id="mL" aria-label="Marker left">&#9664;</button><button type="button" id="mR" aria-label="Marker right">&#9654;</button></div>
           <div class="row"><label for="mfreq">Marker at</label><input type="number" id="mfreq" step="any" min="0" placeholder="type"> <span class="hint">MHz</span></div>
           <div class="row"><button type="button" id="mMeas">Measure at marker (PK, QP, AV)</button></div>
         </div>
       </div>
-      <p class="hint">Click on the screen to place the marker, or type its frequency: a typed marker is read exactly there, the others on the highest response near the click. &ldquo;Normalise&rdquo; stores the trace on the screen as the reference: from then on the screen shows the difference, in dB, until the frequency axis or the source is changed. With the tracking generator every point of the trace is a sinusoid at the centre of the filter; with the clock the instrument is a spectrum analyser, and the quasi-peak and average detectors make a stepped scan that on a real receiver takes as long as the screen says.</p>
+      <p class="hint">Click on the screen to place the marker, or type its frequency: a typed marker is read exactly there, the others on the highest response near the click. &ldquo;Normalize&rdquo; stores the trace on the screen as the reference: from then on the screen shows the difference, in dB, until the frequency axis or the source is changed. With the tracking generator every point of the trace is a sinusoid at the center of the filter; with the clock the instrument is a spectrum analyzer, and the quasi-peak and average detectors make a stepped scan that on a real receiver takes as long as the screen says.</p>
     </section>
 
     <section class="bench" aria-label="Test bench">
       <h2>Bench</h2>
-      <svg class="chain" viewBox="-4 0 458 178" role="img" aria-label="Generator circuit and receiver circuit side by side over a common reference conductor, with the point where the analyser is connected">
+      <svg class="chain" viewBox="-4 0 458 178" role="img" aria-label="Generator circuit and receiver circuit side by side over a common reference conductor, with the point where the analyzer is connected">
         <!-- generator circuit -->
         <circle class="box" cx="26" cy="96" r="11"/><text x="26" y="100" text-anchor="middle" id="svgSrc">~</text>
         <path class="wire" d="M26 85V36H44M82 36H392V70M392 108V150M26 107V150"/>
@@ -202,14 +202,14 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
         <!-- reference -->
         <path class="wire" d="M14 150H426" stroke-width="2.2"/><text class="sm" x="232" y="166" text-anchor="middle" id="svgRef">reference wire</text>
         <!-- taps -->
-        <g id="tapNE"><circle cx="108" cy="86" r="4.5" class="tap"/><text x="108" y="60" text-anchor="middle" class="tapt">analyser</text><path class="sig" d="M108 64V81"/></g>
-        <g id="tapFE" hidden><circle cx="350" cy="86" r="4.5" class="tap"/><text x="350" y="60" text-anchor="middle" class="tapt">analyser</text><path class="sig" d="M350 64V81"/></g>
-        <g id="tapGIN" hidden><circle cx="92" cy="36" r="4.5" class="tap"/><text x="116" y="14" text-anchor="middle" class="tapt">analyser</text><path class="sig" d="M92 31V18"/></g>
-        <g id="tapGL" hidden><circle cx="392" cy="52" r="4.5" class="tap"/><text x="392" y="14" text-anchor="middle" class="tapt">analyser</text><path class="sig" d="M392 47V18"/></g>
+        <g id="tapNE"><circle cx="108" cy="86" r="4.5" class="tap"/><text x="108" y="60" text-anchor="middle" class="tapt">analyzer</text><path class="sig" d="M108 64V81"/></g>
+        <g id="tapFE" hidden><circle cx="350" cy="86" r="4.5" class="tap"/><text x="350" y="60" text-anchor="middle" class="tapt">analyzer</text><path class="sig" d="M350 64V81"/></g>
+        <g id="tapGIN" hidden><circle cx="92" cy="36" r="4.5" class="tap"/><text x="116" y="14" text-anchor="middle" class="tapt">analyzer</text><path class="sig" d="M92 31V18"/></g>
+        <g id="tapGL" hidden><circle cx="392" cy="52" r="4.5" class="tap"/><text x="392" y="14" text-anchor="middle" class="tapt">analyzer</text><path class="sig" d="M392 47V18"/></g>
       </svg>
 
       <div>
-        <div class="seg" role="group" aria-label="Where the analyser is connected">
+        <div class="seg" role="group" aria-label="Where the analyzer is connected">
           <button type="button" data-point="NE" aria-pressed="true">Near end</button><button type="button" data-point="FE" aria-pressed="false">Far end</button>
           <button type="button" data-point="GIN" aria-pressed="false">Generator input</button><button type="button" data-point="GL" aria-pressed="false">Generator load</button>
         </div>
@@ -292,7 +292,7 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
       <div class="bar"><h2>Measurement record</h2><div class="row"><button type="button" id="copyRec">Copy table</button><button type="button" id="copyTrace">Copy trace</button><button type="button" id="clearRec">Clear</button></div></div>
       <p class="empty" id="recEmpty">No measurement yet. Put the marker on the trace and press &ldquo;Measure at marker&rdquo;: the three detectors are read there with the bandwidth set on the instrument and a dwell of one second.</p>
       <div class="tw"><table id="rec" hidden><thead><tr><th>#</th><th>f [MHz]</th><th class="l">point</th><th>PK</th><th>QP</th><th>AV</th><th>rel. [dB]</th><th class="l">setup</th></tr></thead><tbody></tbody></table></div>
-      <p class="hint" id="recNote" hidden>Levels in dB&mu;V at the measured point (the 20 dB of the probe are already added). The column &ldquo;rel.&rdquo; is filled when the trace is normalised.</p>
+      <p class="hint" id="recNote" hidden>Levels in dB&mu;V at the measured point (the 20 dB of the probe are already added). The column &ldquo;rel.&rdquo; is filled when the trace is normalized.</p>
       <textarea class="copybuf" id="copybuf" hidden aria-label="Text to copy"></textarea>
     </section>
     <section class="card" aria-label="Oscilloscope view">
@@ -307,7 +307,7 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
 <script>
 /* ce_core.js
    Computing core of the virtual conducted-emission bench: a switching converter behind a
-   LISN, an optional mains filter, and a swept spectrum analyser / EMI receiver.
+   LISN, an optional mains filter, and a swept spectrum analyzer / EMI receiver.
    No dependence on the page: the same file is loaded by the browser and by the tests.
 
    Conventions
@@ -563,7 +563,7 @@ var CECore = (function () {
 
      e[0..n-1]: samples of the envelope, each lasting dt, that repeat with the period n dt;
      k: constants of the band (qpConstants). The capacitor is marched over one period, sample
-     by sample: exponential decay while U >= e, otherwise the equation linearised around the
+     by sample: exponential decay while U >= e, otherwise the equation linearized around the
      current voltage and solved exactly over the step (with sub-steps when the step is long
      against the time constants), which is stable whatever the duration of a sample. The
      voltage at the start of the period is the fixed point of the map over one period, found
@@ -758,7 +758,7 @@ var CECore = (function () {
     return { yr: yr, yi: yi, gr: gr, gi: gi, peakMixer: peak, g: g, slope: slope };
   }
 
-  /* Timing of a sweep (peak detector, analyser mode) or of a stepped scan (quasi-peak and
+  /* Timing of a sweep (peak detector, analyzer mode) or of a stepped scan (quasi-peak and
      average detectors, receiver mode), and the filter actually seen by the signal: a sweep
      faster than the filter can follow lowers and widens its response (Gaussian filter
      crossed by a linear chirp of rate R: amplitude (1+q)^(-1/4), width (1+q)^(1/2),
@@ -924,7 +924,7 @@ var CECore = (function () {
     var edge = new Float64Array(npts + 1);
     for (k = 1; k < npts; k++) edge[k] = s.log ? Math.sqrt(out.f[k - 1] * out.f[k]) : 0.5 * (out.f[k - 1] + out.f[k]);
     edge[0] = out.f[0]; edge[npts] = out.f[npts - 1];            // nothing outside the span is tuned
-    /* tunings: the centre of every bucket, plus every line of the signal or, when the lines
+    /* tunings: the center of every bucket, plus every line of the signal or, when the lines
        are denser than that, a raster with a step of a quarter of the bandwidth (sweep) or
        of half the bandwidth (stepped scan, as CISPR 16 prescribes)                         */
     var tun = [];
@@ -1045,7 +1045,7 @@ if (typeof module !== 'undefined') module.exports = CECore;
 </script>
 <script>
 /* vl_inst.js
-   Extension of the emulated analyser of ce_core.js for the other benches of the laboratory.
+   Extension of the emulated analyzer of ce_core.js for the other benches of the laboratory.
    It adds, without touching the filter, the detectors and the noise of the instrument:
    - sweeps of signals whose lines are sparse on a fine grid (a clock, its bursts, broadcast
      carriers), with a noise that depends on the frequency (noise-like ambient signals, the
@@ -1089,7 +1089,7 @@ var VLInst = (function (C) {
   /* ------------------------------------------------------------ tracking generator */
   /* amp(f): peak amplitude, in volts at the RF input, of the sinusoid that the bench returns
      when the generator is at f. The generator follows the tuning, so every point of the trace
-     is a sinusoid at the centre of the filter, plus the noise. Returns also the largest peak
+     is a sinusoid at the center of the filter, plus the noise. Returns also the largest peak
      at the mixer.                                                                           */
   function sweepTG(amp, s) {
     var t = C.timing(s), ax = axis(s), settle = 1;
@@ -1121,7 +1121,7 @@ var VLInst = (function (C) {
   }
 
   /* ------------------------------------------------------------ sparse lines */
-  /* S = { fg, segs: [{ n0, re, im, sr, si, centre }], segs2: [...] }: lines at the frequencies
+  /* S = { fg, segs: [{ n0, re, im, sr, si, center }], segs2: [...] }: lines at the frequencies
      (n0 + i) fg. Each list holds segments sorted by n0 that do not overlap; the two lists may
      overlap each other (the gated harmonics of a clock in one, isolated carriers in the other).
      sr + j si, if present, multiplies every line of the segment, so that many segments can share
@@ -1176,8 +1176,8 @@ var VLInst = (function (C) {
   function sweepSeg(S, s, opt) {
     var t = C.timing(s), sh = t.sh, ax = axis(s), c = bigContext(s, t), out = header(s, t, c, ax), npts = s.npts, edge = ax.edge, k, i, q;
     c.gain = (opt && opt.gain) || 1;
-    /* tunings: the centre of every bucket; every isolated line; around a group of lines (a gated
-       harmonic) a raster with a step of a quarter of the bandwidth near its centre (half in a
+    /* tunings: the center of every bucket; every isolated line; around a group of lines (a gated
+       harmonic) a raster with a step of a quarter of the bandwidth near its center (half in a
        stepped scan) and of one bandwidth (half in a stepped scan) on its skirts                */
     var tun = [], fg = S.fg, B6e = Math.sqrt(4 * LN2 / t.aEff), fine = B6e / (t.swept ? 4 : 2), coarse = B6e / (t.swept ? 1 : 2), LL = lists(S), total = 0;
     for (k = 0; k < npts; k++) tun.push(ax.f[k]);
@@ -1185,7 +1185,7 @@ var VLInst = (function (C) {
       var sg = LL[q][i], fa = sg.n0 * fg, fb = (sg.n0 + sg.re.length - 1) * fg;
       if (fb < edge[0] - t.W || fa > edge[npts] + t.W) continue;
       if (sg.re.length <= 8) { for (k = 0; k < sg.re.length; k++) tun.push((sg.n0 + k) * fg); continue; }
-      var a = Math.max(edge[0], fa - 2 * B6e), b = Math.min(edge[npts], fb + 2 * B6e), fc = sg.centre || 0.5 * (fa + fb), f;
+      var a = Math.max(edge[0], fa - 2 * B6e), b = Math.min(edge[npts], fb + 2 * B6e), fc = sg.center || 0.5 * (fa + fb), f;
       if (total > 40000) { out.flags.coarse = true; continue; }
       for (f = fc; f <= b; f += (f - fc < 1.5 * B6e ? fine : coarse)) { if (f >= a) { tun.push(f); total++; } }
       for (f = fc - fine; f >= a; f -= (fc - f < 1.5 * B6e ? fine : coarse)) { if (f <= b) { tun.push(f); total++; } }
@@ -1222,7 +1222,7 @@ var VLInst = (function (C) {
     c.sigma = 0;
     for (q = 0; q < LL.length; q++) for (i = firstSeg(LL[q], Math.ceil(fLo / S.fg)); i < LL[q].length && LL[q][i].n0 * S.fg <= fHi; i++) {
       var sg = LL[q][i];
-      if (sg.centre && sg.centre >= fLo && sg.centre <= fHi) cand.push(sg.centre);
+      if (sg.center && sg.center >= fLo && sg.center <= fHi) cand.push(sg.center);
       for (j = 0; j < sg.re.length && nl < 200 && sg.re.length <= 8; j++) { var fl = (sg.n0 + j) * S.fg; if (fl >= fLo && fl <= fHi) { cand.push(fl); nl++; } }
     }
     for (i = 0; i <= 40; i++) cand.push(fLo + (fHi - fLo) * i / 40);
@@ -1495,7 +1495,7 @@ var XTCore = (function (C) {
   }
   function zProbe(f) { var w = TWO_PI * f, g = 1 / PROBE_R, bb = w * PROBE_C, d = g * g + bb * bb; return [g / d, -bb / d]; }
   /* The four terminations as the circuit sees them, with the instrument connected.
-     Direct connection: the 50 ohm input of the analyser takes the place of the resistor at the
+     Direct connection: the 50 ohm input of the analyzer takes the place of the resistor at the
      measured end (at the generator input it is in parallel with the source, as with a tee).
      Probe (active, 10:1): 1 Mohm in parallel with 2 pF across what is there, reading divided by ten. */
   function terminations(p, f) {
@@ -1514,7 +1514,7 @@ var XTCore = (function (C) {
     return t;
   }
   function shieldEnds(p) { return { near: (p.gnd === 'near' || p.gnd === 'both') ? [0, 0] : null, far: (p.gnd === 'far' || p.gnd === 'both') ? [0, 0] : null }; }
-  /* Voltage at the RF input of the analyser per volt of e.m.f. of the generator */
+  /* Voltage at the RF input of the analyzer per volt of e.m.f. of the generator */
   function transfer(p, f, st) {
     st = st || structure(p);
     var t = terminations(p, f), n = st.n, near = new Array(n), far = new Array(n), E = new Array(n);
@@ -1615,7 +1615,7 @@ if (typeof module !== 'undefined') module.exports = XTCore;
 
 </script>
 <script>
-/* panel.js - front panel of the emulated analyser, shared by the benches of the laboratory that
+/* panel.js - front panel of the emulated analyzer, shared by the benches of the laboratory that
    came after the first one. The bench supplies a configuration object:
      FMIN, FMAX            range of the instrument
      ids                   ids of the bench controls that restart the measurement
@@ -1712,7 +1712,7 @@ function VLPanel(cfg) {
   function markerFreq() { return st.mkTyped ? st.mkF : (last.o.fmax[st.mk] || last.o.f[st.mk]); }
   /* A typed marker sits exactly at its frequency: its level is read there, with the settings and the
      statistics of the sweep, and not taken from the highest response of the bucket of the display it
-     falls in. On a normalised trace it shows the trace, like the other markers.                   */
+     falls in. On a normalized trace it shows the trace, like the other markers.                   */
   function typedLevel() {
     var v = (st.mkTyped && st.mkF !== null && cfg.levelAt) ? cfg.levelAt(last.pr, last.s, st.mkF) : null;
     /* with Max hold a typed marker keeps the largest of the sweeps held, as the trace does */
@@ -2107,9 +2107,9 @@ function VLPanel(cfg) {
   function after(last, fresh) {
     var p = last.p, t = X.terminations(p, 1e3), probe = p.conn === 'probe';
     ['NE', 'FE', 'GIN', 'GL'].forEach(function (k) { var e = $('tap' + k); e.removeAttribute('hidden'); e.style.display = (k === p.point) ? '' : 'none'; });
-    /* direct connection: the resistor drawn at the measured end is the input of the analyser */
-    Array.prototype.forEach.call(document.querySelectorAll('.tapt'), function (e) { e.textContent = probe ? 'probe 10:1' : (p.point === 'GIN' ? 'analyser, 50 Ω' : ''); });
-    var an = function (k, z) { return (!probe && p.point === k) ? 'analyser' : fmtR(z); };
+    /* direct connection: the resistor drawn at the measured end is the input of the analyzer */
+    Array.prototype.forEach.call(document.querySelectorAll('.tapt'), function (e) { e.textContent = probe ? 'probe 10:1' : (p.point === 'GIN' ? 'analyzer, 50 Ω' : ''); });
+    var an = function (k, z) { return (!probe && p.point === k) ? 'analyzer' : fmtR(z); };
     $('svgRS').textContent = ' ' + fmtR([p.RS, 0]).replace('short', '0 Ω'); $('svgRL').textContent = an('GL', t.L);
     $('svgRNE').textContent = an('NE', t.NE); $('svgRFE').textContent = an('FE', t.FE);
     $('svgRef').textContent = p.struct === 'ribbon' ? 'reference wire of the ribbon cable' : 'metal plane';
@@ -2118,8 +2118,8 @@ function VLPanel(cfg) {
     $('svgShield').setAttribute('class', sh ? '' : 'off'); $('svgRecTxt').textContent = sh ? 'receiver wire, in its shield' : 'receiver wire';
     $('svgGndN').style.display = (sh && (p.gnd === 'near' || p.gnd === 'both')) ? '' : 'none'; $('svgGndF').style.display = (sh && (p.gnd === 'far' || p.gnd === 'both')) ? '' : 'none';
     var msg;
-    if (p.point === 'GIN') msg = probe ? 'The probe is across the input of the generator wire.' : 'The 50 &Omega; input of the analyser is in parallel with the input of the generator wire, as with a tee: it loads the source.';
-    else msg = probe ? 'The probe is across the ' + TERM[p.point] + ', which stays in place.' : 'The 50 &Omega; input of the analyser takes the place of the ' + TERM[p.point] + '.';
+    if (p.point === 'GIN') msg = probe ? 'The probe is across the input of the generator wire.' : 'The 50 &Omega; input of the analyzer is in parallel with the input of the generator wire, as with a tee: it loads the source.';
+    else msg = probe ? 'The probe is across the ' + TERM[p.point] + ', which stays in place.' : 'The 50 &Omega; input of the analyzer takes the place of the ' + TERM[p.point] + '.';
     msg += ' The line now sees R<sub>L</sub> = <b>' + fmtR(t.L) + '</b>, R<sub>NE</sub> = <b>' + fmtR(t.NE) + '</b>, R<sub>FE</sub> = <b>' + fmtR(t.FE) + '</b>.';
     $('termInfo').innerHTML = msg;
     $('srcInfo').innerHTML = p.src === 'tg' ? 'The generator is an e.m.f. of <b>' + (C.dBuV(X.tgEmf(p) / Math.SQRT2)).toFixed(1) + ' dB&mu;V</b> behind R<sub>S</sub>: twice the voltage that the set level puts on a matched 50 &Omega; load.'

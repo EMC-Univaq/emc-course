@@ -130,14 +130,14 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
 <div class="wrap">
   <div class="head">
     <h1>Conducted Emission Bench</h1>
-    <p>A switching converter behind a LISN, measured with an emulated spectrum analyser. Set the instrument as you would on a real bench, read the spectrum, compare it with the limits and design the mains filter.</p>
+    <p>A switching converter behind a LISN, measured with an emulated spectrum analyzer. Set the instrument as you would on a real bench, read the spectrum, compare it with the limits and design the mains filter.</p>
   </div>
 
   <div class="grid">
-    <section class="dev" aria-label="Spectrum analyser">
-      <h2>Spectrum analyser / EMI receiver <span>9 kHz &ndash; 108 MHz, 50 &Omega;</span></h2>
+    <section class="dev" aria-label="Spectrum analyzer">
+      <h2>Spectrum analyzer / EMI receiver <span>9 kHz &ndash; 108 MHz, 50 &Omega;</span></h2>
       <div class="screen">
-        <canvas id="scr" width="960" height="600" aria-label="Analyser screen"></canvas>
+        <canvas id="scr" width="960" height="600" aria-label="Analyzer screen"></canvas>
         <div class="busy" id="busy" hidden>MEASURING</div>
       </div>
       <div class="readout" id="readout"></div>
@@ -180,15 +180,15 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
 
     <section class="bench" aria-label="Test bench">
       <h2>Bench</h2>
-      <svg class="chain" viewBox="0 0 440 150" role="img" aria-label="Mains, LISN, filter and converter; the LISN output goes to the analyser through a limiter and a cable">
+      <svg class="chain" viewBox="0 0 440 150" role="img" aria-label="Mains, LISN, filter and converter; the LISN output goes to the analyzer through a limiter and a cable">
         <rect class="box" x="4" y="30" width="56" height="40"/><text x="32" y="48" text-anchor="middle">Mains</text><text class="sm" x="32" y="61" text-anchor="middle">P, N, PE</text>
         <rect class="box" x="86" y="30" width="78" height="40"/><text x="125" y="48" text-anchor="middle">LISN</text><text class="sm" x="125" y="61" text-anchor="middle">50 &mu;H / 50 &Omega;</text>
-        <g id="svgFilter"><rect class="box" x="190" y="30" width="88" height="40"/><text x="234" y="48" text-anchor="middle">Filter</text><text class="sm" x="234" y="61" text-anchor="middle">Cx, Lcm, Cy, Ldm</text></g>
+        <g id="svgFilter"><rect class="box" x="190" y="30" width="88" height="40"/><text x="234" y="48" text-anchor="middle">Filter</text><text class="sm" x="234" y="61" text-anchor="middle">C<tspan baseline-shift="sub" font-size="8">X</tspan>, L<tspan baseline-shift="sub" font-size="8">cm</tspan>, C<tspan baseline-shift="sub" font-size="8">Y</tspan>, L<tspan baseline-shift="sub" font-size="8">dm</tspan></text></g>
         <rect class="box" x="304" y="30" width="132" height="40"/><text x="370" y="48" text-anchor="middle">Converter</text><text class="sm" x="370" y="61" text-anchor="middle" id="svgConvTxt">400 V, 100 kHz</text>
         <path class="wire" d="M60 44H86M60 56H86M164 44H190M164 56H190M278 44H304M278 56H304"/>
         <path class="wire" d="M410 70V88M400 88H420M403 93H417M406 98H414"/><text class="sm" x="396" y="84" text-anchor="end">stray C to earth</text>
         <path class="sig" d="M125 70V112H176"/><rect class="box" x="176" y="100" width="62" height="24"/><text x="207" y="116" text-anchor="middle" id="svgLimTxt">10 dB</text>
-        <path class="sig" d="M238 112H290"/><rect class="box" x="290" y="98" width="104" height="28"/><text x="342" y="116" text-anchor="middle">Analyser</text>
+        <path class="sig" d="M238 112H290"/><rect class="box" x="290" y="98" width="104" height="28"/><text x="342" y="116" text-anchor="middle">Analyzer</text>
         <text class="sm" x="119" y="92" text-anchor="end" id="svgPort">port P</text><text class="sm" x="264" y="138" text-anchor="middle" id="svgCable">cable 1 dB</text>
       </svg>
 
@@ -236,11 +236,11 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
         <summary>Mains filter</summary>
         <label class="check"><input type="checkbox" id="filter"> Filter inserted between the LISN and the converter</label>
         <div class="params">
-          <label>X capacitors C<sub>x</sub> [nF], two<input type="number" id="Cx" value="470" step="any" min="0"></label>
+          <label>X capacitors C<sub>X</sub> [nF], two<input type="number" id="Cx" value="470" step="any" min="0"></label>
           <label>DM inductors L<sub>dm</sub> [&mu;H], two<input type="number" id="Ldm" value="330" step="any" min="0"></label>
           <label>CM choke L<sub>cm</sub> [mH]<input type="number" id="Lcm" value="1" step="any" min="0"></label>
-          <label>Y capacitors C<sub>y</sub> [nF], two<input type="number" id="Cy" value="2.2" step="any" min="0"></label>
-          <label>Common-mode stages (L<sub>cm</sub> with its C<sub>y</sub>)<select id="stages"><option value="1" selected>one</option><option value="2">two</option></select></label>
+          <label>Y capacitors C<sub>Y</sub> [nF], two<input type="number" id="Cy" value="2.2" step="any" min="0"></label>
+          <label>Common-mode stages (L<sub>cm</sub> with its C<sub>Y</sub>)<select id="stages"><option value="1" selected>one</option><option value="2">two</option></select></label>
         </div>
         <p class="info" id="leakInfo"></p>
         <details>
@@ -249,8 +249,8 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
             <label>Winding capacitance of L<sub>cm</sub> [pF]<input type="number" id="epcLcm" value="8" step="any" min="0"></label>
             <label>Winding capacitance of L<sub>dm</sub> [pF]<input type="number" id="epcLdm" value="10" step="any" min="0"></label>
             <label>Leakage of the choke [%]<input type="number" id="leak" value="1" step="any" min="0" max="20"></label>
-            <label>ESL of C<sub>x</sub> [nH]<input type="number" id="eslCx" value="15" step="any" min="0"></label>
-            <label>ESL of C<sub>y</sub> [nH]<input type="number" id="eslCy" value="10" step="any" min="0"></label>
+            <label>ESL of C<sub>X</sub> [nH]<input type="number" id="eslCx" value="15" step="any" min="0"></label>
+            <label>ESL of C<sub>Y</sub> [nH]<input type="number" id="eslCy" value="10" step="any" min="0"></label>
           </div>
         </details>
       </details>
@@ -277,7 +277,7 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
 <script>
 /* ce_core.js
    Computing core of the virtual conducted-emission bench: a switching converter behind a
-   LISN, an optional mains filter, and a swept spectrum analyser / EMI receiver.
+   LISN, an optional mains filter, and a swept spectrum analyzer / EMI receiver.
    No dependence on the page: the same file is loaded by the browser and by the tests.
 
    Conventions
@@ -533,7 +533,7 @@ var CECore = (function () {
 
      e[0..n-1]: samples of the envelope, each lasting dt, that repeat with the period n dt;
      k: constants of the band (qpConstants). The capacitor is marched over one period, sample
-     by sample: exponential decay while U >= e, otherwise the equation linearised around the
+     by sample: exponential decay while U >= e, otherwise the equation linearized around the
      current voltage and solved exactly over the step (with sub-steps when the step is long
      against the time constants), which is stable whatever the duration of a sample. The
      voltage at the start of the period is the fixed point of the map over one period, found
@@ -728,7 +728,7 @@ var CECore = (function () {
     return { yr: yr, yi: yi, gr: gr, gi: gi, peakMixer: peak, g: g, slope: slope };
   }
 
-  /* Timing of a sweep (peak detector, analyser mode) or of a stepped scan (quasi-peak and
+  /* Timing of a sweep (peak detector, analyzer mode) or of a stepped scan (quasi-peak and
      average detectors, receiver mode), and the filter actually seen by the signal: a sweep
      faster than the filter can follow lowers and widens its response (Gaussian filter
      crossed by a linear chirp of rate R: amplitude (1+q)^(-1/4), width (1+q)^(1/2),
@@ -894,7 +894,7 @@ var CECore = (function () {
     var edge = new Float64Array(npts + 1);
     for (k = 1; k < npts; k++) edge[k] = s.log ? Math.sqrt(out.f[k - 1] * out.f[k]) : 0.5 * (out.f[k - 1] + out.f[k]);
     edge[0] = out.f[0]; edge[npts] = out.f[npts - 1];            // nothing outside the span is tuned
-    /* tunings: the centre of every bucket, plus every line of the signal or, when the lines
+    /* tunings: the center of every bucket, plus every line of the signal or, when the lines
        are denser than that, a raster with a step of a quarter of the bandwidth (sweep) or
        of half the bandwidth (stepped scan, as CISPR 16 prescribes)                         */
     var tun = [];
@@ -1014,7 +1014,7 @@ if (typeof module !== 'undefined') module.exports = CECore;
 
 </script>
 <script>
-/* ui.js - panel of the emulated analyser and of the bench; all the computing is in ce_core.js */
+/* ui.js - panel of the emulated analyzer and of the bench; all the computing is in ce_core.js */
 (function () {
   "use strict";
   var C = CECore, $ = function (id) { return document.getElementById(id); };
@@ -1261,7 +1261,7 @@ if (typeof module !== 'undefined') module.exports = CECore;
       parts.push('<span>MKR <b>' + fmtHz(f) + '</b></span><span><b>' + lev.toFixed(1) + ' dB&mu;V</b></span>');
       if (cls && !isNaN(C.limit(f, cls, 'QP'))) parts.push('<span>QP limit ' + C.limit(f, cls, 'QP').toFixed(1) + '</span><span>AV limit ' + C.limit(f, cls, 'AV').toFixed(1) + '</span>');
     }
-    parts.push('<span class="note">' + (st.corr ? 'voltage at the LISN terminals' : 'voltage at the RF input of the analyser') + '</span>');
+    parts.push('<span class="note">' + (st.corr ? 'voltage at the LISN terminals' : 'voltage at the RF input of the analyzer') + '</span>');
     parts.push('<span class="note">noise ' + (o.noiseRms_dBuV + corrdB()).toFixed(1) + ' dB&mu;V r.m.s.</span>');
     el.innerHTML = parts.join('');
   }

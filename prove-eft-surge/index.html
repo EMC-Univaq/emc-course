@@ -86,11 +86,11 @@ button.mini{min-height:34px;padding:0 10px;font-size:13px}
     <p class="cap">Current in the protection branch
     <span class="key" style="border-color:var(--ind)"></span>total, through the leads,
     <span class="key" style="border-color:var(--cap)"></span>in the varistor alone.
-    The difference flows in the capacitances, that is <i>C<sub>y</sub></i> and the varistor's own <i>C<sub>v</sub></i>.</p></div>
+    The difference flows in the capacitances, that is <i>C<sub>Y</sub></i> and the varistor's own <i>C<sub>v</sub></i>.</p></div>
     <div><div class="fig" style="height:250px"><svg id="ssp" aria-label="Spectra of the two disturbances"></svg></div>
     <p class="cap">Amplitude spectral density |<i>V</i>(<i>f</i>)| of the open-circuit voltage
     <span class="key" style="border-color:var(--ac)"></span>of one fast transient and
-    <span class="key" style="border-color:var(--cap)"></span>of one surge, both at the chosen level. The shading marks where a capacitor <i>C<sub>y</sub></i> starts to short the source of the test in use, above 1/2π<i>Z<sub>s</sub>C<sub>y</sub></i>.</p></div>
+    <span class="key" style="border-color:var(--cap)"></span>of one surge, both at the chosen level. The shading marks where a capacitor <i>C<sub>Y</sub></i> starts to short the source of the test in use, above 1/2π<i>Z<sub>s</sub>C<sub>Y</sub></i>.</p></div>
   </div>
   <div class="fig" style="height:160px"><svg id="stm" aria-label="Timing of the test"></svg></div>
   <p class="cap" id="ctm">–</p>
@@ -131,8 +131,8 @@ button.mini{min-height:34px;padding:0 10px;font-size:13px}
   </div>
   <label class="chk"><input type="checkbox" id="cmains"> ac line connected, 230 V 50 Hz</label>
   <div><h2>Protection at the port</h2>
-    <label class="chk"><input type="checkbox" id="ccy"> capacitor <i>C<sub>y</sub></i></label>
-    <label for="iCy"><span>Capacitance <i>C<sub>y</sub></i></span><output id="oCy"></output></label><input type="range" id="iCy" min="0" max="1000">
+    <label class="chk"><input type="checkbox" id="ccy"> capacitor <i>C<sub>Y</sub></i></label>
+    <label for="iCy"><span>Capacitance <i>C<sub>Y</sub></i></span><output id="oCy"></output></label><input type="range" id="iCy" min="0" max="1000">
     <label class="chk"><input type="checkbox" id="cmov"> varistor (zinc oxide)</label>
     <label for="iV1"><span>Threshold <i>V</i><sub>1 mA</sub></span><output id="oV1"></output></label><input type="range" id="iV1" min="200" max="1200" step="10">
     <label for="ial"><span>Non-linearity <i>α</i></span><output id="oal"></output></label><input type="range" id="ial" min="10" max="50" step="1">
@@ -156,7 +156,7 @@ button.mini{min-height:34px;padding:0 10px;font-size:13px}
 <p>Both tests are specified by an open-circuit voltage, and that is where the resemblance ends. What decides how a protection behaves is the source behind that voltage: its impedance, the time scale, and therefore the energy and the spectrum.</p>
 <p><b>The fast transient</b> (Section 12.11) comes from a 50 Ω generator. Each pulse is 5/50 ns: a 5 ns front from 10 % to 90 %, and 50 ns between the two 50 % points. The pulses come in bursts of 75, at 5 kHz or 100 kHz, every 300 ms. Into a matched load one pulse carries</p>
 <div class="eq"><i>W<sub>eft</sub></i> ≃ (<i>V<sub>p</sub></i>/2)<sup>2</sup>/<i>R</i> · <i>t</i><sub>50</sub>/(2 ln 2) = 0.72 mJ at 2 kV &nbsp;&nbsp;(12.12.2)</div>
-<p>The pulse has little energy, but its spectrum reaches tens of megahertz, Fig. 12.30. A capacitor <i>C<sub>y</sub></i> toward the reference plane acts against the 50 Ω as a low-pass filter with time constant 50 Ω · <i>C<sub>y</sub></i>. With 4.7 nF that is 235 ns, much longer than the pulse, so the voltage has no time to rise.</p>
+<p>The pulse has little energy, but its spectrum reaches tens of megahertz, Fig. 12.30. A capacitor <i>C<sub>Y</sub></i> toward the reference plane acts against the 50 Ω as a low-pass filter with time constant 50 Ω · <i>C<sub>Y</sub></i>. With 4.7 nF that is 235 ns, much longer than the pulse, so the voltage has no time to rise.</p>
 <p><b>The surge</b> (Section 12.12) comes from the combination-wave generator. It gives 1.2/50 µs open circuit and 8/20 µs into a short circuit, so its effective impedance is</p>
 <div class="eq"><i>Z<sub>eff</sub></i> = <i>V<sub>p,oc</sub></i> / <i>I<sub>p,sc</sub></i> = 2 Ω &nbsp;&nbsp;(12.12.1)</div>
 <p>This becomes 12 Ω line to ground, because of the 10 Ω of the coupling network. Into a matched load the surge delivers ten thousand times the energy of a fast transient:</p>
@@ -171,7 +171,7 @@ button.mini{min-height:34px;padding:0 10px;font-size:13px}
 <h3>What to try</h3>
 <ol id="try">
 <li><b>The burst, unprotected.</b> Choose the first case. At 2 kV the port of the equipment, which is a high impedance, rises to about 1.8 kV. The difference from 2 kV is lost on the 33 nF of the network and the 10 nF blocking capacitor in series with the 100 pF of the equipment. With an upset threshold of 400 V the equipment fails.</li>
-<li><b>A few nanofarads.</b> Second case: 4.7 nF to the reference plane, with 20 nH of leads. The excursion falls to about 320 V and the equipment passes. Now raise <i>C<sub>y</sub></i> to 47 nF: the result hardly improves, about 260 V. The voltage left is the 20 nH of the leads times a d<i>i</i>/d<i>t</i> above 10 A/ns, as the readout <i>drop across the leads</i> shows. Set the leads to zero and the same 47 nF gives a few tens of volts.</li>
+<li><b>A few nanofarads.</b> Second case: 4.7 nF to the reference plane, with 20 nH of leads. The excursion falls to about 320 V and the equipment passes. Now raise <i>C<sub>Y</sub></i> to 47 nF: the result hardly improves, about 260 V. The voltage left is the 20 nH of the leads times a d<i>i</i>/d<i>t</i> above 10 A/ns, as the readout <i>drop across the leads</i> shows. Set the leads to zero and the same 47 nF gives a few tens of volts.</li>
 <li><b>The varistor against the burst.</b> Third case: only the 430 V varistor. The port is held near 600 V, which is a third of the unprotected value but still well above 400 V. The varistor works as specified and is simply the wrong device for this test.</li>
 <li><b>Long leads.</b> Fourth case: the 4.7 nF of the second case, mounted with 100 nH of leads, which is a few centimeters of wire and a loop. The excursion doubles, to about 680 V, and almost all of it is across the leads.</li>
 <li><b>The surge, unprotected.</b> Fifth case: 2 kV line to line, applied at the 90° peak of the line. The port reaches about 2.3 kV, that is the 2 kV of the surge on top of the 325 V of the line, for tens of microseconds.</li>
@@ -194,7 +194,7 @@ button.mini{min-height:34px;padding:0 10px;font-size:13px}
 <h3>The model</h3>
 <p><b>Surge generator.</b> The generator has the topology of the example circuit of IEC 61000-4-5: the energy-storage capacitor <i>C<sub>c</sub></i> with <i>R</i><sub><i>s</i>1</sub> across it, <i>R<sub>m</sub></i> and <i>L<sub>r</sub></i> in series, and <i>R</i><sub><i>s</i>2</sub> across the output. The element values were fitted so that the bare generator gives exactly 1.2/50 µs open circuit and 8/20 µs short circuit, with the front times and durations defined as in Section 12.12, and a ratio of 2 Ω: <i>C<sub>c</sub></i> = 6.09 µF, <i>R</i><sub><i>s</i>1</sub> = 19.7 Ω, <i>R<sub>m</sub></i> = 0.842 Ω, <i>L<sub>r</sub></i> = 10.8 µH, <i>R</i><sub><i>s</i>2</sub> = 25.9 Ω. At 2 kV it stores 13.7 J and delivers 7.46 J into 2 Ω, against the 7.4 J of (12.12.3). The coupling is 18 µF line to line, or 10 Ω and 9 µF line to ground, as in Fig. 12.34. The decoupling is taken as 1.5 mH. The network shortens the tail of the voltage, and the readout reports the waveform at its output.</p>
 <p><b>Burst generator.</b> Its electromotive force is <i>V k</i> (<i>t</i>/<i>τ</i><sub>1</sub>)<sup><i>n</i></sup>/[1 + (<i>t</i>/<i>τ</i><sub>1</sub>)<sup><i>n</i></sup>] e<sup>−<i>t</i>/<i>τ</i><sub>2</sub></sup>, with <i>τ</i><sub>1</sub> = 3.31 ns, <i>τ</i><sub>2</sub> = 57.1 ns, <i>n</i> = 1.8 and <i>k</i> normalizing the peak. It is placed behind 50 Ω and the 10 nF blocking capacitor, so that into 50 Ω it gives 5/50 ns with half the set voltage. The network adds 33 nF and 100 µH. At its output, at 4 kV into 50 Ω, the model gives 1.98 kV, a 6.2 ns front and a 48 ns width, inside the (2 ± 0.2) kV, (5.5 ± 1.5) ns and (45 ± 15) ns of Section 12.11. One pulse delivers 0.73 mJ into 50 Ω at 2 kV.</p>
-<p><b>The rest of the circuit.</b> The ac line is 230 V 50 Hz behind 0.2 Ω. The equipment is <i>R<sub>in</sub></i> in parallel with 100 pF. The protection branch is <i>L<sub>ℓ</sub></i> in series with <i>C<sub>y</sub></i>, in parallel with the varistor of (9.9.4) and its capacitance <i>C<sub>v</sub></i>.</p>
+<p><b>The rest of the circuit.</b> The ac line is 230 V 50 Hz behind 0.2 Ω. The equipment is <i>R<sub>in</sub></i> in parallel with 100 pF. The protection branch is <i>L<sub>ℓ</sub></i> in series with <i>C<sub>Y</sub></i>, in parallel with the varistor of (9.9.4) and its capacitance <i>C<sub>v</sub></i>.</p>
 <p><b>Numerical method.</b> The circuit is solved by nodal analysis with the second-order backward differentiation formula, the first step by backward Euler. The time step is 0.1 ns for the burst; for the surge it is 2 ns up to 3 µs and 50 ns afterwards, up to 200 µs. At each step the varistor is the only non-linear element: the linear network is reduced to its Thévenin equivalent at the varistor, and the scalar equation is solved by a safeguarded Newton method.</p>
 <p><b>What is left out.</b> The model leaves out the resistance of the grains, which makes a real varistor clamp higher at kiloamperes than (9.9.4) predicts, so the clamping voltage should be read on the data sheet. It also leaves out gas arresters and suppressor diodes, and the non-linearity of the equipment. Finally, it treats one conductor only, whereas the burst is applied to all of them at once.</p>
 </div>
@@ -443,7 +443,7 @@ function drawSpec(){const s=$('ssp');const V=S.lev;const ye=SPEC.e.map(x=>x*V),y
   const a=axes(s,{x:[100,1e9],y:[1e-12,1],xlog:true,ylog:true,xt:decadeTicks(100,1e9,'Hz').filter((_,i)=>i%2===0),yt:[1e-12,1e-10,1e-8,1e-6,1e-4,1e-2,1].map(v=>[v,'1e'+Math.round(L10(v))]),ml:46,mt:22,ylab:''});
   let g=a.g+`<text x="${a.ml}" y="14" class="lab">|V(f)|, V/Hz</text><g ${a.clip}>`;
   if(S.prot.cy){const Zs=isS()?(S.coup==='LL'?2:12):50;const fc=1/(2*PI*Zs*S.prot.Cy);const x=Math.max(a.ml,Math.min(a.ml+a.w,a.X(fc)));
-    g+=`<rect x="${x}" y="${a.mt}" width="${a.ml+a.w-x}" height="${a.h}" fill="var(--band)"/><text x="${Math.min(x+4,a.ml+a.w-120)}" y="${a.mt+a.h-8}">C<tspan font-size="9" dy="3">y</tspan><tspan dy="-3"> acts above ${fmtF(fc)}</tspan></text>`}
+    g+=`<rect x="${x}" y="${a.mt}" width="${a.ml+a.w-x}" height="${a.h}" fill="var(--band)"/><text x="${Math.min(x+4,a.ml+a.w-120)}" y="${a.mt+a.h-8}">C<tspan font-size="9" dy="3">Y</tspan><tspan dy="-3"> acts above ${fmtF(fc)}</tspan></text>`}
   g+=`<path d="${path(SPEC.fr.map((f,i)=>[f,ys[i]]),a.X,a.Y)}" fill="none" stroke="var(--cap)" stroke-width="2"/>`;
   g+=`<path d="${path(SPEC.fr.map((f,i)=>[f,ye[i]]),a.X,a.Y)}" fill="none" stroke="var(--ac)" stroke-width="2"/>`;
   g+=`<text x="${a.X(2e4)}" y="${a.Y(ys[0])+16}" fill="var(--cap)">surge</text><text x="${a.X(1e4)}" y="${a.Y(ye[0])-6}" fill="var(--ac)">burst</text>`;
@@ -490,7 +490,7 @@ function readouts(){const R=REF.o,P=SIM||R,pr=S.prot;
   let ok=true,t='';const P2=P;
   if(!isS()){const ex=P2.dvpk;ok=ex<=S.Vup;t=`<b>${ok?'The equipment passes':'The equipment is upset'}.</b> The fast transient moves its terminals by ${fV(ex)} from the line voltage, ${ok?'below':'above'} the ${S.Vup} V it tolerates. `;
     if(!SIM)t+='Nothing at the port stops the burst: the 33 nF of the network pass it, and the equipment is a high impedance. ';
-    else{if(pr.cy&&Math.abs(SIM.vLpk)>0.5*ex)t+=`Most of what is left is the drop across the ${Math.round(pr.Lld*1e9)} nH of the leads (${fV(Math.abs(SIM.vLpk))}): shorten them before increasing <i>C<sub>y</sub></i>. `;
+    else{if(pr.cy&&Math.abs(SIM.vLpk)>0.5*ex)t+=`Most of what is left is the drop across the ${Math.round(pr.Lld*1e9)} nH of the leads (${fV(Math.abs(SIM.vLpk))}): shorten them before increasing <i>C<sub>Y</sub></i>. `;
       if(pr.mov&&!pr.cy)t+='The varistor clamps at its own level, hundreds of volts, which is no help against an upset. ';}}
   else{const vp=Math.abs(P2.vpk);const okV=vp<=S.Vd;let okI=true,okW=true;
     if(SIM&&pr.mov){okI=Math.abs(SIM.imk)<=S.Im;okW=SIM.W<=S.Wm}ok=okV&&okI&&okW;

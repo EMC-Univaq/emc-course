@@ -145,7 +145,7 @@ function drawPWM(){
     g+=`<path d="${p}" fill="none" stroke="${cols[j]}" stroke-width="2"/><text x="${ml-6}" y="${y0+lh*0.6}" text-anchor="end" font-style="italic">v${nm[j]}</text>`}
   const V=S.Vdc,Yv=v=>rV[0]+(0.62*V-v)/(1.24*V)*rV[1];
   g+=`<rect x="${ml}" y="${rV[0]}" width="${w}" height="${rV[1]}" fill="none" stroke="var(--rule)"/>`;
-  [[V/2,'+V/2'],[V/6,'+V/6'],[-V/6,'−V/6'],[-V/2,'−V/2']].forEach(([v,l])=>g+=`<line x1="${ml}" x2="${ml+w}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="var(--grid)"/><text x="${ml-6}" y="${Yv(v)+4}" text-anchor="end">${l}</text>`);
+  [[V/2,'+V<tspan font-size="9" baseline-shift="sub">dc</tspan>/2'],[V/6,'+V<tspan font-size="9" baseline-shift="sub">dc</tspan>/6'],[-V/6,'−V<tspan font-size="9" baseline-shift="sub">dc</tspan>/6'],[-V/2,'−V<tspan font-size="9" baseline-shift="sub">dc</tspan>/2']].forEach(([v,l])=>g+=`<line x1="${ml}" x2="${ml+w}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="var(--grid)"/><text x="${ml-6}" y="${Yv(v)+4}" text-anchor="end">${l}</text>`);
   p='';let prev=null,nsteps=0;st.forEach(([t,l],k)=>{const v=V*((l[0]+l[1]+l[2])/3-0.5);if(prev!==null&&v!==prev){p+='L'+X(t).toFixed(1)+' '+Yv(prev).toFixed(1);nsteps++}p+=(k?'L':'M')+X(t).toFixed(1)+' '+Yv(v).toFixed(1);prev=v});
   g+=`<path d="${p}" fill="none" stroke="var(--ref)" stroke-width="2.4"/><text x="${ml+6}" y="${rV[0]+14}" class="lab" font-style="italic">v<tspan baseline-shift="sub" font-size="9">cm</tspan></text>`;
   for(let k=0;k<=4;k++){const t=T*k/4;g+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle">${fmtT(t).replace(' ',' ')}</text>`}
@@ -177,7 +177,7 @@ function drawCm(){
   const s=$('scm');const xt=[[0.3,'0.3 m'],[1,'1 m'],[3,'3 m'],[10,'10 m'],[30,'30 m'],[100,'100 m']];
   let mx=0;const pts=[];for(let k=0;k<=200;k++){const l=10**(L10(0.3)+(L10(300)-L10(0.3))*k/200);const q=icm(l);pts.push([l,q]);mx=Math.max(mx,q.lump,q.surge)}
   const yhi=Math.ceil(L10(mx*1.5)),ylo=yhi-3;const yt=[];for(let e=ylo;e<=yhi;e++)yt.push([e,10**e>=1?sig(10**e)+' A':sig(10**e*1e3)+' mA']);
-  const a=axes(s,L10(0.3),L10(300),ylo,yhi,xt,yt,'i_cm');let g=a.g+`<g clip-path="url(#cscm)">`;
+  const a=axes(s,L10(0.3),L10(300),ylo,yhi,xt,yt,'i<tspan font-size="9" baseline-shift="sub">cm</tspan>');let g=a.g+`<g clip-path="url(#cscm)">`;
   const P=fn=>'M'+pts.map(([l,q])=>a.X(l).toFixed(1)+' '+a.Y(L10(Math.max(fn(q),1e-6))).toFixed(1)).join('L');
   g+=`<path d="${P(q=>q.lump)}" fill="none" stroke="var(--ink)" stroke-dasharray="6 4" stroke-width="1.4"/><path d="${P(q=>q.surge)}" fill="none" stroke="var(--ink)" stroke-dasharray="1.5 3" stroke-width="2"/><path d="${P(q=>q.use)}" fill="none" stroke="var(--ref)" stroke-width="2.6"/></g>`;
   const lc=S.tr*S.v*C0/2;if(lc>0.3&&lc<300)g+=`<line x1="${a.X(lc)}" x2="${a.X(lc)}" y1="${a.mt}" y2="${a.mt+a.h}" stroke="var(--mut)" stroke-dasharray="1.5 3"/><text x="${a.X(lc)+4}" y="${a.mt+a.h-6}">2ℓ/v = τr</text>`;

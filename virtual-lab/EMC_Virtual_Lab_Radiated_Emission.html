@@ -143,10 +143,10 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
   </div>
 
   <div class="grid">
-    <section class="dev" aria-label="Spectrum analyser">
-      <h2>Spectrum analyser / EMI receiver <span>30 MHz &ndash; 1 GHz, 50 &Omega;</span></h2>
+    <section class="dev" aria-label="Spectrum analyzer">
+      <h2>Spectrum analyzer / EMI receiver <span>30 MHz &ndash; 1 GHz, 50 &Omega;</span></h2>
       <div class="screen">
-        <canvas id="scr" width="960" height="600" aria-label="Analyser screen"></canvas>
+        <canvas id="scr" width="960" height="600" aria-label="Analyzer screen"></canvas>
         <div class="busy" id="busy" hidden>MEASURING</div>
       </div>
       <div class="readout" id="readout"></div>
@@ -200,7 +200,7 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
         <path id="svgRay1" class="ray" d="M56 144L161 141"/><path id="svgRay2" class="ray" d="M56 144L100 176L161 141"/>
         <text class="sm" id="svgH" x="170" y="144">h = 1.00 m</text>
         <path class="dim" id="svgDim" d="M56 184H161"/><text class="sm" id="svgD" x="108" y="194" text-anchor="middle">3 m</text>
-        <text class="sm" id="svgPol" x="170" y="27">horizontal polarisation</text>
+        <text class="sm" id="svgPol" x="170" y="27">horizontal polarization</text>
         <text class="sm" id="svgAng" x="56" y="122" text-anchor="middle">turntable 0&deg;</text><text class="sm" id="svgCabTxt" x="10" y="110"></text>
       </svg>
 
@@ -208,7 +208,7 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
         <div class="seg" role="group" aria-label="Site">
           <button type="button" data-site="sac" aria-pressed="true">Semi-anechoic chamber</button><button type="button" data-site="oats" aria-pressed="false">Open-area site</button><button type="button" data-site="far" aria-pressed="false">Fully anechoic room</button>
         </div>
-        <div class="seg" role="group" aria-label="Polarisation of the antenna">
+        <div class="seg" role="group" aria-label="Polarization of the antenna">
           <button type="button" data-pol="H" aria-pressed="true">Horizontal</button><button type="button" data-pol="V" aria-pressed="false">Vertical</button>
         </div>
         <div class="params">
@@ -288,12 +288,12 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
     </section>
   </div>
 
-  <p class="foot">Model: the clock current (a trapezoid) flows in a loop on the board, which radiates as a small loop with vertical axis; the voltage it drops on the stretch of return shared with the cable reference drives a common-mode current into the cable, which radiates as a single wire carrying the whole of that current, either the same all along (Z<sub>CM</sub> given; an upper bound when the cable is not short) or with the standing wave of an open-ended wire. The metal ground plane is replaced by the images of the sources; the antenna reads the component of the field along its own polarisation. The antenna is ideal within its band: its pattern and the change of its factor with height are not modelled. The receiver is a Gaussian filter followed by peak, quasi-peak and average detectors with the CISPR 16-1-1 time constants, with thermal noise; the open-area site adds broadcast and mobile-radio signals. Levels are r.m.s. values, in dB&mu;V at the RF input and in dB&mu;V/m at the antenna.</p>
+  <p class="foot">Model: the clock current (a trapezoid) flows in a loop on the board, which radiates as a small loop with vertical axis; the voltage it drops on the stretch of return shared with the cable reference drives a common-mode current into the cable, which radiates as a single wire carrying the whole of that current, either the same all along (Z<sub>CM</sub> given; an upper bound when the cable is not short) or with the standing wave of an open-ended wire. The metal ground plane is replaced by the images of the sources; the antenna reads the component of the field along its own polarization. The antenna is ideal within its band: its pattern and the change of its factor with height are not modeled. The receiver is a Gaussian filter followed by peak, quasi-peak and average detectors with the CISPR 16-1-1 time constants, with thermal noise; the open-area site adds broadcast and mobile-radio signals. Levels are r.m.s. values, in dB&mu;V at the RF input and in dB&mu;V/m at the antenna.</p>
 </div>
 <script>
 /* ce_core.js
    Computing core of the virtual conducted-emission bench: a switching converter behind a
-   LISN, an optional mains filter, and a swept spectrum analyser / EMI receiver.
+   LISN, an optional mains filter, and a swept spectrum analyzer / EMI receiver.
    No dependence on the page: the same file is loaded by the browser and by the tests.
 
    Conventions
@@ -549,7 +549,7 @@ var CECore = (function () {
 
      e[0..n-1]: samples of the envelope, each lasting dt, that repeat with the period n dt;
      k: constants of the band (qpConstants). The capacitor is marched over one period, sample
-     by sample: exponential decay while U >= e, otherwise the equation linearised around the
+     by sample: exponential decay while U >= e, otherwise the equation linearized around the
      current voltage and solved exactly over the step (with sub-steps when the step is long
      against the time constants), which is stable whatever the duration of a sample. The
      voltage at the start of the period is the fixed point of the map over one period, found
@@ -744,7 +744,7 @@ var CECore = (function () {
     return { yr: yr, yi: yi, gr: gr, gi: gi, peakMixer: peak, g: g, slope: slope };
   }
 
-  /* Timing of a sweep (peak detector, analyser mode) or of a stepped scan (quasi-peak and
+  /* Timing of a sweep (peak detector, analyzer mode) or of a stepped scan (quasi-peak and
      average detectors, receiver mode), and the filter actually seen by the signal: a sweep
      faster than the filter can follow lowers and widens its response (Gaussian filter
      crossed by a linear chirp of rate R: amplitude (1+q)^(-1/4), width (1+q)^(1/2),
@@ -910,7 +910,7 @@ var CECore = (function () {
     var edge = new Float64Array(npts + 1);
     for (k = 1; k < npts; k++) edge[k] = s.log ? Math.sqrt(out.f[k - 1] * out.f[k]) : 0.5 * (out.f[k - 1] + out.f[k]);
     edge[0] = out.f[0]; edge[npts] = out.f[npts - 1];            // nothing outside the span is tuned
-    /* tunings: the centre of every bucket, plus every line of the signal or, when the lines
+    /* tunings: the center of every bucket, plus every line of the signal or, when the lines
        are denser than that, a raster with a step of a quarter of the bandwidth (sweep) or
        of half the bandwidth (stepped scan, as CISPR 16 prescribes)                         */
     var tun = [];
@@ -1031,7 +1031,7 @@ if (typeof module !== 'undefined') module.exports = CECore;
 </script>
 <script>
 /* vl_inst.js
-   Extension of the emulated analyser of ce_core.js for the other benches of the laboratory.
+   Extension of the emulated analyzer of ce_core.js for the other benches of the laboratory.
    It adds, without touching the filter, the detectors and the noise of the instrument:
    - sweeps of signals whose lines are sparse on a fine grid (a clock, its bursts, broadcast
      carriers), with a noise that depends on the frequency (noise-like ambient signals, the
@@ -1075,7 +1075,7 @@ var VLInst = (function (C) {
   /* ------------------------------------------------------------ tracking generator */
   /* amp(f): peak amplitude, in volts at the RF input, of the sinusoid that the bench returns
      when the generator is at f. The generator follows the tuning, so every point of the trace
-     is a sinusoid at the centre of the filter, plus the noise. Returns also the largest peak
+     is a sinusoid at the center of the filter, plus the noise. Returns also the largest peak
      at the mixer.                                                                           */
   function sweepTG(amp, s) {
     var t = C.timing(s), ax = axis(s), settle = 1;
@@ -1107,7 +1107,7 @@ var VLInst = (function (C) {
   }
 
   /* ------------------------------------------------------------ sparse lines */
-  /* S = { fg, segs: [{ n0, re, im, sr, si, centre }], segs2: [...] }: lines at the frequencies
+  /* S = { fg, segs: [{ n0, re, im, sr, si, center }], segs2: [...] }: lines at the frequencies
      (n0 + i) fg. Each list holds segments sorted by n0 that do not overlap; the two lists may
      overlap each other (the gated harmonics of a clock in one, isolated carriers in the other).
      sr + j si, if present, multiplies every line of the segment, so that many segments can share
@@ -1162,8 +1162,8 @@ var VLInst = (function (C) {
   function sweepSeg(S, s, opt) {
     var t = C.timing(s), sh = t.sh, ax = axis(s), c = bigContext(s, t), out = header(s, t, c, ax), npts = s.npts, edge = ax.edge, k, i, q;
     c.gain = (opt && opt.gain) || 1;
-    /* tunings: the centre of every bucket; every isolated line; around a group of lines (a gated
-       harmonic) a raster with a step of a quarter of the bandwidth near its centre (half in a
+    /* tunings: the center of every bucket; every isolated line; around a group of lines (a gated
+       harmonic) a raster with a step of a quarter of the bandwidth near its center (half in a
        stepped scan) and of one bandwidth (half in a stepped scan) on its skirts                */
     var tun = [], fg = S.fg, B6e = Math.sqrt(4 * LN2 / t.aEff), fine = B6e / (t.swept ? 4 : 2), coarse = B6e / (t.swept ? 1 : 2), LL = lists(S), total = 0;
     for (k = 0; k < npts; k++) tun.push(ax.f[k]);
@@ -1171,7 +1171,7 @@ var VLInst = (function (C) {
       var sg = LL[q][i], fa = sg.n0 * fg, fb = (sg.n0 + sg.re.length - 1) * fg;
       if (fb < edge[0] - t.W || fa > edge[npts] + t.W) continue;
       if (sg.re.length <= 8) { for (k = 0; k < sg.re.length; k++) tun.push((sg.n0 + k) * fg); continue; }
-      var a = Math.max(edge[0], fa - 2 * B6e), b = Math.min(edge[npts], fb + 2 * B6e), fc = sg.centre || 0.5 * (fa + fb), f;
+      var a = Math.max(edge[0], fa - 2 * B6e), b = Math.min(edge[npts], fb + 2 * B6e), fc = sg.center || 0.5 * (fa + fb), f;
       if (total > 40000) { out.flags.coarse = true; continue; }
       for (f = fc; f <= b; f += (f - fc < 1.5 * B6e ? fine : coarse)) { if (f >= a) { tun.push(f); total++; } }
       for (f = fc - fine; f >= a; f -= (fc - f < 1.5 * B6e ? fine : coarse)) { if (f <= b) { tun.push(f); total++; } }
@@ -1208,7 +1208,7 @@ var VLInst = (function (C) {
     c.sigma = 0;
     for (q = 0; q < LL.length; q++) for (i = firstSeg(LL[q], Math.ceil(fLo / S.fg)); i < LL[q].length && LL[q][i].n0 * S.fg <= fHi; i++) {
       var sg = LL[q][i];
-      if (sg.centre && sg.centre >= fLo && sg.centre <= fHi) cand.push(sg.centre);
+      if (sg.center && sg.center >= fLo && sg.center <= fHi) cand.push(sg.center);
       for (j = 0; j < sg.re.length && nl < 200 && sg.re.length <= 8; j++) { var fl = (sg.n0 + j) * S.fg; if (fl >= fLo && fl <= fHi) { cand.push(fl); nl++; } }
     }
     for (i = 0; i <= 40; i++) cand.push(fLo + (fHi - fLo) * i / 40);
@@ -1258,8 +1258,8 @@ if (typeof module !== 'undefined') module.exports = VLInst;
    brings the antenna voltage to the receiver. No dependence on the page.
 
    Geometry: the metal ground plane is z = 0; the apparatus is on the axis of the turntable at
-   the height HS; the antenna is at (dist, 0, hAnt). A horizontally polarised antenna reads the
-   component y of the electric field, a vertically polarised one the component z.
+   the height HS; the antenna is at (dist, 0, hAnt). A horizontally polarized antenna reads the
+   component y of the electric field, a vertically polarized one the component z.
    Sources (apparatus of the worked example of the course notes):
    - differential mode: the loop of the clock trace and of its return, in the plane of the
      board, a magnetic dipole of moment I A with vertical axis;
@@ -1412,7 +1412,7 @@ var RECore = (function (C) {
   function dBuVm(c) { return 20 * Math.log10(Math.max(Math.sqrt(c[0] * c[0] + c[1] * c[1]) / Math.SQRT2, 1e-8) / 1e-6); }   // r.m.s.; floor at -40 dBuV/m
 
   /* ------------------------------------------------------------ ambient signals */
-  /* r.m.s. field in dBuV/m with horizontal polarisation, and the change with vertical polarisation.
+  /* r.m.s. field in dBuV/m with horizontal polarization, and the change with vertical polarization.
      bw = 0: a carrier; otherwise a signal that looks like noise over the bandwidth bw.        */
   var AMBIENT = [
     { f: 88.3e6, e: 62, v: -3, bw: 0 }, { f: 91.7e6, e: 57, v: -3, bw: 0 }, { f: 94.9e6, e: 70, v: -3, bw: 0 }, { f: 98.1e6, e: 65, v: -3, bw: 0 },
@@ -1471,14 +1471,14 @@ var RECore = (function (C) {
         var n1 = Math.max(1, Math.ceil(fa / p.f0)), n2 = Math.floor(fb / p.f0);
         for (n = n1; n <= n2; n++) {
           var f = n * p.f0, A = harmonicField(p, n).total, g = chainGain(p, f);
-          segs.push({ n0: Math.round(f / fg) - K, re: Gr, im: Gi, sr: A[0] * g, si: A[1] * g, centre: f });
+          segs.push({ n0: Math.round(f / fg) - K, re: Gr, im: Gi, sr: A[0] * g, si: A[1] * g, center: f });
         }
       }
       if (p.site === 'oats') {
         for (i = 0; i < AMBIENT.length; i++) {
           var a = AMBIENT[i]; if (a.bw || a.f < fa || a.f > fb) continue;
           var e = Math.SQRT2 * 1e-6 * Math.pow(10, (a.e + (p.pol === 'V' ? a.v : 0)) / 20) * chainGain(p, a.f), ph = 2.399963 * i;
-          segs2.push({ n0: Math.round(a.f / fg), re: one, im: zero, sr: e * Math.cos(ph), si: e * Math.sin(ph), centre: a.f });
+          segs2.push({ n0: Math.round(a.f / fg), re: one, im: zero, sr: e * Math.cos(ph), si: e * Math.sin(ph), center: a.f });
         }
         segs2.sort(function (x1, x2) { return x1.n0 - x2.n0; });
       }
@@ -1522,7 +1522,7 @@ if (typeof module !== 'undefined') module.exports = RECore;
 
 </script>
 <script>
-/* panel.js - front panel of the emulated analyser, shared by the benches of the laboratory that
+/* panel.js - front panel of the emulated analyzer, shared by the benches of the laboratory that
    came after the first one. The bench supplies a configuration object:
      FMIN, FMAX            range of the instrument
      ids                   ids of the bench controls that restart the measurement
@@ -1619,7 +1619,7 @@ function VLPanel(cfg) {
   function markerFreq() { return st.mkTyped ? st.mkF : (last.o.fmax[st.mk] || last.o.f[st.mk]); }
   /* A typed marker sits exactly at its frequency: its level is read there, with the settings and the
      statistics of the sweep, and not taken from the highest response of the bucket of the display it
-     falls in. On a normalised trace it shows the trace, like the other markers.                   */
+     falls in. On a normalized trace it shows the trace, like the other markers.                   */
   function typedLevel() {
     var v = (st.mkTyped && st.mkF !== null && cfg.levelAt) ? cfg.levelAt(last.pr, last.s, st.mkF) : null;
     /* with Max hold a typed marker keeps the largest of the sweeps held, as the trace does */
@@ -2008,7 +2008,7 @@ function VLPanel(cfg) {
     var left = xa > 330; $('svgH').setAttribute('x', left ? xa - 9 : xa + 9); $('svgH').setAttribute('text-anchor', left ? 'end' : 'start'); $('svgH').setAttribute('y', ya + 3);
     $('svgH').textContent = 'h = ' + p.hAnt.toFixed(2) + ' m';
     $('svgPol').setAttribute('x', left ? xa - 9 : xa + 9); $('svgPol').setAttribute('text-anchor', left ? 'end' : 'start');
-    $('svgPol').textContent = (p.pol === 'H' ? 'horizontal' : 'vertical') + ' polarisation';
+    $('svgPol').textContent = (p.pol === 'H' ? 'horizontal' : 'vertical') + ' polarization';
     $('svgDim').setAttribute('d', 'M' + x0 + ' 184H' + xa); $('svgD').setAttribute('x', (x0 + xa) / 2); $('svgD').textContent = p.dist + ' m';
     $('svgAng').textContent = 'turntable ' + p.angle + '°';
     /* the cable of a student's apparatus is not drawn as it is: its length and position are to be found */
@@ -2028,7 +2028,7 @@ function VLPanel(cfg) {
     $('siteInfo').innerHTML = msg;
     var mi = '';
     if (b.mode !== 'stu') {
-      mi = p.model === 'notes' ? 'Cable as in the worked example of the notes: one elementary dipole at the centre of the table, with the current V/Z<sub>CM</sub> all along and the far-field term only.'
+      mi = p.model === 'notes' ? 'Cable as in the worked example of the notes: one elementary dipole at the center of the table, with the current V/Z<sub>CM</sub> all along and the far-field term only.'
         : (p.model === 'uniform' ? 'Cable as a line of short segments with the same current V/Z<sub>CM</sub> all along, each with its own distance and phase.'
           : 'Cable as an open-ended wire of 300 &Omega; against its surroundings: the current is a standing wave, largest when the cable is an odd number of quarter wavelengths long; Z<sub>CM</sub> is not used.');
       if (p.model !== 'wave') mi += ' With a uniform current the result is an upper bound once the cable is no longer short with respect to the wavelength.';
@@ -2060,7 +2060,7 @@ function VLPanel(cfg) {
     api.drawCurve(sc.x, sc.y, { xl: what === 'height' ? 'antenna height [m]' : 'turntable angle [deg]', yl: 'dBuV/m', mark: what === 'height' ? p.hAnt : p.angle, lim: lim,
                                 ticks: what === 'height' ? [1, 2, 3, 4] : [0, 90, 180, 270, 360] });
     var mn = Math.min.apply(null, sc.y);
-    $('scopeInfo').innerHTML = (p.eutOn ? '' : '<b class="bad">The apparatus is switched off.</b> ') + (b.mode === 'stu' ? 'Emission at <b>' : 'Harmonic ' + sc.n + ' of the clock, <b>') + api.fmtHz(sc.f) + '</b>, ' + (p.pol === 'H' ? 'horizontal' : 'vertical') + ' polarisation, ' +
+    $('scopeInfo').innerHTML = (p.eutOn ? '' : '<b class="bad">The apparatus is switched off.</b> ') + (b.mode === 'stu' ? 'Emission at <b>' : 'Harmonic ' + sc.n + ' of the clock, <b>') + api.fmtHz(sc.f) + '</b>, ' + (p.pol === 'H' ? 'horizontal' : 'vertical') + ' polarization, ' +
       (what === 'height' ? 'turntable at ' + p.angle + '&deg;' : 'antenna at ' + p.hAnt.toFixed(2) + ' m') + ': the field goes from <b>' + mn.toFixed(1) + '</b> to <b>' + sc.ymax.toFixed(1) + ' dB&mu;V/m</b>, with the maximum at <b>' +
       (what === 'height' ? sc.xmax.toFixed(2) + ' m' : sc.xmax + '&deg;') + '</b>. The dashed line is the present position' + (isNaN(lim) ? '.' : ', the horizontal one the limit.') +
       ' The curve is the emission alone, without the noise of the chain and without the ambient signals.';

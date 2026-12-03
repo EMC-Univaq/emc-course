@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Spectrum Analyser Bench</title>
+<title>Spectrum Analyzer Bench</title>
 <style>
 /* Layout: the instrument (a dark device with its screen and keys) on the left, the bench it is
    connected to on the right; the measurement record and the oscilloscope view below. */
@@ -138,15 +138,15 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
 <body>
 <div class="wrap">
   <div class="head">
-    <h1>Spectrum Analyser Bench</h1>
-    <p>A signal generator connected to the emulated spectrum analyser of the laboratory. The signals are known in every detail, so that what the instrument shows can be compared with what is there: learn the frequency and amplitude axes, the resolution bandwidth, the noise floor, the sweep time, the overload of the first mixer and the three detectors before using the instrument on an EMC problem.</p>
+    <h1>Spectrum Analyzer Bench</h1>
+    <p>A signal generator connected to the emulated spectrum analyzer of the laboratory. The signals are known in every detail, so that what the instrument shows can be compared with what is there: learn the frequency and amplitude axes, the resolution bandwidth, the noise floor, the sweep time, the overload of the first mixer and the three detectors before using the instrument on an EMC problem.</p>
   </div>
 
   <div class="grid">
-    <section class="dev" aria-label="Spectrum analyser">
-      <h2>Spectrum analyser / EMI receiver <span>9 kHz &ndash; 100 MHz, 50 &Omega;</span></h2>
+    <section class="dev" aria-label="Spectrum analyzer">
+      <h2>Spectrum analyzer / EMI receiver <span>9 kHz &ndash; 100 MHz, 50 &Omega;</span></h2>
       <div class="screen">
-        <canvas id="scr" width="960" height="600" aria-label="Analyser screen"></canvas>
+        <canvas id="scr" width="960" height="600" aria-label="Analyzer screen"></canvas>
         <div class="busy" id="busy" hidden>MEASURING</div>
       </div>
       <div class="readout" id="readout"></div>
@@ -185,7 +185,7 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
 
     <section class="bench" aria-label="Signal generator">
       <h2>Signal generator</h2>
-      <svg class="chain" viewBox="0 0 440 112" role="img" aria-label="The signal generator, an optional external attenuator and the cable to the RF input of the analyser">
+      <svg class="chain" viewBox="0 0 440 112" role="img" aria-label="The signal generator, an optional external attenuator and the cable to the RF input of the analyzer">
         <rect class="box" x="10" y="30" width="118" height="52"/>
         <path class="sig" d="M34 56c6 -16 12 -16 18 0s12 16 18 0"/>
         <text class="sm" x="69" y="22" text-anchor="middle">signal generator</text>
@@ -197,7 +197,7 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
         <path class="sig" d="M250 56H318"/>
         <text class="sm" x="284" y="48" text-anchor="middle">cable</text>
         <rect class="box" x="318" y="30" width="112" height="52"/>
-        <text class="sm" x="374" y="22" text-anchor="middle">analyser</text>
+        <text class="sm" x="374" y="22" text-anchor="middle">analyzer</text>
         <text class="sm" x="374" y="52" text-anchor="middle">RF input</text>
         <text class="sm" x="374" y="68" text-anchor="middle">50 &Omega;, a.c. coupled</text>
         <text class="sm" id="svgSig" x="10" y="104"></text>
@@ -253,7 +253,7 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
       <div class="bar"><h2>Measurement record</h2><div class="row"><button type="button" id="copyRec">Copy table</button><button type="button" id="copyTrace">Copy trace</button><button type="button" id="clearRec">Clear</button></div></div>
       <p class="empty" id="recEmpty">No final measurement yet. Put the marker on a line and press &ldquo;Measure at marker&rdquo;: the three detectors are read there with the CISPR bandwidth of that frequency (200 Hz below 150 kHz, 9 kHz up to 30 MHz, 120 kHz above) and a dwell of one second.</p>
       <div class="tw"><table id="rec" hidden><thead><tr><th>#</th><th>f [MHz]</th><th>PK</th><th>QP</th><th>AV</th><th>PK [dBm]</th><th>RBW</th><th class="l">setup</th></tr></thead><tbody></tbody></table></div>
-      <p class="hint" id="recNote" hidden>Levels in dB&mu;V r.m.s. at the RF input of the analyser, or at the output of the generator when the correction for the external attenuator is on.</p>
+      <p class="hint" id="recNote" hidden>Levels in dB&mu;V r.m.s. at the RF input of the analyzer, or at the output of the generator when the correction for the external attenuator is on.</p>
       <textarea class="copybuf" id="copybuf" hidden aria-label="Text to copy"></textarea>
     </section>
     <section class="card" aria-label="Signal in time">
@@ -263,12 +263,12 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
     </section>
   </div>
 
-  <p class="foot">Model: the generator delivers a periodic signal, described exactly by its lines; an external attenuator and a lossless cable bring it to the RF input. The analyser is the one of the other benches of the laboratory: input attenuator and preamplifier, a first mixer that saturates (a memoryless limiter), a Gaussian resolution filter, peak, quasi-peak and average detectors with the CISPR 16-1-1 time constants, thermal noise. An overload of the mixer creates odd harmonics and intermodulation products that are not in the signal. The input is a.c. coupled: the d.c. component of a pulse train is not shown. The generator has no noise of its own and no frequency error. Levels are r.m.s. values of the equivalent sinusoid, in dB&mu;V.</p>
+  <p class="foot">Model: the generator delivers a periodic signal, described exactly by its lines; an external attenuator and a lossless cable bring it to the RF input. The analyzer is the one of the other benches of the laboratory: input attenuator and preamplifier, a first mixer that saturates (a memoryless limiter), a Gaussian resolution filter, peak, quasi-peak and average detectors with the CISPR 16-1-1 time constants, thermal noise. An overload of the mixer creates odd harmonics and intermodulation products that are not in the signal. The input is a.c. coupled: the d.c. component of a pulse train is not shown. The generator has no noise of its own and no frequency error. Levels are r.m.s. values of the equivalent sinusoid, in dB&mu;V.</p>
 </div>
 <script>
 /* ce_core.js
    Computing core of the virtual conducted-emission bench: a switching converter behind a
-   LISN, an optional mains filter, and a swept spectrum analyser / EMI receiver.
+   LISN, an optional mains filter, and a swept spectrum analyzer / EMI receiver.
    No dependence on the page: the same file is loaded by the browser and by the tests.
 
    Conventions
@@ -524,7 +524,7 @@ var CECore = (function () {
 
      e[0..n-1]: samples of the envelope, each lasting dt, that repeat with the period n dt;
      k: constants of the band (qpConstants). The capacitor is marched over one period, sample
-     by sample: exponential decay while U >= e, otherwise the equation linearised around the
+     by sample: exponential decay while U >= e, otherwise the equation linearized around the
      current voltage and solved exactly over the step (with sub-steps when the step is long
      against the time constants), which is stable whatever the duration of a sample. The
      voltage at the start of the period is the fixed point of the map over one period, found
@@ -719,7 +719,7 @@ var CECore = (function () {
     return { yr: yr, yi: yi, gr: gr, gi: gi, peakMixer: peak, g: g, slope: slope };
   }
 
-  /* Timing of a sweep (peak detector, analyser mode) or of a stepped scan (quasi-peak and
+  /* Timing of a sweep (peak detector, analyzer mode) or of a stepped scan (quasi-peak and
      average detectors, receiver mode), and the filter actually seen by the signal: a sweep
      faster than the filter can follow lowers and widens its response (Gaussian filter
      crossed by a linear chirp of rate R: amplitude (1+q)^(-1/4), width (1+q)^(1/2),
@@ -885,7 +885,7 @@ var CECore = (function () {
     var edge = new Float64Array(npts + 1);
     for (k = 1; k < npts; k++) edge[k] = s.log ? Math.sqrt(out.f[k - 1] * out.f[k]) : 0.5 * (out.f[k - 1] + out.f[k]);
     edge[0] = out.f[0]; edge[npts] = out.f[npts - 1];            // nothing outside the span is tuned
-    /* tunings: the centre of every bucket, plus every line of the signal or, when the lines
+    /* tunings: the center of every bucket, plus every line of the signal or, when the lines
        are denser than that, a raster with a step of a quarter of the bandwidth (sweep) or
        of half the bandwidth (stepped scan, as CISPR 16 prescribes)                         */
     var tun = [];
@@ -1006,7 +1006,7 @@ if (typeof module !== 'undefined') module.exports = CECore;
 </script>
 <script>
 /* vl_inst.js
-   Extension of the emulated analyser of ce_core.js for the other benches of the laboratory.
+   Extension of the emulated analyzer of ce_core.js for the other benches of the laboratory.
    It adds, without touching the filter, the detectors and the noise of the instrument:
    - sweeps of signals whose lines are sparse on a fine grid (a clock, its bursts, broadcast
      carriers), with a noise that depends on the frequency (noise-like ambient signals, the
@@ -1050,7 +1050,7 @@ var VLInst = (function (C) {
   /* ------------------------------------------------------------ tracking generator */
   /* amp(f): peak amplitude, in volts at the RF input, of the sinusoid that the bench returns
      when the generator is at f. The generator follows the tuning, so every point of the trace
-     is a sinusoid at the centre of the filter, plus the noise. Returns also the largest peak
+     is a sinusoid at the center of the filter, plus the noise. Returns also the largest peak
      at the mixer.                                                                           */
   function sweepTG(amp, s) {
     var t = C.timing(s), ax = axis(s), settle = 1;
@@ -1082,7 +1082,7 @@ var VLInst = (function (C) {
   }
 
   /* ------------------------------------------------------------ sparse lines */
-  /* S = { fg, segs: [{ n0, re, im, sr, si, centre }], segs2: [...] }: lines at the frequencies
+  /* S = { fg, segs: [{ n0, re, im, sr, si, center }], segs2: [...] }: lines at the frequencies
      (n0 + i) fg. Each list holds segments sorted by n0 that do not overlap; the two lists may
      overlap each other (the gated harmonics of a clock in one, isolated carriers in the other).
      sr + j si, if present, multiplies every line of the segment, so that many segments can share
@@ -1137,8 +1137,8 @@ var VLInst = (function (C) {
   function sweepSeg(S, s, opt) {
     var t = C.timing(s), sh = t.sh, ax = axis(s), c = bigContext(s, t), out = header(s, t, c, ax), npts = s.npts, edge = ax.edge, k, i, q;
     c.gain = (opt && opt.gain) || 1;
-    /* tunings: the centre of every bucket; every isolated line; around a group of lines (a gated
-       harmonic) a raster with a step of a quarter of the bandwidth near its centre (half in a
+    /* tunings: the center of every bucket; every isolated line; around a group of lines (a gated
+       harmonic) a raster with a step of a quarter of the bandwidth near its center (half in a
        stepped scan) and of one bandwidth (half in a stepped scan) on its skirts                */
     var tun = [], fg = S.fg, B6e = Math.sqrt(4 * LN2 / t.aEff), fine = B6e / (t.swept ? 4 : 2), coarse = B6e / (t.swept ? 1 : 2), LL = lists(S), total = 0;
     for (k = 0; k < npts; k++) tun.push(ax.f[k]);
@@ -1146,7 +1146,7 @@ var VLInst = (function (C) {
       var sg = LL[q][i], fa = sg.n0 * fg, fb = (sg.n0 + sg.re.length - 1) * fg;
       if (fb < edge[0] - t.W || fa > edge[npts] + t.W) continue;
       if (sg.re.length <= 8) { for (k = 0; k < sg.re.length; k++) tun.push((sg.n0 + k) * fg); continue; }
-      var a = Math.max(edge[0], fa - 2 * B6e), b = Math.min(edge[npts], fb + 2 * B6e), fc = sg.centre || 0.5 * (fa + fb), f;
+      var a = Math.max(edge[0], fa - 2 * B6e), b = Math.min(edge[npts], fb + 2 * B6e), fc = sg.center || 0.5 * (fa + fb), f;
       if (total > 40000) { out.flags.coarse = true; continue; }
       for (f = fc; f <= b; f += (f - fc < 1.5 * B6e ? fine : coarse)) { if (f >= a) { tun.push(f); total++; } }
       for (f = fc - fine; f >= a; f -= (fc - f < 1.5 * B6e ? fine : coarse)) { if (f <= b) { tun.push(f); total++; } }
@@ -1183,7 +1183,7 @@ var VLInst = (function (C) {
     c.sigma = 0;
     for (q = 0; q < LL.length; q++) for (i = firstSeg(LL[q], Math.ceil(fLo / S.fg)); i < LL[q].length && LL[q][i].n0 * S.fg <= fHi; i++) {
       var sg = LL[q][i];
-      if (sg.centre && sg.centre >= fLo && sg.centre <= fHi) cand.push(sg.centre);
+      if (sg.center && sg.center >= fLo && sg.center <= fHi) cand.push(sg.center);
       for (j = 0; j < sg.re.length && nl < 200 && sg.re.length <= 8; j++) { var fl = (sg.n0 + j) * S.fg; if (fl >= fLo && fl <= fHi) { cand.push(fl); nl++; } }
     }
     for (i = 0; i <= 40; i++) cand.push(fLo + (fHi - fLo) * i / 40);
@@ -1228,7 +1228,7 @@ if (typeof module !== 'undefined') module.exports = VLInst;
 </script>
 <script>
 /* sg_core.js - bench 0 of the virtual laboratory: a signal generator connected to the emulated
-   analyser of ce_core.js, to learn the instrument on signals of which everything is known.
+   analyzer of ce_core.js, to learn the instrument on signals of which everything is known.
 
    Every signal is periodic and is described by its lines on a grid fg (complex peak phasors,
    volts across the 50 ohm of the RF input): a sinusoid with or without the harmonics of the
@@ -1238,7 +1238,7 @@ if (typeof module !== 'undefined') module.exports = VLInst;
    time-domain view.                                                                         */
 "use strict";
 var SGCore = (function (C) {
-  var TWO_PI = 2 * Math.PI, FTOP = 100e6;          // highest frequency of the analyser of this bench
+  var TWO_PI = 2 * Math.PI, FTOP = 100e6;          // highest frequency of the analyzer of this bench
   var G_PRE = 20, NZONE = 4000;                    // gain of the preamplifier [dB], as in ce_core.js; see zoneFrontEnd
 
   function dBmToPeak(dBm) { return Math.SQRT2 * 0.2236067977 * Math.pow(10, dBm / 20); }   // 0 dBm = 223.6 mV r.m.s. on 50 ohm
@@ -1258,7 +1258,7 @@ var SGCore = (function (C) {
     var add = function (nn, re, im) { if (nn >= 1) S.sparse.push([nn, re, im || 0]); if (nn > S.nTop) S.nTop = nn; };
     if (p.type === 'sine') {
       S.fg = p.fc; A = dBmToPeak(p.level); add(1, A, 0);
-      /* harmonics of a real generator, in quadrature with what the mixer of the analyser adds */
+      /* harmonics of a real generator, in quadrature with what the mixer of the analyzer adds */
       if (p.hd) { add(2, 0, A * Math.pow(10, -p.hd2 / 20)); add(3, 0, A * Math.pow(10, -p.hd3 / 20)); }
       S.info = { fc: p.fc, A: A };
     } else if (p.type === 'two') {
@@ -1413,7 +1413,7 @@ if (typeof module !== 'undefined') module.exports = SGCore;
 
 </script>
 <script>
-/* panel.js - front panel of the emulated analyser, shared by the benches of the laboratory that
+/* panel.js - front panel of the emulated analyzer, shared by the benches of the laboratory that
    came after the first one. The bench supplies a configuration object:
      FMIN, FMAX            range of the instrument
      ids                   ids of the bench controls that restart the measurement
@@ -1510,7 +1510,7 @@ function VLPanel(cfg) {
   function markerFreq() { return st.mkTyped ? st.mkF : (last.o.fmax[st.mk] || last.o.f[st.mk]); }
   /* A typed marker sits exactly at its frequency: its level is read there, with the settings and the
      statistics of the sweep, and not taken from the highest response of the bucket of the display it
-     falls in. On a normalised trace it shows the trace, like the other markers.                   */
+     falls in. On a normalized trace it shows the trace, like the other markers.                   */
   function typedLevel() {
     var v = (st.mkTyped && st.mkF !== null && cfg.levelAt) ? cfg.levelAt(last.pr, last.s, st.mkF) : null;
     /* with Max hold a typed marker keeps the largest of the sweeps held, as the trace does */
@@ -1923,7 +1923,7 @@ function VLPanel(cfg) {
     $('svgSig').textContent = p.none ? '' : (p.type === 'student' ? 'signal no. ' + b.stuNo : NAME[p.type]);
     var blind = p.none || p.type === 'student';
     var pk = api.drawWave(blind ? null : w.x, w.T, 'V');
-    $('scopeInfo').innerHTML = p.none ? '' : p.type === 'student' ? 'No oscilloscope for this signal: everything has to be found with the analyser.' : 'One period of the signal at the output of the generator, on 50 &Omega;: <b>' + api.fmtTime(w.T) + '</b>, largest value <b>' +
+    $('scopeInfo').innerHTML = p.none ? '' : p.type === 'student' ? 'No oscilloscope for this signal: everything has to be found with the analyzer.' : 'One period of the signal at the output of the generator, on 50 &Omega;: <b>' + api.fmtTime(w.T) + '</b>, largest value <b>' +
       (pk >= 0.1 ? api.trim0(pk.toPrecision(3)) + ' V' : api.trim0((pk * 1e3).toPrecision(3)) + ' mV') + '</b>' +
       (p.type === 'pulse' || (p.type === 'student' && p.stu.kind === 'pulse') ? ' above or below the mean, which the a.c. coupling removes.' : '.') +
       (w.T * (p.fc || 0) > 300 ? ' The carrier makes ' + Math.round(w.T * p.fc) + ' cycles in this time: what is seen is its envelope.' : '');
@@ -1952,7 +1952,7 @@ function VLPanel(cfg) {
     finalRbw: function (f) { return { B: C.qpConstants(f).B, def: 6 }; },
     corr: function (p) { return p.pad; },
     unit: function () { return 'dBµV'; },
-    what: function (on, last) { return (on && last.p.pad) ? 'voltage at the output of the generator' : 'voltage at the RF input of the analyser'; },
+    what: function (on, last) { return (on && last.p.pad) ? 'voltage at the output of the generator' : 'voltage at the RF input of the analyzer'; },
     readoutExtra: function (last, f, lev) { return isNaN(lev) ? [] : ['<span>' + dBm(lev).toFixed(1) + ' dBm</span>']; },
     flags: function (last, st) { var f = last.pr.fe.peakMixer > C.MIXER_OVLD ? ['RF OVLD'] : []; if (st.run && last.s.det === 'PK' && (b.ms || 0) > 3000) f.push('RUN PAUSED'); return f; },
     annot: function (last) { return last.p.pad ? '  pad ' + last.p.pad + ' dB' : ''; },

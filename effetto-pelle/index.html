@@ -254,7 +254,7 @@ function drawPR(){const s=$('spr');const f=S.f,d=dlt(f);
   const xs=[];for(let i=0;i<=200;i++)xs.push(i/200);
   const mag=xs.map(x=>[x,cabs(Jr(f,x))]),ex=xs.map(x=>[x,Math.exp(-(1-x)*S.rw/d)]);
   const inst=xs.map(x=>{const J=Jr(f,x);return[x,J.re*Math.cos(phase)-J.im*Math.sin(phase)]});
-  const a=axes(s,{x:[0,1],y:[-1,1.05],xt:linTicks(0,1,0.25,v=>v),yt:linTicks(-1,1,0.5,v=>v),xlab:'r / r_w',ylab:'J / J(r_w)',ml:44});let g=a.g;
+  const a=axes(s,{x:[0,1],y:[-1,1.05],xt:linTicks(0,1,0.25,v=>v),yt:linTicks(-1,1,0.5,v=>v),xlab:'r / r<tspan font-size="9" baseline-shift="sub">w</tspan>',ylab:'J / J(r<tspan font-size="9" baseline-shift="sub">w</tspan>)',ml:44});let g=a.g;
   g+=`<line x1="${a.ml}" x2="${a.ml+a.w}" y1="${a.Y(0)}" y2="${a.Y(0)}" stroke="var(--mut)"/><g ${a.clip}>`;
   if(d<S.rw)g+=`<rect x="${a.X(1-d/S.rw)}" y="${a.mt}" width="${a.X(1)-a.X(1-d/S.rw)}" height="${a.h}" fill="var(--band)"/>`;
   g+=`<path d="${path(ex,a.X,a.Y)}" fill="none" stroke="var(--ink)" stroke-dasharray="6 4" stroke-width="1.3"/><path d="${path(mag,a.X,a.Y)}" fill="none" stroke="var(--ac)" stroke-width="2.4"/><path d="${path(inst,a.X,a.Y)}" fill="none" stroke="var(--cap)" stroke-width="2"/></g>`;
