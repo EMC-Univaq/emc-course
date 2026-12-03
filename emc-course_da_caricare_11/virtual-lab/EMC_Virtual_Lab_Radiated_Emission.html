@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Radiated Emission Bench</title>
+<style>
+/* Layout: the instrument (a dark device with its screen and keys) on the left, the bench it is
+   connected to on the right; the measurement record and the oscilloscope view below. */
+:root {
+  --bg: #e9edea; --surface: #f7f9f7; --fg: #18211f; --muted: #56635f; --line: #c9d2ce;
+  --accent: #0d6a5f; --accent-fg: #ffffff; --good: #1c7a3c; --bad: #b3261e; --warn: #9a5a00;
+  --dev: #252d2b; --dev-2: #303a37; --dev-fg: #e4ebe8; --dev-muted: #9fb0aa; --dev-line: #46534f;
+  --key: #3b4744; --key-on: #ffd84a; --key-on-fg: #201a00;
+  --scr: #06100e; --scr-grid: #1f3b35; --scr-grid2: #14261f; --scr-text: #b6d6cd;
+  --trace: #ffd84a; --hold: #5fd0ff; --lim-qp: #ff6b6b; --lim-av: #ffa94d; --mark: #8dfcff; --scr-warn: #ff7a59;
+  --f-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --f-body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111615; --surface: #19201e; --fg: #e2e9e6; --muted: #98a7a2; --line: #2d3835;
+    --accent: #56c7b7; --accent-fg: #05211d; --good: #5fd08a; --bad: #ff8a80; --warn: #f0b24a;
+    --dev: #1c2321; --dev-2: #262f2d; --dev-fg: #e4ebe8; --dev-muted: #9fb0aa; --dev-line: #3a4643;
+    --key: #323d3a; --key-on: #ffd84a; --key-on-fg: #201a00;
+    --scr: #040b0a; --scr-grid: #1f3b35; --scr-grid2: #14261f; --scr-text: #b6d6cd;
+    --trace: #ffd84a; --hold: #5fd0ff; --lim-qp: #ff6b6b; --lim-av: #ffa94d; --mark: #8dfcff; --scr-warn: #ff7a59;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111615; --surface: #19201e; --fg: #e2e9e6; --muted: #98a7a2; --line: #2d3835;
+  --accent: #56c7b7; --accent-fg: #05211d; --good: #5fd08a; --bad: #ff8a80; --warn: #f0b24a;
+  --dev: #1c2321; --dev-2: #262f2d; --dev-fg: #e4ebe8; --dev-muted: #9fb0aa; --dev-line: #3a4643;
+  --key: #323d3a; --key-on: #ffd84a; --key-on-fg: #201a00;
+  --scr: #040b0a; --scr-grid: #1f3b35; --scr-grid2: #14261f; --scr-text: #b6d6cd;
+  --trace: #ffd84a; --hold: #5fd0ff; --lim-qp: #ff6b6b; --lim-av: #ffa94d; --mark: #8dfcff; --scr-warn: #ff7a59;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.45; margin: 0; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-inline: 16px; padding-block: 18px 40px; display: flex; flex-direction: column; gap: 18px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; letter-spacing: 0.01em; margin: 0; text-wrap: balance; }
+h1 { font-size: 30px; line-height: 1.1; }
+h2 { font-size: 20px; text-transform: uppercase; letter-spacing: 0.06em; }
+h3 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+p { margin: 0; }
+.head { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; justify-content: space-between; }
+.head p { color: var(--muted); max-width: 70ch; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 980px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- instrument */
+.dev { background: var(--dev); color: var(--dev-fg); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.dev h2 { color: var(--dev-fg); display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.dev h2 span { font-family: var(--f-body); font-size: 12px; text-transform: none; letter-spacing: 0; color: var(--dev-muted); font-weight: 400; }
+.screen { position: relative; background: var(--scr); border: 1px solid var(--dev-line); border-radius: 6px; overflow: hidden; }
+#scr { display: block; width: 100%; aspect-ratio: 16 / 10; cursor: crosshair; touch-action: manipulation; }
+@media (max-width: 560px) { #scr { aspect-ratio: 4 / 3.4; } }
+.busy { position: absolute; right: 10px; bottom: 34px; font-family: var(--f-mono); font-size: 12px; color: var(--scr-warn); background: var(--scr); padding: 2px 6px; border: 1px solid var(--scr-warn); border-radius: 3px; }
+.readout { font-family: var(--f-mono); font-size: 13px; background: var(--dev-2); border-radius: 6px; padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 4px 18px; font-variant-numeric: tabular-nums; min-width: 0; }
+.readout b { color: var(--mark); font-weight: 600; }
+.readout .note { color: var(--dev-muted); }
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; }
+.kg { background: var(--dev-2); border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.kg h3 { color: var(--dev-muted); }
+.row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.row label { font-size: 13px; color: var(--dev-muted); min-width: 62px; }
+.dev input[type="number"], .dev select { background: var(--scr); color: var(--dev-fg); border: 1px solid var(--dev-line); border-radius: 4px; padding: 5px 6px; font-family: var(--f-mono); font-size: 13px; min-width: 0; }
+.dev input[type="number"] { width: 84px; }
+.dev select { max-width: 100%; }
+.dev input:disabled, .dev select:disabled { opacity: 0.45; }
+button { font-family: var(--f-display); font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; border-radius: 4px; border: 1px solid transparent; padding: 5px 10px; cursor: pointer; }
+.dev button { background: var(--key); color: var(--dev-fg); border-color: var(--dev-line); }
+.dev button:hover { border-color: var(--dev-muted); }
+.dev button[aria-pressed="true"] { background: var(--key-on); color: var(--key-on-fg); border-color: var(--key-on); }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+.hint { font-size: 12px; color: var(--dev-muted); }
+
+/* ---------- bench */
+.bench { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.bench h2 { color: var(--fg); }
+.chain { width: 100%; height: auto; display: block; }
+.chain text { font-family: var(--f-body); font-size: 11px; fill: var(--fg); }
+.chain .sm { font-size: 9.5px; fill: var(--muted); }
+.chain .box { fill: var(--bg); stroke: var(--fg); stroke-width: 1.2; }
+.chain .wire { stroke: var(--fg); stroke-width: 1.2; fill: none; }
+.chain .sig { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.chain .off { opacity: 0.35; }
+details { border-top: 1px solid var(--line); padding-top: 8px; }
+summary { cursor: pointer; font-family: var(--f-display); font-size: 16px; text-transform: uppercase; letter-spacing: 0.06em; }
+.params { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 12px; margin-top: 10px; }
+.params label { display: block; font-size: 12.5px; color: var(--muted); min-width: 0; }
+.params label input, .params label select { display: block; margin-top: 3px; }
+.bench input[type="number"], .bench input[type="text"], .bench select { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 5px 6px; font-family: var(--f-mono); font-size: 13px; width: 100%; min-width: 0; }
+.bench input:disabled { color: var(--muted); }
+.check { display: flex; gap: 8px; align-items: center; font-size: 13.5px; margin-top: 8px; }
+.bench button { background: var(--accent); color: var(--accent-fg); }
+.bench button.quiet { background: transparent; color: var(--accent); border-color: var(--accent); }
+.info { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.info b { color: var(--fg); font-family: var(--f-mono); font-weight: 600; }
+.info .bad { color: var(--bad); }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+.seg button { background: transparent; color: var(--accent); border-color: var(--accent); }
+
+/* ---------- record and scope */
+.lower { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 980px) { .lower { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.card button { background: transparent; color: var(--accent); border-color: var(--accent); }
+.tw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-family: var(--f-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+th, td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-family: var(--f-body); font-weight: 600; font-size: 12px; color: var(--muted); }
+td.pass { color: var(--good); } td.fail { color: var(--bad); font-weight: 600; }
+td.l, th.l { text-align: left; }
+.empty { color: var(--muted); font-size: 13.5px; }
+#scope { display: block; width: 100%; aspect-ratio: 16 / 7; background: var(--scr); border-radius: 6px; }
+.foot { color: var(--muted); font-size: 13px; max-width: 95ch; }
+textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-size: 12px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------- additions for the benches after the first one */
+.chain .tap { fill: var(--accent); stroke: none; }
+.chain .tapt { font-size: 10.5px; fill: var(--accent); font-weight: 600; }
+.chain .off { display: none; }
+.chain .dim { stroke: var(--muted); stroke-width: 0.8; fill: none; }
+.chain .gp { stroke: var(--fg); stroke-width: 2.2; }
+.chain .ray { stroke: var(--accent); stroke-width: 1; fill: none; stroke-dasharray: 4 3; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.key2 { color: var(--fg); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>Radiated Emission Bench</h1>
+    <p>A small digital apparatus with its cable on the turntable of a test site, an antenna on its mast and an emulated EMI receiver. Turn the reading into a field strength, find the worst orientation and height, tell the emission from the ambient signals, compare it with the limit and remove what exceeds it.</p>
+  </div>
+
+  <div class="grid">
+    <section class="dev" aria-label="Spectrum analyzer">
+      <h2>Spectrum analyzer / EMI receiver <span>30 MHz &ndash; 1 GHz, 50 &Omega;</span></h2>
+      <div class="screen">
+        <canvas id="scr" width="960" height="600" aria-label="Analyzer screen"></canvas>
+        <div class="busy" id="busy" hidden>MEASURING</div>
+      </div>
+      <div class="readout" id="readout"></div>
+      <div class="keys">
+        <div class="kg">
+          <h3>Frequency</h3>
+          <div class="row"><label for="fstart">Start</label><input type="number" id="fstart" value="30" step="any" min="0"><select id="fstartU" aria-label="Start unit"><option value="1e3">kHz</option><option value="1e6" selected>MHz</option></select></div>
+          <div class="row"><label for="fstop">Stop</label><input type="number" id="fstop" value="300" step="any" min="0"><select id="fstopU" aria-label="Stop unit"><option value="1e3">kHz</option><option value="1e6" selected>MHz</option></select></div>
+          <div class="row"><button type="button" data-range="30,1e6,1000,1e6">Full</button><button type="button" data-range="30,1e6,300,1e6">30&ndash;300M</button><button type="button" data-range="200,1e6,1000,1e6">200M&ndash;1G</button></div>
+          <div class="row"><button type="button" id="logx" aria-pressed="true">Log axis</button><button type="button" id="zoomM">Zoom on marker</button></div>
+        </div>
+        <div class="kg">
+          <h3>Bandwidth and detector</h3>
+          <div class="row"><label for="rbw">RBW</label><select id="rbw"><option value="9000|6">9 kHz (&minus;6 dB, CISPR B)</option><option value="10000|3">10 kHz (&minus;3 dB)</option><option value="30000|3">30 kHz (&minus;3 dB)</option><option value="100000|3">100 kHz (&minus;3 dB)</option><option value="120000|6" selected>120 kHz (&minus;6 dB, CISPR C/D)</option><option value="300000|3">300 kHz (&minus;3 dB)</option><option value="1000000|3">1 MHz (&minus;3 dB)</option></select></div>
+          <div class="row"><label for="det">Detector</label><select id="det"><option value="PK" selected>Peak (sweep)</option><option value="QP">Quasi-peak (scan)</option><option value="AV">Average (scan)</option></select></div>
+          <div class="row"><label for="swt">Sweep time</label><select id="swtMode" aria-label="Sweep time mode"><option value="auto" selected>auto</option><option value="man">manual</option></select><input type="number" id="swt" value="1" step="any" min="0.01" disabled> <span class="hint">s</span></div>
+          <div class="row"><label for="dwell">Dwell</label><input type="number" id="dwell" value="1" step="any" min="0.001"> <span class="hint">s per step (QP, AV)</span></div>
+        </div>
+        <div class="kg">
+          <h3>Amplitude</h3>
+          <div class="row"><label for="ref">Ref level</label><input type="number" id="ref" value="90" step="5"> <span class="hint" id="refUnit">dB&mu;V, or dB&mu;V/m with the correction</span></div>
+          <div class="row"><label for="scale">Scale</label><select id="scale"><option value="10" selected>10 dB/div</option><option value="5">5 dB/div</option><option value="2">2 dB/div</option></select></div>
+          <div class="row"><label for="att">Attenuator</label><select id="att"><option value="0">0</option><option value="10" selected>10</option><option value="20">20</option><option value="30">30</option><option value="40">40</option><option value="50">50</option><option value="60">60</option></select> <span class="hint">dB</span></div>
+          <div class="row"><button type="button" id="preamp" aria-pressed="false">Preamp 20 dB</button><button type="button" id="corr" aria-pressed="false">Transducer corr.</button></div>
+        </div>
+        <div class="kg">
+          <h3>Trace, limit, marker</h3>
+          <div class="row"><button type="button" id="run" aria-pressed="true">Run</button><button type="button" id="single">Single</button><button type="button" id="hold" aria-pressed="false">Max hold</button></div>
+          <div class="row"><label for="lim">Limit</label><select id="lim"><option value="">none</option><option value="B" selected>CISPR 32 class B</option><option value="A">CISPR 32 class A</option></select></div>
+          <div class="row"><button type="button" id="mPeak">Peak</button><button type="button" id="mNext">Next peak</button><button type="button" id="mL" aria-label="Marker left">&#9664;</button><button type="button" id="mR" aria-label="Marker right">&#9654;</button></div>
+          <div class="row"><label for="mfreq">Marker at</label><input type="number" id="mfreq" step="any" min="0" placeholder="type"> <span class="hint">MHz</span></div>
+          <div class="row"><button type="button" id="mMeas">Measure at marker (PK, QP, AV)</button></div>
+        </div>
+      </div>
+      <p class="hint">Click on the screen to place the marker, or type its frequency: a typed marker is read exactly there, the others on the highest response near the click. &ldquo;Transducer corr.&rdquo; adds the antenna factor and the loss of the cable and subtracts the gain of the external preamplifier, so that the screen shows the field in dB&mu;V/m; outside the band of the antenna the factor is not defined and the trace is interrupted. The limit is drawn for the site and the measurement distance set on the bench. The quasi-peak and average detectors make a stepped scan, which on a real receiver takes as long as the screen says: here it is computed at once.</p>
+    </section>
+
+    <section class="bench" aria-label="Test site">
+      <h2>Test site</h2>
+      <svg class="chain" viewBox="0 0 440 196" role="img" aria-label="Side view of the site, to scale: the apparatus on its table, the antenna on its mast, the direct ray and the ray reflected by the ground plane">
+        <path id="svgGround" class="gp" d="M8 176H432"/>
+        <text class="sm" x="10" y="12" id="svgSite">metal ground plane</text>
+        <!-- table and apparatus -->
+        <path class="wire" d="M40 176V148M72 176V148M34 148H78"/>
+        <rect class="box" x="46" y="140" width="20" height="8"/>
+        <path id="svgCable" class="sig" d="M66 144H101"/>
+        <text class="sm" x="56" y="134" text-anchor="middle">apparatus</text><text class="sm" x="30" y="166" text-anchor="end">0.8 m</text>
+        <!-- mast and antenna -->
+        <path id="svgMast" class="wire" d="M161 176V32"/>
+        <g id="svgAnt"><circle cx="161" cy="141" r="5" class="tap"/></g>
+        <path id="svgRay1" class="ray" d="M56 144L161 141"/><path id="svgRay2" class="ray" d="M56 144L100 176L161 141"/>
+        <text class="sm" id="svgH" x="170" y="144">h = 1.00 m</text>
+        <path class="dim" id="svgDim" d="M56 184H161"/><text class="sm" id="svgD" x="108" y="194" text-anchor="middle">3 m</text>
+        <text class="sm" id="svgPol" x="170" y="27">horizontal polarization</text>
+        <text class="sm" id="svgAng" x="56" y="122" text-anchor="middle">turntable 0&deg;</text><text class="sm" id="svgCabTxt" x="10" y="110"></text>
+      </svg>
+
+      <div>
+        <div class="seg" role="group" aria-label="Site">
+          <button type="button" data-site="sac" aria-pressed="true">Semi-anechoic chamber</button><button type="button" data-site="oats" aria-pressed="false">Open-area site</button><button type="button" data-site="far" aria-pressed="false">Fully anechoic room</button>
+        </div>
+        <div class="seg" role="group" aria-label="Polarization of the antenna">
+          <button type="button" data-pol="H" aria-pressed="true">Horizontal</button><button type="button" data-pol="V" aria-pressed="false">Vertical</button>
+        </div>
+        <div class="params">
+          <label>Measurement distance<select id="dist"><option value="3" selected>3 m</option><option value="10">10 m</option></select></label>
+          <label>Antenna<select id="ant"><option value="bicon" selected>biconical, 30&ndash;300 MHz</option><option value="lpda">log-periodic, 200 MHz&ndash;1 GHz</option></select></label>
+          <label>Antenna height [m]<input type="number" id="hAnt" value="1" step="0.05" min="1" max="4"></label>
+          <label>Turntable angle [&deg;]<input type="number" id="angle" value="0" step="5" min="0" max="360"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="preExt"> Preamplifier at the antenna (25.5 dB, noise figure 6 dB)</label>
+        <div class="tools"><button type="button" id="scanH">Height scan at marker</button><button type="button" id="scanA">Turntable scan at marker</button></div>
+        <p class="info" id="siteInfo"></p>
+      </div>
+
+      <details>
+        <summary>Data of the measuring chain</summary>
+        <p class="info">Biconical antenna, antenna factor in dB(1/m): <b>17.5</b> at 30 MHz, <b>12.0</b> at 50, <b>8.8</b> at 80, <b>7.9</b> at 100, <b>9.4</b> at 150, <b>11.5</b> at 200, <b>13.2</b> at 250, <b>14.6</b> at 300 MHz (interpolate on a logarithmic frequency axis). Log-periodic antenna, gain 7 dBi: AF = 20 log f<sub>MHz</sub> &minus; 36.8, that is <b>9.2</b> at 200 MHz, <b>17.2</b> at 500 MHz, <b>23.2</b> at 1 GHz. Cable, 30 m of RG-214: <b>1.65 dB</b> at 100 MHz, growing as the square root of the frequency. Preamplifier at the antenna: <b>25.5 dB</b>, noise figure 6 dB. Receiver: noise figure 24 dB with 0 dB of attenuation, 9.4 dB with its own 20 dB preamplifier; the noise bandwidth of its 120 kHz filter is 90 kHz.</p>
+      </details>
+
+      <details open>
+        <summary>Apparatus under test</summary>
+        <div class="seg" role="group" aria-label="Which apparatus">
+          <button type="button" id="modeRef" aria-pressed="true">Reference apparatus</button><button type="button" id="modeStu" aria-pressed="false">My apparatus</button>
+        </div>
+        <div class="params" id="stuBox" hidden>
+          <label>Student number<input type="text" id="stuNum" inputmode="numeric" placeholder="e.g. 285431" autocomplete="off"></label>
+        </div>
+        <p class="info" id="stuInfo" hidden></p>
+        <label class="check"><input type="checkbox" id="eutOn" checked> Apparatus switched on</label>
+        <label class="check"><input type="checkbox" id="cableOn" checked> Interface cable connected</label>
+        <div id="refParams">
+          <div class="params">
+            <label>Clock frequency f<sub>0</sub> [MHz]<input type="number" id="f0" value="50" step="any" min="20" max="200"></label>
+            <label>Clock current, peak [mA]<input type="number" id="Id" value="20" step="any" min="0.1" max="500"></label>
+            <label>Duty cycle<input type="number" id="D" value="0.5" step="0.01" min="0.1" max="0.9"></label>
+            <label>Rise and fall time [ns]<input type="number" id="tr" value="1" step="any" min="0.1" max="50"></label>
+            <label>Length of the clock trace [mm]<input type="number" id="loopL" value="80" step="any" min="1" max="150"></label>
+            <label>Distance of its return [mm]<input type="number" id="loopD" value="1" step="any" min="0.05" max="10"></label>
+            <label>Shared inductance L<sub>p</sub>&minus;M [nH]<input type="number" id="Lsh" value="6.4" step="any" min="0" max="100"></label>
+            <label>Cable length [m]<input type="number" id="cableLen" value="1" step="any" min="0.1" max="5"></label>
+            <label>The cable runs<select id="cableOr"><option value="h" selected>along the table, horizontal</option><option value="v">down to the floor, vertical</option></select></label>
+            <label>Model of the cable<select id="model"><option value="notes" selected>elementary dipole, uniform current</option><option value="uniform">line of segments, uniform current</option><option value="wave">line of segments, standing wave</option></select></label>
+            <label>Common-mode impedance Z<sub>CM</sub> [&Omega;]<input type="number" id="Zcm" value="150" step="any" min="10" max="2000"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="burst"> The clock runs in bursts</label>
+          <div class="params">
+            <label>Duration of a burst [&mu;s]<input type="number" id="tOn" value="50" step="any" min="10" max="5000"></label>
+            <label>Repetition period<select id="tRep"><option value="1">1 ms</option><option value="2">2 ms</option><option value="5">5 ms</option><option value="10" selected>10 ms</option><option value="20">20 ms</option></select></label>
+          </div>
+        </div>
+        <p class="info" id="modelInfo"></p>
+      </details>
+
+      <details open>
+        <summary>Remedies</summary>
+        <div class="params">
+          <label>Ferrite on the cable [&Omega;], 0 = none<input type="number" id="ferrite" value="0" step="any" min="0" max="5000"></label>
+          <label>Edges slowed down to [ns], 0 = as they are<input type="number" id="slow" value="0" step="any" min="0" max="50"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="planeFix"> Solid return plane under the clock trace (shared inductance 0.5 nH)</label>
+        <p class="info" id="remInfo"></p>
+      </details>
+    </section>
+  </div>
+
+  <div class="lower">
+    <section class="card" aria-label="Measurement record">
+      <div class="bar"><h2>Measurement record</h2><div class="row"><button type="button" id="copyRec">Copy table</button><button type="button" id="copyTrace">Copy trace</button><button type="button" id="clearRec">Clear</button></div></div>
+      <p class="empty" id="recEmpty">No final measurement yet. Put the marker on an emission and press &ldquo;Measure at marker&rdquo;: the three detectors are read there with the CISPR bandwidth of 120 kHz and a dwell of one second, turned into a field strength and compared with the limit selected on the instrument.</p>
+      <div class="tw"><table id="rec" hidden><thead><tr><th>#</th><th>f [MHz]</th><th class="l">pol.</th><th>h [m]</th><th>angle</th><th>PK</th><th>QP</th><th>AV</th><th>QP limit</th><th>margin</th><th class="l">setup</th></tr></thead><tbody></tbody></table></div>
+      <p class="hint" id="recNote" hidden>Field strengths in dB&mu;V/m at the antenna (antenna factor, cable and preamplifier already taken into account). A negative margin is a failure.</p>
+      <textarea class="copybuf" id="copybuf" hidden aria-label="Text to copy"></textarea>
+    </section>
+    <section class="card" aria-label="Site scan">
+      <div class="bar"><h2>Site scan</h2><div class="row"><button type="button" id="scanSet" hidden>Go to the maximum</button></div></div>
+      <canvas id="scope" width="640" height="280" aria-label="Field against the height of the antenna or the angle of the turntable" hidden></canvas>
+      <p class="info" id="scopeInfo">Put the marker on an emission of the apparatus and press &ldquo;Height scan at marker&rdquo; or &ldquo;Turntable scan at marker&rdquo;: the field of that harmonic is drawn here against the height of the antenna, from 1 to 4 m, or against the angle of the turntable.</p>
+    </section>
+  </div>
+
+  <p class="foot">Model: the clock current (a trapezoid) flows in a loop on the board, which radiates as a small loop with vertical axis; the voltage it drops on the stretch of return shared with the cable reference drives a common-mode current into the cable, which radiates as a single wire carrying the whole of that current, either the same all along (Z<sub>CM</sub> given; an upper bound when the cable is not short) or with the standing wave of an open-ended wire. The metal ground plane is replaced by the images of the sources; the antenna reads the component of the field along its own polarization. The antenna is ideal within its band: its pattern and the change of its factor with height are not modeled. The receiver is a Gaussian filter followed by peak, quasi-peak and average detectors with the CISPR 16-1-1 time constants, with thermal noise; the open-area site adds broadcast and mobile-radio signals. Levels are r.m.s. values, in dB&mu;V at the RF input and in dB&mu;V/m at the antenna.</p>
+</div>
+<script>
+/* ce_core.js
+   Computing core of the virtual conducted-emission bench: a switching converter behind a
+   LISN, an optional mains filter, and a swept spectrum analyzer / EMI receiver.
+   No dependence on the page: the same file is loaded by the browser and by the tests.
+
+   Conventions
+   - all spectral lines are complex PEAK phasors of the one-sided spectrum, in volts;
+   - the instrument displays the r.m.s. value of the equivalent sinusoid, in dBuV;
+   - common mode: V_c is the voltage that the common-mode current produces on EACH
+     50 ohm resistor of the LISN; differential mode: V_d likewise; V_P = V_c + V_d and
+     V_N = V_c - V_d (notation of the course notes).                                   */
+"use strict";
+var CECore = (function () {
+  var TWO_PI = 2 * Math.PI, LN2 = Math.LN2;
+
+  /* ------------------------------------------------------------------ utilities */
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function makeGauss(rnd) {           // standard normal deviates, Box-Muller
+    var spare = null;
+    return function () {
+      if (spare !== null) { var s = spare; spare = null; return s; }
+      var u = 0, v = 0;
+      while (u === 0) u = rnd();
+      v = rnd();
+      var r = Math.sqrt(-2 * Math.log(u)), th = TWO_PI * v;
+      spare = r * Math.sin(th);
+      return r * Math.cos(th);
+    };
+  }
+  function dBuV(vrms) { return 20 * Math.log10(Math.max(vrms, 1e-30) / 1e-6); }
+
+  /* in-place radix-2 FFT; sign = -1 forward, +1 inverse (no 1/N scaling) */
+  function fft(re, im, sign) {
+    var n = re.length, i, j, k, m;
+    for (i = 1, j = 0; i < n; i++) {
+      var bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) { var tr = re[i]; re[i] = re[j]; re[j] = tr; var ti = im[i]; im[i] = im[j]; im[j] = ti; }
+    }
+    for (m = 2; m <= n; m <<= 1) {
+      var ang = sign * TWO_PI / m, wr = Math.cos(ang), wi = Math.sin(ang), h = m >> 1;
+      for (i = 0; i < n; i += m) {
+        var cr = 1, ci = 0;
+        for (k = 0; k < h; k++) {
+          var a = i + k, b = a + h;
+          var xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+          re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+          var t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+        }
+      }
+    }
+  }
+
+  /* complex numbers as [re, im] */
+  function cadd(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
+  function cmul(a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }
+  function cdiv(a, b) { var d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; }
+  function cpar(a, b) { return cdiv(cmul(a, b), cadd(a, b)); }
+  var INF = [1e30, 0];
+
+  /* ---------------------------------------------------- switching instants */
+  /* One period Tg of the line grid. Without frequency modulation Tg = 1/f0. With a
+     triangular modulation of the switching frequency, f(t) = f0 (1 + delta tri(t/Tg)),
+     the waveform is periodic over Tg = Nc/f0, Nc = round(f0/fm).                       */
+  function switching(p) {
+    var f0 = p.f0, D = p.D, on = [], off = [], Nc = 1, fg = f0;
+    if (p.ss && p.ssDelta > 0) {
+      Nc = Math.max(2, Math.round(f0 / p.ssFm)); fg = f0 / Nc;
+      var Tg = 1 / fg, del = p.ssDelta;
+      var I = function (x) { return x < 0.5 ? (-x + 2 * x * x) : (3 * x - 2 * x * x - 1); };
+      var phase = function (t) { return f0 * t + f0 * del * Tg * I(t / Tg); };   // cycles
+      var solve = function (target) {
+        var lo = 0, hi = Tg;
+        for (var it = 0; it < 60; it++) { var mid = 0.5 * (lo + hi); if (phase(mid) < target) lo = mid; else hi = mid; }
+        return 0.5 * (lo + hi);
+      };
+      for (var k = 0; k < Nc; k++) { on.push(k === 0 ? 0 : solve(k)); off.push(solve(k + D)); }
+    } else { on.push(0); off.push(D / f0); }
+    return { fg: fg, Nc: Nc, fm: f0 / Nc, on: on, off: off };
+  }
+
+  /* One-sided phasors U_n of a train of unit trapezoidal pulses that start rising at the
+     instants `on` and start falling at the instants `off`, with transition time tr.
+     Exact: the second derivative is a train of impulses, c_n = -(1/(Tg w^2)) sum ds_i e^{-j w t_i},
+     and the four impulses of each pulse factor as (1 - e^{-j w tr})(e^{-j w ton} - e^{-j w toff})/tr. */
+  function unitLines(sw, tr, nFirst, nLast) {
+    var cnt = nLast - nFirst + 1, re = new Float64Array(cnt), im = new Float64Array(cnt);
+    var Tg = 1 / sw.fg, m = sw.on.length;
+    for (var n = nFirst; n <= nLast; n++) {
+      if (n <= 0) continue;
+      var w = TWO_PI * n * sw.fg, sr = 0, si = 0;
+      for (var k = 0; k < m; k++) {
+        sr += Math.cos(w * sw.on[k]) - Math.cos(w * sw.off[k]);
+        si += -Math.sin(w * sw.on[k]) + Math.sin(w * sw.off[k]);
+      }
+      var ar = 1 - Math.cos(w * tr), ai = Math.sin(w * tr);       // 1 - e^{-j w tr}
+      var pr = ar * sr - ai * si, pi = ar * si + ai * sr;
+      var g = -2 / (Tg * w * w * tr);                              // 2 c_n
+      re[n - nFirst] = g * pr; im[n - nFirst] = g * pi;
+    }
+    return { re: re, im: im };
+  }
+
+  /* -------------------------------------------------------- bench network */
+  var PEAK_OVERSAMPLE = 4;
+  var Q_CM = 3, Q_DM = 5;                        // quality factor of the chokes at their self-resonance
+  function zL(f, L, Cp, Q) {                    // inductor, its parasitic capacitance and the loss of its core
+    if (!(L > 0)) return [0, 0];
+    var w = TWO_PI * f, zl = [0, w * L];
+    if (!(Cp > 0)) return zl;
+    var y = cadd(cdiv([1, 0], zl), [1 / (Q * Math.sqrt(L / Cp)), w * Cp]);     // 1/jwL + 1/Rp + jwC
+    return cdiv([1, 0], y);
+  }
+  function zC(f, C, esl, esr) {                 // capacitor with series inductance and resistance
+    if (!(C > 0)) return INF;
+    var w = TWO_PI * f;
+    return [esr || 0, w * (esl || 0) - 1 / (w * C)];
+  }
+  function zLisn(f, p) {
+    if (p.lisnIdeal) return [50, 0];
+    return cpar([50, 0], [0, TWO_PI * f * 50e-6]);
+  }
+  /* Ladder between a source and a load: els = [['s', Z] | ['p', Z], ...] from the source
+     side. Returns the input impedance and the ratio of the load voltage to the input one. */
+  function ladder(els, Zload) {
+    var n = els.length, Zafter = new Array(n + 1), i;
+    Zafter[n] = Zload;
+    for (i = n - 1; i >= 0; i--) Zafter[i] = (els[i][0] === 's') ? cadd(els[i][1], Zafter[i + 1]) : cpar(els[i][1], Zafter[i + 1]);
+    var ratio = [1, 0];
+    for (i = 0; i < n; i++) if (els[i][0] === 's') ratio = cmul(ratio, cdiv(Zafter[i + 1], Zafter[i]));
+    return { Zin: Zafter[0], ratio: ratio };
+  }
+  /* Returns Hc = V_c / V_sw and Hd = V_d / I_dm at the frequency f.
+     Filter, from the converter to the LISN: X capacitor, the two differential-mode
+     inductors, then p.stages common-mode sections (two Y capacitors and the choke),
+     and a second X capacitor. p.epcLdm is the winding capacitance of each inductor;
+     p.epcLcm is the capacitance that the common mode sees across the choke.          */
+  function network(f, p) {
+    var w = TWO_PI * f, Z = zLisn(f, p), ZLc = [Z[0] / 2, Z[1] / 2], ZLd = [2 * Z[0], 2 * Z[1]];
+    var Zcp = [0, -1 / (w * p.Cp)];
+    var Zb = [p.esr, w * p.esl - 1 / (w * p.Cb)];
+    var cm = [], dm = [], k, nst = p.filter ? Math.max(1, p.stages || 1) : 0;
+    if (p.filter) {
+      var Zldm = zL(f, p.Ldm, p.epcLdm, Q_DM), Zlcm = zL(f, p.Lcm, p.epcLcm, Q_CM);
+      var Zy = zC(f, p.Cy, p.eslCy, 0.01), Zx = zC(f, p.Cx, p.eslCx, 0.01);
+      var Zlk = [0, w * 2 * p.leak * p.Lcm];
+      /* common mode: the two inductors in parallel, the two Y capacitors in parallel */
+      cm.push(['s', [Zldm[0] / 2, Zldm[1] / 2]]);
+      /* differential mode: the two inductors in series, the two Y capacitors in series,
+         the leakage inductance of the choke                                              */
+      if (p.Cx > 0) dm.push(['p', Zx]);
+      dm.push(['s', [2 * Zldm[0], 2 * Zldm[1]]]);
+      for (k = 0; k < nst; k++) {
+        if (p.Cy > 0) { cm.push(['p', [Zy[0] / 2, Zy[1] / 2]]); dm.push(['p', [2 * Zy[0], 2 * Zy[1]]]); }
+        cm.push(['s', Zlcm]); dm.push(['s', Zlk]);
+      }
+      if (p.Cx > 0) dm.push(['p', Zx]);
+    }
+    var lc = ladder(cm, ZLc), ld = ladder(dm, ZLd);
+    var Hc = cmul(cdiv(lc.Zin, cadd(lc.Zin, Zcp)), lc.ratio);          // V_c on the load Z/2
+    var Vin = cpar(Zb, ld.Zin), Vl = cmul(Vin, ld.ratio);               // line-to-line voltage, per ampere
+    return { Hc: Hc, Hd: [Vl[0] / 2, Vl[1] / 2] };
+  }
+
+  /* Lines at the selected LISN port, harmonics nFirst..nLast of the grid frequency fg.
+     port: 'P', 'N', 'CM' (V_c), 'DM' (V_d). The node voltage is the complement of the
+     current pulse (switch closed: current flows, node low), hence the minus sign.       */
+  function portLines(p, sw, nFirst, nLast) {
+    var U = unitLines(sw, p.tr, nFirst, nLast), cnt = nLast - nFirst + 1;
+    var re = new Float64Array(cnt), im = new Float64Array(cnt);
+    for (var i = 0; i < cnt; i++) {
+      var n = nFirst + i; if (n <= 0) continue;
+      var H = network(n * sw.fg, p);
+      var vc = cmul(H.Hc, [-p.Vsw * U.re[i], -p.Vsw * U.im[i]]);
+      var vd = cmul(H.Hd, [p.Ipk * U.re[i], p.Ipk * U.im[i]]);
+      var v;
+      if (p.port === 'CM') v = vc; else if (p.port === 'DM') v = vd;
+      else if (p.port === 'N') v = [vc[0] - vd[0], vc[1] - vd[1]];
+      else v = [vc[0] + vd[0], vc[1] + vd[1]];
+      re[i] = v[0]; im[i] = v[1];
+    }
+    return { fg: sw.fg, n0: nFirst, re: re, im: im };
+  }
+
+  /* One period of the port voltage without frequency modulation (for the scope and for
+     the front end): N samples, harmonics up to N/2 - 1.                                 */
+  function portWaveform(p, N) {
+    var q = {}; for (var k in p) q[k] = p[k]; q.ss = false;
+    var sw = switching(q), L = portLines(q, sw, 1, N / 2 - 1);
+    var re = new Float64Array(N), im = new Float64Array(N);
+    for (var n = 1; n < N / 2; n++) {           // x(t) = Re sum A_n e^{j w_n t}
+      re[n] = 0.5 * L.re[n - 1]; im[n] = 0.5 * L.im[n - 1];
+      re[N - n] = 0.5 * L.re[n - 1]; im[N - n] = -0.5 * L.im[n - 1];
+    }
+    fft(re, im, +1);
+    return { x: re, T: 1 / q.f0, lines: L };
+  }
+
+  /* ---------------------------------------------------------- instrument */
+  var KT0_DBM_HZ = -173.98;                      // k T0 at 290 K
+  var MIXER_VSAT = 0.444;                        // tanh limiter: a sinusoid of 0.316 V peak (0 dBm) is compressed by 1 dB
+  var MIXER_OVLD = 2 * MIXER_VSAT;               // peak at the mixer above which the instrument warns
+  var NF_MIXER = 24, NF_PRE = 8, G_PRE = 20;     // dB
+
+  function noiseFigure(att, preamp) {            // referred to the RF input, dB
+    if (!preamp) return att + NF_MIXER;
+    var F = Math.pow(10, NF_PRE / 10) + (Math.pow(10, NF_MIXER / 10) - 1) / Math.pow(10, G_PRE / 10);
+    return att + 10 * Math.log10(F);
+  }
+  function rbwShape(rbw) {                       // amplitude response exp(-a df^2)
+    var a = (rbw.def === 6) ? 4 * LN2 / (rbw.B * rbw.B) : 2 * LN2 / (rbw.B * rbw.B);
+    return { a: a, B3: Math.sqrt(2 * LN2 / a), B6: Math.sqrt(4 * LN2 / a),
+             Bn: Math.sqrt(Math.PI / (2 * a)), Bimp: Math.sqrt(Math.PI / a) };
+  }
+  /* Quasi-peak detector of CISPR 16-1-1 (table 1 and annex A of CISPR 16-1:1999): tc, td, tm are
+     the electrical charge and discharge time constants and the mechanical time constant of the
+     meter [s], B the bandwidth at -6 dB [Hz]. rc is the product S C of the charging resistance
+     and of the capacitor: tc is NOT rc, it is the time in which the capacitor reaches 63 % of
+     its final voltage when a sinusoid is switched on (definition 3.4), and rc is the value for
+     which that time is tc (tc/rc = 2.97, 3.94, 4.07; the standard prints 3.95 and 4.07 for bands
+     B and C/D). xf is the final voltage for a sinusoid of unit amplitude, g(xf) = (rc/td) xf:
+     the receiver is calibrated on an unmodulated sinusoid, so every reading is divided by xf. */
+  function qpBand(band, B, tc, td, tm, rc) {
+    var eps = rc / td, x = Math.cos(Math.pow(3 * Math.PI * eps, 1 / 3)), th, i;
+    for (i = 0; i < 60; i++) {
+      th = Math.acos(x); x += ((Math.sqrt(1 - x * x) - th * x) / Math.PI - eps * x) / (th / Math.PI + eps);
+      x = Math.min(1, Math.max(0, x));
+    }
+    return { tc: tc, td: td, tm: tm, band: band, B: B, rc: rc, xf: x, lamEq: Math.acos(x) / (Math.PI * rc) + 1 / td, noise: null };
+  }
+  var QP_A = qpBand('A', 200, 45e-3, 500e-3, 160e-3, 15.127e-3), QP_B = qpBand('B', 9e3, 1e-3, 160e-3, 160e-3, 0.25400e-3),
+      QP_CD = qpBand('C/D', 120e3, 1e-3, 550e-3, 100e-3, 0.24572e-3);
+  function qpConstants(f) { return f < 150e3 ? QP_A : (f <= 30e6 ? QP_B : QP_CD); }   // shared objects: do not modify them
+  var ST_MIN = 10e-3;                            // shortest sweep of the instrument [s]
+  function autoSweepTime(span, sh) { return Math.max(ST_MIN, 2.5 * span / (sh.B3 * sh.B3)); }
+  function meterSettling(Td, tm) { var x = Td / tm; return 1 - (1 + x) * Math.exp(-x); }
+
+  /* Quasi-peak detector of CISPR 16-1-1 (CISPR 16-1:1999, 4.1.2 and annex A). The sinusoid at
+     intermediate frequency, of envelope e(t), charges a capacitor through a diode and a
+     resistance S; a resistor discharges it; a critically damped meter reads its voltage U:
+
+        dU/dt = (e / S C) g(U/e) - U/td,     g(x) = (sin th - th cos th)/pi,  cos th = x      (A.9)
+        tm^2 a'' + 2 tm a' + a = U
+
+     (g is the mean over a cycle of the part of the sinusoid above U, divided by e; it is zero
+     when U >= e). The reading is the largest deflection of the meter in the periodic regime,
+     divided by k.xf (calibration on an unmodulated sinusoid).
+
+     e[0..n-1]: samples of the envelope, each lasting dt, that repeat with the period n dt;
+     k: constants of the band (qpConstants). The capacitor is marched over one period, sample
+     by sample: exponential decay while U >= e, otherwise the equation linearized around the
+     current voltage and solved exactly over the step (with sub-steps when the step is long
+     against the time constants), which is stable whatever the duration of a sample. The
+     voltage at the start of the period is the fixed point of the map over one period, found
+     by Newton's method with bisection as a safeguard: no marching through the transient. When
+     the period is short against tm the meter reads the mean of U; otherwise its periodic
+     response is computed exactly (two passes of its transition matrix) and its maximum taken. */
+  var QP_ZMAX = 0.25, qpOut = new Float64Array(0), qpExp = new Float64Array(0), qpEnd = 0, qpSum = 0, qpInt = 0;
+  function qpPass(e, n, dt, k, U, out) {           // one period of the capacitor from U; out: integral of U over each sample
+    var td = k.td, itd = 1 / td, irc = 1 / (Math.PI * k.rc), lamEq = k.lamEq, d = Math.exp(-dt * itd), cI = -td * Math.expm1(-dt * itd);
+    var S = 0.0, I = 0.0, In = 0.0, i = 0, m = 0;
+    for (;;) {
+      var ei = 0.0, Ud = 0.0;
+      if (out) while (i < n) { ei = e[i]; Ud = U * d; if (Ud < ei) break; In += U; out[i] = U * cI; U = Ud; i++; }
+      else while (i < n) { ei = e[i]; Ud = U * d; if (Ud < ei) break; In += U; U = Ud; i++; }       // the diode does not conduct
+      if (i >= n) break;
+      var h = dt, Ih = 0.0;
+      if (U > ei) { h = dt - td * Math.log(U / ei); Ih = td * (U - ei); U = ei; }                    // it starts to conduct inside the sample
+      var x = U / ei, th = Math.acos(x), lam = th * irc + itd, nsub = 1, z = h * (lam > lamEq ? lam : lamEq);
+      if (z > QP_ZMAX) { nsub = Math.min(4096, Math.ceil(z / QP_ZMAX)); h /= nsub; }
+      for (m = 0; m < nsub; m++) {
+        if (m) { x = U / ei; if (x > 1) x = 1; th = Math.acos(x); lam = th * irc + itd; }
+        var F = ei * (Math.sqrt(1 - x * x) - th * x) * irc - U * itd, phi, psi;
+        z = lam * h;
+        if (z < 0.05) { phi = 1 - z * (0.5 - z * (1 / 6 - z / 24)); psi = 0.5 - z * (1 / 6 - z * (1 / 24 - z / 120)); }
+        else { phi = -Math.expm1(-z) / z; psi = (1 - phi) / z; }
+        var dU = F * h * phi;
+        Ih += h * (U + F * h * psi); U += dU; S += th * h;
+        if (m + 1 < nsub && Math.abs(dU) <= 1e-15 * ei) { Ih += (nsub - m - 1) * h * U; S += (nsub - m - 1) * th * h; break; }   // settled
+      }
+      I += Ih; if (out) out[i] = Ih;
+      i++;
+    }
+    qpEnd = U; qpSum = S * irc; qpInt = I + In * cI;
+  }
+  function quasiPeak(e, n, dt, k) {
+    var i, j, top = 0, bot = Infinity, sum = 0;
+    for (i = 0; i < n; i++) { var v = e[i]; sum += v; if (v > top) top = v; if (v < bot) bot = v; }
+    if (!(top > 0)) return 0;
+    if (top - bot <= 1e-12 * top) return top;                 // unmodulated sinusoid: the calibration
+    if (!(dt > 0)) return qpStatic(e, n, k);                  // no time scale given
+    var T = n * dt, tm = k.tm, meter = T > tm / 8;
+    if (meter && dt > tm / 32) {                              // long samples: split them, to follow the meter
+      var nm = Math.min(Math.ceil(32 * dt / tm), Math.max(1, Math.floor(262144 / n)));
+      if (nm > 1) {
+        if (qpExp.length < n * nm) qpExp = new Float64Array(n * nm);
+        for (i = 0; i < n; i++) for (j = 0; j < nm; j++) qpExp[i * nm + j] = e[i];
+        e = qpExp; n *= nm; dt /= nm;
+      }
+    }
+    /* The map over one period is U -> U exp(-T/td) + charge(U): its fixed point is where the charge
+       gained equals the loss, charge(U) = loss U with loss = 1 - exp(-T/td). The charge falls by
+       orders of magnitude as U approaches the top of the envelope, so the Newton step is taken on
+       the logarithm of the balance, which is much closer to a straight line.                    */
+    var lo = 0, hi = k.xf * top, U0 = hi * Math.pow(sum / (n * top), 0.15), tol = 3e-6 * top, loss = -Math.expm1(-T / k.td), it;      // first guess: empirical
+    for (it = 0; it < 100; it++) {
+      qpPass(e, n, dt, k, U0, null);
+      var hv = qpEnd - U0, den = -Math.expm1(-T / k.td - qpSum);           // 1 - derivative of the map over one period
+      var ch = qpEnd - U0 * (1 - loss), Un = -1;                           // charge gained in the period; its derivative is loss - den
+      if (hv > 0) lo = U0; else hi = U0;
+      if (ch > 0 && den > 0) Un = U0 - Math.log(ch / (loss * U0)) / ((loss - den) / ch - 1 / U0);
+      if (!(Un > lo && Un < hi)) Un = 0.5 * (lo + hi);
+      if (Math.abs(Un - U0) <= tol) break;
+      U0 = Un;
+    }
+    if (!meter) return qpInt / (T * k.xf);
+    if (qpOut.length < n) qpOut = new Float64Array(n);
+    var out = qpOut; qpPass(e, n, dt, k, Un, out);
+    /* the meter, state (a, tm a'): exact over a sample for a constant input (the mean of U over
+       the sample). First pass from rest: z(T) = b; periodic regime: z0 = (1 - Phi)^-1 b. */
+    var tau = dt / tm, em = Math.exp(-tau), a11 = em * (1 + tau), a12 = em * tau, a22 = em * (1 - tau), idt = 1 / dt, y = 0.0, w = 0.0, u, ya;
+    for (i = 0; i < n; i++) { u = out[i] * idt; ya = y - u; y = u + a11 * ya + a12 * w; w = a22 * w - a12 * ya; }
+    var a = T / tm, eT = Math.exp(-a), det = (1 - eT) * (1 - eT);
+    var y0 = ((1 - eT * (1 - a)) * y + eT * a * w) / det, w0 = ((1 - eT * (1 + a)) * w - eT * a * y) / det, mx = y0;
+    y = y0; w = w0;
+    for (i = 0; i < n; i++) { u = out[i] * idt; ya = y - u; y = u + a11 * ya + a12 * w; w = a22 * w - a12 * ya; if (y > mx) mx = y; }
+    return mx / k.xf;
+  }
+  /* The same detector when the envelope takes the values e[0..n-1] with equal probability and
+     changes much faster than the capacitor can follow (noise): U is constant and balances the
+     mean charge with the discharge,  mean of e g(U/e) = (rc/td) U.                          */
+  function qpStatic(e, n, k) {
+    var i, top = 0, eps = n * k.rc / k.td;
+    for (i = 0; i < n; i++) if (e[i] > top) top = e[i];
+    if (!(top > 0)) return 0;
+    var lo = 0, hi = k.xf * top, V = 0.8 * hi;
+    for (var it = 0; it < 80; it++) {
+      var f = -eps * V, df = -eps;
+      for (i = 0; i < n; i++) { var ei = e[i]; if (ei > V) { var x = V / ei, th = Math.acos(x); f += ei * (Math.sqrt(1 - x * x) - th * x) / Math.PI; df -= th / Math.PI; } }
+      if (f > 0) lo = V; else hi = V;
+      var Vn = V - f / df;
+      if (!(Vn > lo && Vn < hi)) Vn = 0.5 * (lo + hi);
+      if (Math.abs(Vn - V) <= 1e-10 * top) { V = Vn; break; }
+      V = Vn;
+    }
+    return V / k.xf;
+  }
+  /* Modified Bessel functions I0 and I1 multiplied by exp(-x), x >= 0 (Abramowitz and Stegun 9.8.1-4) */
+  function i0e(x) {
+    var t;
+    if (x <= 3.75) { t = x / 3.75; t *= t;
+      return Math.exp(-x) * (1 + t * (3.5156229 + t * (3.0899424 + t * (1.2067492 + t * (0.2659732 + t * (0.0360768 + t * 0.0045813)))))); }
+    t = 3.75 / x;
+    return (0.39894228 + t * (0.01328592 + t * (0.00225319 + t * (-0.00157565 + t * (0.00916281 + t * (-0.02057706 + t * (0.02635537 + t * (-0.01647633 + t * 0.00392377)))))))) / Math.sqrt(x);
+  }
+  function i1e(x) {
+    var t;
+    if (x <= 3.75) { t = x / 3.75; t *= t;
+      return Math.exp(-x) * x * (0.5 + t * (0.87890594 + t * (0.51498869 + t * (0.15084934 + t * (0.02658733 + t * (0.00301532 + t * 0.00032411)))))); }
+    t = 3.75 / x;
+    return (0.39894228 + t * (-0.03988024 + t * (-0.00362018 + t * (0.00163801 + t * (-0.01031555 + t * (0.02282967 + t * (-0.02895312 + t * (0.01787654 + t * (-0.00420059))))))))) / Math.sqrt(x);
+  }
+  /* Mean of the envelope |a + n| of a sinusoid of amplitude a in Gaussian noise of r.m.s. value sigma (Rice) */
+  function riceMean(a, sigma) {
+    if (!(sigma > 0)) return a;
+    var x = a * a / (2 * sigma * sigma);
+    if (x > 400) return a * (1 + 1 / (4 * x));
+    return sigma * Math.sqrt(Math.PI / 2) * ((1 + x) * i0e(x / 2) + x * i1e(x / 2));
+  }
+  /* Points that sample a complex Gaussian variable of unit variance per component: the radii are
+     the mid-quantiles of the Rayleigh distribution (up to 3.7 sigma with 512 points: the
+     quasi-peak detector is charged by the tail), each with its own phase (golden-angle
+     sequence), in a fixed scrambled order. They let the quasi-peak detector see the noise
+     without scatter. A set of 256 points serves the short envelope sets, to keep their cost. */
+  function noisePoints(nq, seed) {
+    var r = mulberry32(seed), idx = [], R = new Float64Array(nq), Cc = new Float64Array(nq), i, j;
+    for (i = 0; i < nq; i++) idx.push(i);
+    for (i = nq - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); var tmp = idx[i]; idx[i] = idx[j]; idx[j] = tmp; }
+    for (i = 0; i < nq; i++) {
+      var q = idx[i], ph = (i + 0.5) * 0.6180339887498949;
+      R[q] = Math.sqrt(-2 * Math.log(1 - (i + 0.5) / nq)); Cc[q] = Math.cos(TWO_PI * (ph - Math.floor(ph)));
+    }
+    return { R: R, C: Cc };
+  }
+  var NQ = 512, NQS = 256, QP1 = noisePoints(NQ, 20261004), QP2 = noisePoints(NQS, 20261005), QR = QP1.R, QC = QP1.C;
+  /* Quasi-peak reading of a sinusoid of amplitude rho sigma in Gaussian noise of r.m.s. value
+     sigma per component, divided by sigma: qpStatic over the 512 points and their opposites,
+     tabulated once per band against rho (step 0.25 up to 40) and interpolated with a cubic.
+     Beyond 40 what the noise adds to the reading, in units of sigma, falls as 1/rho (as the
+     Rice correction of the average does): continued so from the last value of the table, it
+     is within 0.003 dB of the balance computed with the exact density of the envelope.       */
+  var QN_H = 0.25, QN_N = 160;
+  function qpNoise(k, rho) {
+    var tb = k.noise, i, j;
+    if (!tb) {
+      tb = new Float64Array(QN_N + 3); var buf = new Float64Array(2 * NQ);
+      for (i = 0; i <= QN_N + 1; i++) {
+        var a = i * QN_H;
+        for (j = 0; j < NQ; j++) {                 // each point and its opposite, as in detect
+          var q0 = a * a + QR[j] * QR[j], q1 = 2 * a * QR[j] * QC[j];
+          buf[2 * j] = Math.sqrt(Math.max(0, q0 + q1)); buf[2 * j + 1] = Math.sqrt(Math.max(0, q0 - q1));
+        }
+        tb[i + 1] = qpStatic(buf, 2 * NQ, k);
+      }
+      tb[0] = tb[2]; k.noise = tb;                 // the reading is an even function of rho
+    }
+    var x = rho / QN_H; i = Math.floor(x);
+    if (i >= QN_N) return rho + (tb[QN_N + 1] - QN_N * QN_H) * QN_N * QN_H / rho;
+    var t = x - i, p0 = tb[i], p1 = tb[i + 1], p2 = tb[i + 2], p3 = tb[i + 3];
+    return p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
+  }
+
+  /* Front end. The signal at the RF input is attenuated, amplified if the preamplifier is
+     on, and passes through a memoryless limiter, y = Vs tanh(x/Vs), which stands for the
+     first mixer. The result is referred back to the input, as the instrument does when it
+     corrects the reading for its own attenuator: an overload shows up as readings that
+     change when the attenuator is changed, and as lines where the signal has none.
+     Returns the harmonics of the limited signal (yr, yi: peak phasors referred to the RF
+     input, loss outside the instrument included) and, for a frequency-modulated signal,
+     a gain per harmonic.                                                               */
+  function frontEnd(wave, lossdB, att, preamp) {
+    var N = wave.x.length, gin = Math.pow(10, -lossdB / 20), g = gin * Math.pow(10, (-att + (preamp ? G_PRE : 0)) / 20);   // port -> mixer
+    var re = new Float64Array(N), im = new Float64Array(N), peak = 0, slope = 0, i;
+    for (i = 0; i < N; i++) {
+      var x = g * wave.x[i]; if (Math.abs(x) > peak) peak = Math.abs(x);
+      var th = Math.tanh(x / MIXER_VSAT); re[i] = MIXER_VSAT * th; slope += 1 - th * th;
+    }
+    slope /= N;                                 // small-signal gain of the limiter
+    fft(re, im, -1);
+    var nh = N / 2 - 1, L = wave.lines, n, umax = 0;
+    var yr = new Float64Array(nh + 1), yi = new Float64Array(nh + 1), gr = new Float64Array(nh + 1), gi = new Float64Array(nh + 1);
+    for (n = 1; n <= nh; n++) { var d0 = L.re[n - 1] * L.re[n - 1] + L.im[n - 1] * L.im[n - 1]; if (d0 > umax) umax = d0; }
+    var k = gin / g;                            // mixer -> RF input
+    for (n = 1; n <= nh; n++) {
+      var ar = 2 * re[n] / N, ai = 2 * im[n] / N;               // one-sided phasor at the mixer
+      yr[n] = k * ar; yi[n] = k * ai;
+      var ur = g * L.re[n - 1], ui = g * L.im[n - 1], d = ur * ur + ui * ui;
+      if (d < 1e-12 * g * g * umax) { gr[n] = slope; gi[n] = 0; continue; }       // harmonic absent from the signal
+      var qr = (ar * ur + ai * ui) / d, qi = (ai * ur - ar * ui) / d, m = Math.sqrt(qr * qr + qi * qi);
+      if (m > 1) { qr /= m; qi /= m; }
+      gr[n] = qr; gi[n] = qi;
+    }
+    return { yr: yr, yi: yi, gr: gr, gi: gi, peakMixer: peak, g: g, slope: slope };
+  }
+
+  /* Timing of a sweep (peak detector, analyzer mode) or of a stepped scan (quasi-peak and
+     average detectors, receiver mode), and the filter actually seen by the signal: a sweep
+     faster than the filter can follow lowers and widens its response (Gaussian filter
+     crossed by a linear chirp of rate R: amplitude (1+q)^(-1/4), width (1+q)^(1/2),
+     q = 0.195 (R/B3^2)^2).                                                              */
+  function timing(s) {
+    var sh = rbwShape(s.rbw), span = s.fStop - s.fStart, t = { sh: sh, flags: {} };
+    t.swept = (s.det === 'PK'); t.stAuto = autoSweepTime(span, sh); t.alpha = 1; t.aEff = sh.a;
+    if (t.swept) {
+      t.st = (s.sweepTime && s.sweepTime > 0) ? Math.max(ST_MIN, s.sweepTime) : t.stAuto;
+      var R = span / t.st, q = 0.195 * Math.pow(R / (sh.B3 * sh.B3), 2);
+      t.alpha = Math.pow(1 + q, -0.25); t.aEff = sh.a / (1 + q);
+      if (t.st < 0.999 * 2.5 * span / (sh.B3 * sh.B3)) t.flags.uncal = true;
+      t.dwell = t.st / s.npts;
+      t.Tobs = Math.sqrt(4 * LN2 / t.aEff) * t.st / span;      // time the filter spends on one line
+    } else {
+      t.dwell = (s.dwell && s.dwell > 0) ? s.dwell : 1.0;
+      t.steps = Math.ceil(span / (sh.B6 / 2));
+      t.st = t.steps * t.dwell;
+      if (t.dwell < 0.999) t.flags.uncal = true;
+      t.Tobs = t.dwell;
+    }
+    t.W = Math.sqrt(Math.log(1e4) / t.aEff);     // half-width of the filter at -80 dB
+    return t;
+  }
+  function noiseSigma(s, sh) {                   // r.m.s. noise voltage referred to the RF input
+    if (s.noiseOff) return 0;
+    var nf = noiseFigure(s.att, s.preamp);
+    return 1e-6 * Math.pow(10, (KT0_DBM_HZ + nf + 10 * Math.log10(sh.Bn) + 107) / 20);
+  }
+
+  /* Envelope at the output of the filter tuned to ft, without noise: fills c.amp with its
+     samples over one period (or over the part of a period that a fast sweep lets the
+     detector see, taken at random) and returns their number; c.dt is the duration of a
+     sample, which the quasi-peak detector needs.
+     The samples are four per line in the filter, 4096 at most. When 4096 are too few a sweep
+     with the peak detector keeps them (it can miss the top of a response of the filter that
+     falls between two samples). A stepped scan and a final measurement integrate the
+     envelope (quasi-peak and average detectors), and a response shorter than a sample would
+     be weighed as if it lasted the whole sample, or not at all: there the samples are raised
+     until ENV_NS of them fall in the shortest response of the filter, its impulse response,
+     which is 2 sqrt(a ln 2)/pi wide at half height (0.88/B6).                            */
+  var ENV_NS = 2, ENV_MMAX = 65536;
+  function tune(c, ft) {
+    var L = c.L, fg = L.fg, W = c.W, amp = c.amp, wr = c.wr, wi = c.wi, fe = c.fe;
+    var n1 = Math.max(1, Math.ceil((ft - W) / fg)), n2 = Math.floor((ft + W) / fg);
+    n1 = Math.max(n1, L.n0); n2 = Math.min(n2, L.n0 + L.re.length - 1);
+    var nl = n2 - n1 + 1, j, m, M;
+    if (nl <= 0) { amp[0] = 0; c.dt = 1 / fg; return 1; }
+    if (nl === 1) M = 1; else { M = 8; while (M < 4 * nl && M < c.Mmax) M <<= 1; }
+    if (!c.swept && M >= c.Mmax && M < 4 * nl) {
+      var need = ENV_NS * Math.PI / (2 * Math.sqrt(c.aEff * LN2) * fg);
+      while (M < need && M < ENV_MMAX) M <<= 1;
+      if (wr.length < M) { c.wr = wr = new Float64Array(M); c.wi = wi = new Float64Array(M); }
+      if (amp.length < M) c.amp = amp = new Float64Array(M);
+    }
+    c.dt = 1 / (fg * M);                         // duration of a sample: the M samples span one period 1/fg
+    for (m = 0; m < M; m++) { wr[m] = 0; wi[m] = 0; }
+    for (var nn = n1; nn <= n2; nn++) {
+      var df = nn * fg - ft, h = c.alpha * Math.exp(-c.aEff * df * df);
+      var ar = L.re[nn - L.n0], ai = L.im[nn - L.n0];
+      if (fe) {
+        if (c.Nc === 1) { if (nn < fe.yr.length) { ar = fe.yr[nn]; ai = fe.yi[nn]; } }      // harmonics of the limited signal
+        else {                                                                               // gain of the harmonic the line belongs to
+          var hn = Math.round(nn / c.Nc);
+          if (hn >= 1 && hn < fe.gr.length) { var t1 = ar * fe.gr[hn] - ai * fe.gi[hn]; ai = ar * fe.gi[hn] + ai * fe.gr[hn]; ar = t1; }
+        }
+      }
+      var idx = (nn - n1) % M; wr[idx] += h * ar; wi[idx] += h * ai;
+    }
+    if (M === 1) { amp[0] = Math.sqrt(wr[0] * wr[0] + wi[0] * wi[0]); return 1; }
+    fft(wr.subarray(0, M), wi.subarray(0, M), +1);
+    var total = M, j0 = 0;
+    if (c.swept && c.Tobs * fg < 1) { total = Math.max(1, Math.round(M * c.Tobs * fg)); j0 = Math.floor(c.rnd() * M); }
+    for (j = 0; j < total; j++) { var jj = (j0 + j) % M; amp[j] = Math.sqrt(wr[jj] * wr[jj] + wi[jj] * wi[jj]); }
+    return total;
+  }
+  /* Reading of a detector, in volts (peak of the equivalent sinusoid), from the M samples of
+     the envelope in c.amp, each lasting c.dt (set by tune), and N independent samples of noise.
+     Peak: the largest of N Rayleigh samples is drawn from its own distribution, in blocks;
+     N is multiplied by PEAK_OVERSAMPLE because between two independent samples the
+     envelope of the noise can rise higher than at either of them.
+     Average: mean of the Rice distribution. Quasi-peak: the detector of CISPR 16-1-1 over the
+     envelope samples, each combined with a point that samples the noise, every point being
+     used with both signs (a single line in noise: the tabulated balance of qpNoise). The last
+     two have the residual scatter of an
+     average over N samples, and the settling of the meter in the dwell time (the detector
+     itself is taken in its periodic regime, so the meter is not counted twice).           */
+  function detect(c, ft, M, det, N, dwell) {
+    var amp = c.amp, sigma = c.sigma, val = 0, j, k = qpConstants(ft);
+    if (det === 'PK') {
+      if (!(sigma > 0)) { for (j = 0; j < M; j++) if (amp[j] > val) val = amp[j]; return val; }
+      var Np = Math.max(1, PEAK_OVERSAMPLE * N), Kn = Math.max(1, Math.min(256, Math.round(Np))), mb = Math.max(1, Np / Kn), tot = Math.max(M, Kn);
+      for (j = 0; j < tot; j++) {
+        if (j < Kn) { var u = c.rnd(); c.nR[j] = sigma * Math.sqrt(-2 * Math.log(1 - Math.exp(Math.log(u + 1e-300) / mb) + 1e-300)); c.nC[j] = Math.cos(TWO_PI * c.rnd()); }
+        var a = amp[j % M], R = c.nR[j % Kn], v = Math.sqrt(Math.max(0, a * a + R * R + 2 * a * R * c.nC[j % Kn]));
+        if (v > val) val = v;
+      }
+      return val;
+    }
+    var mean = 0, amin = Infinity;
+    for (j = 0; j < M; j++) { mean += riceMean(amp[j], sigma); if (amp[j] < amin) amin = amp[j]; }
+    mean /= M;
+    var scatter = (sigma > 0) ? 1 + c.gauss() * 0.52 * sigma / Math.max(mean, sigma) / Math.sqrt(Math.max(1, N)) : 1;
+    if (det === 'AV') return mean * scatter * meterSettling(dwell, k.tm);
+    var qp;
+    if (M === 1) qp = !(sigma > 0) ? amp[0] : sigma * qpNoise(k, amp[0] / sigma);       // at every level of the line: no step
+    else if (!(sigma > 0) || amin > 40 * sigma) qp = quasiPeak(amp, M, c.dt, k);
+    else {
+      /* the set is repeated until it holds every noise point with both signs on the same envelope
+         (in two repetitions of a short set, on two adjacent samples of a long one), so that the few
+         samples at the top of a pulse are not all pushed one way; the sets of up to 32 samples, of
+         which a scan can hold a hundred thousand, use the smaller set of points                    */
+      var small = 8 * M <= NQS, nq = small ? NQS : NQ, R = small ? QP2.R : QR, Cc = small ? QP2.C : QC, totq = Math.max(M, 2 * nq), buf = c.buf, ns = 0, m, b, r, q1;
+      if (buf.length < totq) buf = c.buf = new Float64Array(totq);
+      if (M <= nq) {
+        for (var rep = 0; ns < totq; rep++) {
+          var base = ((rep >> 1) * M) % nq, neg = rep & 1;
+          for (m = 0; m < M && ns < totq; m++) {
+            j = base + m; if (j >= nq) j -= nq;
+            b = amp[m]; r = sigma * R[j]; q1 = 2 * b * r * Cc[j];
+            buf[ns++] = Math.sqrt(Math.max(0, b * b + r * r + (neg ? -q1 : q1)));
+          }
+        }
+      } else {
+        for (j = 0, m = 0; ns < totq; j++) {
+          if (j >= nq) j = 0;
+          r = sigma * R[j]; b = amp[m]; if (++m >= M) m = 0;
+          q1 = 2 * b * r * Cc[j]; buf[ns++] = Math.sqrt(Math.max(0, b * b + r * r + q1));
+          if (ns < totq) { b = amp[m]; if (++m >= M) m = 0; q1 = 2 * b * r * Cc[j]; buf[ns++] = Math.sqrt(Math.max(0, b * b + r * r - q1)); }
+        }
+      }
+      qp = quasiPeak(buf, totq, c.dt, k);
+    }
+    return qp * (1 + 1.3 * (scatter - 1)) * meterSettling(dwell, k.tm);
+  }
+  function context(L, s, fe, Nc, t) {
+    var rnd = mulberry32(s.seed >>> 0);
+    return { L: L, fe: fe, Nc: Nc || 1, W: t.W, alpha: t.alpha, aEff: t.aEff, sigma: noiseSigma(s, t.sh),
+             rnd: rnd, gauss: makeGauss(rnd), Mmax: 4096, amp: new Float64Array(4096), buf: new Float64Array(4096),
+             wr: new Float64Array(4096), wi: new Float64Array(4096), nR: new Float64Array(256), nC: new Float64Array(256),
+             swept: t.swept, Tobs: t.Tobs };
+  }
+
+  /* Sweep or scan.
+     L  : lines at the RF input {fg, n0, re, im} (peak phasors, volts), covering the span
+          and a margin of timing(s).W on each side
+     s  : { fStart, fStop, npts, log, rbw:{B,def}, det:'PK'|'QP'|'AV', att, preamp,
+            sweepTime (s, peak detector) or null for auto, dwell (s per step, QP and AV), seed }
+     fe : result of frontEnd, or null;  Nc : grid lines per harmonic of the switching frequency
+     Returns the trace in dBuV referred to the RF input and, for each bucket, the frequency
+     of its largest response.                                                           */
+  function sweep(L, s, fe, Nc) {
+    var t = timing(s), sh = t.sh, span = s.fStop - s.fStart, npts = s.npts, k, i;
+    var c = context(L, s, fe, Nc, t);
+    var out = { f: new Float64Array(npts), dB: new Float64Array(npts), fmax: new Float64Array(npts), flags: t.flags,
+                sweepTime: t.st, sweepTimeAuto: t.stAuto, alpha: t.alpha, steps: t.steps || 0,
+                noiseRms_dBuV: dBuV(c.sigma), nf: noiseFigure(s.att, s.preamp), sh: sh };
+    for (k = 0; k < npts; k++) {
+      var u = k / (npts - 1);
+      out.f[k] = s.log ? s.fStart * Math.pow(s.fStop / s.fStart, u) : s.fStart + span * u;
+    }
+    var fg = L.fg;
+    var edge = new Float64Array(npts + 1);
+    for (k = 1; k < npts; k++) edge[k] = s.log ? Math.sqrt(out.f[k - 1] * out.f[k]) : 0.5 * (out.f[k - 1] + out.f[k]);
+    edge[0] = out.f[0]; edge[npts] = out.f[npts - 1];            // nothing outside the span is tuned
+    /* tunings: the center of every bucket, plus every line of the signal or, when the lines
+       are denser than that, a raster with a step of a quarter of the bandwidth (sweep) or
+       of half the bandwidth (stepped scan, as CISPR 16 prescribes)                         */
+    var tun = [];
+    for (k = 0; k < npts; k++) tun.push(out.f[k]);
+    var nLo = Math.max(1, Math.ceil(edge[0] / fg)), nHi = Math.floor(edge[npts] / fg);
+    var B6e = Math.sqrt(4 * LN2 / t.aEff), step = B6e / (t.swept ? 4 : 2), cnt = Math.ceil((edge[npts] - edge[0]) / step);
+    if (nHi - nLo + 1 <= cnt) { for (var n = nLo; n <= nHi; n++) tun.push(n * fg); }
+    else {
+      if (cnt > 30000) { step = (edge[npts] - edge[0]) / 30000; cnt = 30000; if (step > B6e / 2) out.flags.coarse = true; }
+      for (i = 0; i <= cnt; i++) tun.push(edge[0] + i * step);
+    }
+    tun.sort(function (x, y) { return x - y; });
+    var best = new Float64Array(npts), ntun = new Int32Array(npts), bidx = new Int32Array(tun.length), kb = 0;
+    for (i = 0; i < tun.length; i++) {
+      while (kb < npts - 1 && tun[i] >= edge[kb + 1]) kb++;
+      bidx[i] = (tun[i] < edge[0] || tun[i] > edge[npts]) ? -1 : kb;
+      if (bidx[i] >= 0) ntun[bidx[i]]++;
+    }
+    for (i = 0; i < tun.length; i++) {
+      var b = bidx[i]; if (b < 0) continue;
+      /* independent noise samples seen at this tuning: the bandwidth times the time spent
+         in the bucket (shared by its tunings) in a sweep, or times the dwell in a scan     */
+      var Nn = t.swept ? sh.Bn * t.dwell / Math.max(1, ntun[b]) : Math.max(1, sh.Bn * t.dwell);
+      var ns = tune(c, tun[i]), val = detect(c, tun[i], ns, s.det, Nn, t.dwell);
+      if (val > best[b]) { best[b] = val; out.fmax[b] = tun[i]; }
+    }
+    for (k = 0; k < npts; k++) out.dB[k] = dBuV(best[k] / Math.SQRT2);
+    return out;
+  }
+
+  /* Final measurement at one frequency with the three detectors and a dwell of one second. */
+  function finalMeasure(L, s, fe, Nc, f) {
+    var s2 = {}; for (var k in s) s2[k] = s[k];
+    s2.det = 'QP'; s2.dwell = 1.0;
+    var t = timing(s2), c = context(L, s2, fe, Nc, t), N = Math.max(1, t.sh.Bn * 1.0);
+    var M = tune(c, f);
+    return { PK: dBuV(detect(c, f, M, 'PK', N, 1) / Math.SQRT2), QP: dBuV(detect(c, f, M, 'QP', N, 1) / Math.SQRT2),
+             AV: dBuV(detect(c, f, M, 'AV', N, 1) / Math.SQRT2) };
+  }
+
+  /* Fine tuning before a final measurement: the frequency of the largest noise-free
+     response of the filter between fLo and fHi, as a receiver does when it searches the
+     local maximum around a frequency found in the prescan.                             */
+  function fineTune(L, s, fe, Nc, f, fLo, fHi) {
+    var s2 = {}; for (var k in s) s2[k] = s[k];
+    s2.det = 'QP'; s2.dwell = 1.0; s2.noiseOff = true;
+    var t = timing(s2), c = context(L, s2, fe, Nc, t), fg = L.fg, cand = [f], best = f, bv = -1;
+    var n1 = Math.max(1, Math.ceil(fLo / fg)), n2 = Math.floor(fHi / fg), i;
+    if (n2 - n1 + 1 <= 200) for (i = n1; i <= n2; i++) cand.push(i * fg);
+    else for (i = 0; i <= 200; i++) cand.push(fLo + (fHi - fLo) * i / 200);
+    for (i = 0; i < cand.length; i++) {
+      var ns = tune(c, cand[i]), v = detect(c, cand[i], ns, 'PK', 1, 1);
+      if (v > bv * 1.0000001) { bv = v; best = cand[i]; }
+    }
+    return best;
+  }
+
+  /* Everything from the bench to the trace. cache (an object the caller keeps) avoids
+     recomputing the lines when only the instrument settings change.
+     p : bench parameters, with p.lossdB the loss between the LISN and the RF input.     */
+  function linesKey(p) {
+    return [p.Vsw, p.f0, p.D, p.tr, p.Ipk, p.Cp, p.Cb, p.esr, p.esl, p.filter, p.Cx, p.eslCx, p.Ldm, p.epcLdm, p.Lcm,
+            p.epcLcm, p.leak, p.Cy, p.eslCy, p.stages, p.lisnIdeal, p.port, p.ss, p.ssDelta, p.ssFm, p.lossdB].join('|');
+  }
+  function prepare(p, s, cache) {
+    var t = timing(s), key = linesKey(p);
+    if (cache.key !== key) { cache.key = key; cache.sw = switching(p); cache.L = null; cache.wave = portWaveform(p, 32768); cache.feKey = null; }
+    var sw = cache.sw, fg = sw.fg;
+    var n1 = Math.max(1, Math.floor((s.fStart - 1.5 * t.W) / fg) - 1), n2 = Math.ceil((s.fStop + 1.5 * t.W) / fg) + 1;
+    if (!cache.L || cache.L.n0 > n1 || cache.L.n0 + cache.L.re.length - 1 < n2) {
+      var a = cache.L ? Math.min(n1, cache.L.n0) : n1, b = cache.L ? Math.max(n2, cache.L.n0 + cache.L.re.length - 1) : n2;
+      var L = portLines(p, sw, a, b), g = Math.pow(10, -p.lossdB / 20);
+      for (var i = 0; i < L.re.length; i++) { L.re[i] *= g; L.im[i] *= g; }
+      cache.L = L;
+    }
+    var fk = s.att + '|' + (s.preamp ? 1 : 0);
+    if (cache.feKey !== fk) { cache.feKey = fk; cache.fe = frontEnd(cache.wave, p.lossdB, s.att, s.preamp); }
+    return { L: cache.L, fe: cache.fe, Nc: sw.Nc, wave: cache.wave, sw: sw };
+  }
+
+  /* --------------------------------------------------------------- limits */
+  /* CISPR 32 (= EN 55032, FCC part 15), mains port, 150 kHz - 30 MHz, dBuV */
+  function limit(f, cls, det) {
+    if (f < 150e3 || f > 30e6) return NaN;
+    var fM = f / 1e6, qpv;
+    if (cls === 'A') { qpv = fM < 0.5 ? 79 : 73; return det === 'AV' ? (fM < 0.5 ? 66 : 60) : qpv; }
+    if (fM < 0.5) qpv = 66 - 10 * Math.log10(fM / 0.15) / Math.log10(0.5 / 0.15);
+    else if (fM <= 5) qpv = 56; else qpv = 60;
+    return det === 'AV' ? qpv - 10 : qpv;
+  }
+
+  /* ------------------------------------------------- hidden bench of a student */
+  function studentBench(number) {
+    var h = 2166136261 >>> 0, s = String(number);
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    var r = mulberry32(h), pick = function (arr) { return arr[Math.floor(r() * arr.length)]; };
+    var rng = function (lo, hi, dec) { var v = lo + (hi - lo) * r(), m = Math.pow(10, dec); return Math.round(v * m) / m; };
+    return {
+      Vsw: pick([325, 400]), f0: pick([65e3, 80e3, 100e3, 130e3]), D: rng(0.3, 0.45, 2),
+      tr: rng(25, 90, 0) * 1e-9, Ipk: rng(1.2, 3.0, 1), Cp: rng(20, 110, 0) * 1e-12,
+      Cb: pick([47e-6, 68e-6, 100e-6]), esr: rng(0.12, 0.5, 2), esl: rng(10, 30, 0) * 1e-9
+    };
+  }
+
+  return { switching: switching, unitLines: unitLines, network: network, portLines: portLines,
+           portWaveform: portWaveform, frontEnd: frontEnd, sweep: sweep, finalMeasure: finalMeasure, fineTune: fineTune,
+           prepare: prepare, timing: timing, limit: limit,
+           rbwShape: rbwShape, qpConstants: qpConstants, quasiPeak: quasiPeak, qpStatic: qpStatic, qpNoise: qpNoise, noiseFigure: noiseFigure,
+           autoSweepTime: autoSweepTime, meterSettling: meterSettling, studentBench: studentBench, riceMean: riceMean,
+           MIXER_OVLD: MIXER_OVLD, Q_CM: Q_CM, Q_DM: Q_DM,
+           dBuV: dBuV, fft: fft, mulberry32: mulberry32, MIXER_VSAT: MIXER_VSAT,
+           /* used by the other benches of the laboratory, which share this instrument */
+           context: context, tune: tune, detect: detect, noiseSigma: noiseSigma, makeGauss: makeGauss,
+           KT0_DBM_HZ: KT0_DBM_HZ, PEAK_OVERSAMPLE: PEAK_OVERSAMPLE, ST_MIN: ST_MIN };
+})();
+if (typeof module !== 'undefined') module.exports = CECore;
+
+</script>
+<script>
+/* vl_inst.js
+   Extension of the emulated analyzer of ce_core.js for the other benches of the laboratory.
+   It adds, without touching the filter, the detectors and the noise of the instrument:
+   - sweeps of signals whose lines are sparse on a fine grid (a clock, its bursts, broadcast
+     carriers), with a noise that depends on the frequency (noise-like ambient signals, the
+     noise of an external preamplifier);
+   - sweeps with the tracking generator, in which the signal is a sinusoid that follows the
+     tuning of the instrument.
+   Conventions as in ce_core.js: complex peak phasors in volts, readings in dBuV r.m.s.      */
+"use strict";
+var VLInst = (function (C) {
+  var LN2 = Math.LN2, TWO_PI = 2 * Math.PI, MMAX = 16384;
+
+  /* Gain of the first mixer (limiter y = Vs tanh(x/Vs)) for a sinusoid of peak a at the mixer:
+     ratio of the fundamental of the output to a.                                            */
+  function limiterGain(a) {
+    if (!(a > 1e-6)) return 1;
+    var Vs = C.MIXER_VSAT, n = 64, acc = 0;
+    for (var i = 0; i < n; i++) { var th = TWO_PI * (i + 0.5) / n, c = Math.cos(th); acc += Vs * Math.tanh(a * c / Vs) * c; }
+    return 2 * acc / (n * a);
+  }
+  function mixerGain(s) { return Math.pow(10, (-s.att + (s.preamp ? 20 : 0)) / 20); }
+
+  function axis(s) {
+    var npts = s.npts, span = s.fStop - s.fStart, f = new Float64Array(npts), edge = new Float64Array(npts + 1), k;
+    for (k = 0; k < npts; k++) { var u = k / (npts - 1); f[k] = s.log ? s.fStart * Math.pow(s.fStop / s.fStart, u) : s.fStart + span * u; }
+    for (k = 1; k < npts; k++) edge[k] = s.log ? Math.sqrt(f[k - 1] * f[k]) : 0.5 * (f[k - 1] + f[k]);
+    edge[0] = f[0]; edge[npts] = f[npts - 1];
+    return { f: f, edge: edge };
+  }
+  function bigContext(s, t) {
+    var c = C.context({ fg: 1, n0: 1, re: new Float64Array(0), im: new Float64Array(0) }, s, null, 1, t);
+    c.amp = new Float64Array(MMAX); c.buf = new Float64Array(MMAX); c.wr = new Float64Array(MMAX); c.wi = new Float64Array(MMAX);
+    c.sigma0 = c.sigma;
+    return c;
+  }
+  function header(s, t, c, ax) {
+    return { f: ax.f, dB: new Float64Array(s.npts), fmax: new Float64Array(s.npts), flags: t.flags,
+             sweepTime: t.st, sweepTimeAuto: t.stAuto, alpha: t.alpha, steps: t.steps || 0,
+             noiseRms_dBuV: C.dBuV(c.sigma0), nf: C.noiseFigure(s.att, s.preamp), sh: t.sh };
+  }
+
+  /* ------------------------------------------------------------ tracking generator */
+  /* amp(f): peak amplitude, in volts at the RF input, of the sinusoid that the bench returns
+     when the generator is at f. The generator follows the tuning, so every point of the trace
+     is a sinusoid at the center of the filter, plus the noise. Returns also the largest peak
+     at the mixer.                                                                           */
+  function sweepTG(amp, s) {
+    var t = C.timing(s), ax = axis(s), settle = 1;
+    /* the generator follows the tuning: what limits the speed is the settling of the filter at
+       every point, about 4/B, and not the rate at which a fixed line crosses it               */
+    t.alpha = 1; t.flags = {};
+    if (t.swept) {
+      t.stAuto = Math.max(C.ST_MIN, s.npts * 4 / t.sh.B3);
+      t.st = (s.sweepTime && s.sweepTime > 0) ? Math.max(C.ST_MIN, s.sweepTime) : t.stAuto;
+      t.dwell = t.st / s.npts;
+      if (t.st < 0.999 * t.stAuto) { t.flags.uncal = true; settle = (1 - Math.exp(-1.2 * t.dwell * t.sh.B3)) / (1 - Math.exp(-4.8)); }
+    } else { t.steps = s.npts; t.st = s.npts * t.dwell; if (t.dwell < 0.999) t.flags.uncal = true; }
+    var c = bigContext(s, t), out = header(s, t, c, ax), g = mixerGain(s), k, pk = 0;
+    var N = Math.max(1, t.sh.Bn * t.dwell);
+    for (k = 0; k < s.npts; k++) {
+      var a = amp(ax.f[k]), am = a * g; if (am > pk) pk = am;
+      c.amp[0] = a * limiterGain(am) * settle;
+      out.dB[k] = C.dBuV(C.detect(c, ax.f[k], 1, s.det, N, t.dwell) / Math.SQRT2); out.fmax[k] = ax.f[k];
+    }
+    out.peakMixer = pk; out.tg = true;
+    return out;
+  }
+  function finalTG(amp, s, f) {
+    var s2 = {}; for (var k in s) s2[k] = s[k]; s2.det = 'QP'; s2.dwell = 1;
+    var t = C.timing(s2), c = bigContext(s2, t), N = Math.max(1, t.sh.Bn), a = amp(f);
+    c.amp[0] = a * limiterGain(a * mixerGain(s));
+    var r = {}; ['PK', 'QP', 'AV'].forEach(function (d) { r[d] = C.dBuV(C.detect(c, f, 1, d, N, 1) / Math.SQRT2); });
+    return r;
+  }
+
+  /* ------------------------------------------------------------ sparse lines */
+  /* S = { fg, segs: [{ n0, re, im, sr, si, center }], segs2: [...] }: lines at the frequencies
+     (n0 + i) fg. Each list holds segments sorted by n0 that do not overlap; the two lists may
+     overlap each other (the gated harmonics of a clock in one, isolated carriers in the other).
+     sr + j si, if present, multiplies every line of the segment, so that many segments can share
+     the same arrays. Envelope at the output of the filter tuned to ft, as tune() of ce_core.js:
+     the M samples taken over one period 1/fg are exact whatever the number of lines, because
+     line n contributes to the sample j with the phase 2 pi n j / M, which depends on n modulo M;
+     M only has to follow the envelope, whose bandwidth is that of the filter. c.dt is the
+     duration of a sample (the quasi-peak detector needs the period of the set).               */
+  function firstSeg(list, n) {                    // index of the first segment that ends at or after n
+    var a = 0, b = list.length;
+    while (a < b) { var m = (a + b) >> 1, sg = list[m]; if (sg.n0 + sg.re.length - 1 < n) a = m + 1; else b = m; }
+    return a;
+  }
+  function lists(S) { return S.segs2 ? [S.segs, S.segs2] : [S.segs]; }
+  function tuneSeg(c, S, ft) {
+    var fg = S.fg, W = c.W, n1 = Math.ceil((ft - W) / fg), n2 = Math.floor((ft + W) / fg), amp = c.amp, wr = c.wr, wi = c.wi;
+    var LL = lists(S), q, i, nn, nl = 0, one = null, oneN = 0, g = c.gain || 1;
+    for (q = 0; q < LL.length; q++) for (i = firstSeg(LL[q], n1); i < LL[q].length && LL[q][i].n0 <= n2; i++) {
+      var sg = LL[q][i], a = Math.max(n1, sg.n0), b = Math.min(n2, sg.n0 + sg.re.length - 1);
+      if (b < a) continue;
+      nl += b - a + 1; one = sg; oneN = a;
+    }
+    c.dt = 1 / fg;                                // duration of a sample, for the quasi-peak detector
+    if (nl === 0) { amp[0] = 0; return 1; }
+    if (nl === 1) {
+      var df1 = oneN * fg - ft, h1 = c.alpha * Math.exp(-c.aEff * df1 * df1) * g, k1 = oneN - one.n0, sc1 = (one.sr === undefined) ? 1 : Math.sqrt(one.sr * one.sr + one.si * one.si);
+      amp[0] = h1 * sc1 * Math.sqrt(one.re[k1] * one.re[k1] + one.im[k1] * one.im[k1]); return 1;
+    }
+    var M = 8, need = 8 * Math.sqrt(4 * LN2 / c.aEff) / fg, m; while (M < need && M < MMAX) M <<= 1;
+    c.dt = 1 / (fg * M);
+    for (m = 0; m < M; m++) { wr[m] = 0; wi[m] = 0; }
+    for (q = 0; q < LL.length; q++) for (i = firstSeg(LL[q], n1); i < LL[q].length && LL[q][i].n0 <= n2; i++) {
+      var s2 = LL[q][i], a2 = Math.max(n1, s2.n0), b2 = Math.min(n2, s2.n0 + s2.re.length - 1), sr = (s2.sr === undefined) ? 1 : s2.sr, si = (s2.sr === undefined) ? 0 : s2.si;
+      for (nn = a2; nn <= b2; nn++) {
+        var df = nn * fg - ft, h = c.alpha * Math.exp(-c.aEff * df * df) * g, idx = ((nn % M) + M) % M, lr = s2.re[nn - s2.n0], li = s2.im[nn - s2.n0];
+        wr[idx] += h * (lr * sr - li * si); wi[idx] += h * (lr * si + li * sr);
+      }
+    }
+    C.fft(wr.subarray(0, M), wi.subarray(0, M), +1);
+    var total = M, j0 = 0, j;
+    if (c.swept && c.Tobs * fg < 1) { total = Math.max(1, Math.round(M * c.Tobs * fg)); j0 = Math.floor(c.rnd() * M); }
+    for (j = 0; j < total; j++) { var jj = (j0 + j) % M; amp[j] = Math.sqrt(wr[jj] * wr[jj] + wi[jj] * wi[jj]); }
+    return total;
+  }
+  /* opt.noise2(f): additional noise at the RF input, in V^2/Hz (r.m.s. squared), that is the
+     ambient signals that look like noise and the noise of what precedes the instrument;
+     opt.gain: gain of the mixer for the whole signal (compression), 1 if absent.            */
+  function setSigma(c, t, opt, ft) {
+    var extra = (opt && opt.noise2) ? opt.noise2(ft) * t.sh.Bn : 0;
+    c.sigma = Math.sqrt(c.sigma0 * c.sigma0 + extra);
+  }
+  function sweepSeg(S, s, opt) {
+    var t = C.timing(s), sh = t.sh, ax = axis(s), c = bigContext(s, t), out = header(s, t, c, ax), npts = s.npts, edge = ax.edge, k, i, q;
+    c.gain = (opt && opt.gain) || 1;
+    /* tunings: the center of every bucket; every isolated line; around a group of lines (a gated
+       harmonic) a raster with a step of a quarter of the bandwidth near its center (half in a
+       stepped scan) and of one bandwidth (half in a stepped scan) on its skirts                */
+    var tun = [], fg = S.fg, B6e = Math.sqrt(4 * LN2 / t.aEff), fine = B6e / (t.swept ? 4 : 2), coarse = B6e / (t.swept ? 1 : 2), LL = lists(S), total = 0;
+    for (k = 0; k < npts; k++) tun.push(ax.f[k]);
+    for (q = 0; q < LL.length; q++) for (i = 0; i < LL[q].length; i++) {
+      var sg = LL[q][i], fa = sg.n0 * fg, fb = (sg.n0 + sg.re.length - 1) * fg;
+      if (fb < edge[0] - t.W || fa > edge[npts] + t.W) continue;
+      if (sg.re.length <= 8) { for (k = 0; k < sg.re.length; k++) tun.push((sg.n0 + k) * fg); continue; }
+      var a = Math.max(edge[0], fa - 2 * B6e), b = Math.min(edge[npts], fb + 2 * B6e), fc = sg.center || 0.5 * (fa + fb), f;
+      if (total > 40000) { out.flags.coarse = true; continue; }
+      for (f = fc; f <= b; f += (f - fc < 1.5 * B6e ? fine : coarse)) { if (f >= a) { tun.push(f); total++; } }
+      for (f = fc - fine; f >= a; f -= (fc - f < 1.5 * B6e ? fine : coarse)) { if (f <= b) { tun.push(f); total++; } }
+    }
+    tun.sort(function (x, y) { return x - y; });
+    var best = new Float64Array(npts), ntun = new Int32Array(npts), bidx = new Int32Array(tun.length), kb = 0;
+    for (i = 0; i < tun.length; i++) {
+      while (kb < npts - 1 && tun[i] >= edge[kb + 1]) kb++;
+      bidx[i] = (tun[i] < edge[0] || tun[i] > edge[npts]) ? -1 : kb;
+      if (bidx[i] >= 0) ntun[bidx[i]]++;
+    }
+    for (i = 0; i < tun.length; i++) {
+      var bk = bidx[i]; if (bk < 0) continue;
+      var Nn = t.swept ? sh.Bn * t.dwell / Math.max(1, ntun[bk]) : Math.max(1, sh.Bn * t.dwell);
+      setSigma(c, t, opt, tun[i]);
+      var ns = tuneSeg(c, S, tun[i]), val = C.detect(c, tun[i], ns, s.det, Nn, t.dwell);
+      if (val > best[bk]) { best[bk] = val; out.fmax[bk] = tun[i]; }
+    }
+    for (k = 0; k < npts; k++) out.dB[k] = C.dBuV(best[k] / Math.SQRT2);
+    return out;
+  }
+  function finalSeg(S, s, f, opt) {
+    var s2 = {}; for (var k in s) s2[k] = s[k]; s2.det = 'QP'; s2.dwell = 1;
+    var t = C.timing(s2), c = bigContext(s2, t), N = Math.max(1, t.sh.Bn);
+    c.gain = (opt && opt.gain) || 1; setSigma(c, t, opt, f);
+    var M = tuneSeg(c, S, f), r = {};
+    ['PK', 'QP', 'AV'].forEach(function (d) { r[d] = C.dBuV(C.detect(c, f, M, d, N, 1) / Math.SQRT2); });
+    return r;
+  }
+  /* frequency of the largest noise-free response between fLo and fHi */
+  function fineTuneSeg(S, s, f, fLo, fHi) {
+    var s2 = {}; for (var k in s) s2[k] = s[k]; s2.det = 'QP'; s2.dwell = 1; s2.noiseOff = true;
+    var t = C.timing(s2), c = bigContext(s2, t), cand = [f], best = f, bv = -1, i, j, q, LL = lists(S), nl = 0;
+    c.sigma = 0;
+    for (q = 0; q < LL.length; q++) for (i = firstSeg(LL[q], Math.ceil(fLo / S.fg)); i < LL[q].length && LL[q][i].n0 * S.fg <= fHi; i++) {
+      var sg = LL[q][i];
+      if (sg.center && sg.center >= fLo && sg.center <= fHi) cand.push(sg.center);
+      for (j = 0; j < sg.re.length && nl < 200 && sg.re.length <= 8; j++) { var fl = (sg.n0 + j) * S.fg; if (fl >= fLo && fl <= fHi) { cand.push(fl); nl++; } }
+    }
+    for (i = 0; i <= 40; i++) cand.push(fLo + (fHi - fLo) * i / 40);
+    for (i = 0; i < cand.length; i++) {
+      var ns = tuneSeg(c, S, cand[i]), v = C.detect(c, cand[i], ns, 'PK', 1, 1);
+      if (v > bv * 1.0000001) { bv = v; best = cand[i]; }
+    }
+    return best;
+  }
+
+  /* Reading at exactly f with the settings and the statistics of the sweep (one tuning of it):
+     what a marker placed by typing its frequency shows.                                        */
+  function pointSeg(S, s, f, opt) {
+    var t = C.timing(s), c = bigContext(s, t), N = Math.max(1, t.sh.Bn * t.dwell);
+    c.gain = (opt && opt.gain) || 1; setSigma(c, t, opt, f);
+    var M = tuneSeg(c, S, f);
+    return C.dBuV(C.detect(c, f, M, s.det, N, t.dwell) / Math.SQRT2);
+  }
+  function pointLines(L, s, fe, Nc, f) {
+    var t = C.timing(s), c = C.context(L, s, fe, Nc, t), N = Math.max(1, t.sh.Bn * t.dwell), M = C.tune(c, f);
+    return C.dBuV(C.detect(c, f, M, s.det, N, t.dwell) / Math.SQRT2);
+  }
+  function pointTG(amp, s, f) {
+    var full = sweepTGinfo(s), t = C.timing(s), c = bigContext(s, t), a = amp(f);
+    c.amp[0] = a * limiterGain(a * mixerGain(s)) * full.settle;
+    return C.dBuV(C.detect(c, f, 1, s.det, Math.max(1, t.sh.Bn * full.dwell), full.dwell) / Math.SQRT2);
+  }
+  function sweepTGinfo(s) {                       // dwell and settling of a tracking-generator sweep (as in sweepTG)
+    var t = C.timing(s), settle = 1, dwell = t.dwell;
+    if (t.swept) {
+      var auto = Math.max(C.ST_MIN, s.npts * 4 / t.sh.B3), st = (s.sweepTime && s.sweepTime > 0) ? Math.max(C.ST_MIN, s.sweepTime) : auto;
+      dwell = st / s.npts; if (st < 0.999 * auto) settle = (1 - Math.exp(-1.2 * dwell * t.sh.B3)) / (1 - Math.exp(-4.8));
+    }
+    return { dwell: dwell, settle: settle };
+  }
+
+  return { pointSeg: pointSeg, pointLines: pointLines, pointTG: pointTG, limiterGain: limiterGain, mixerGain: mixerGain, sweepTG: sweepTG, finalTG: finalTG,
+           tuneSeg: tuneSeg, sweepSeg: sweepSeg, finalSeg: finalSeg, fineTuneSeg: fineTuneSeg, axis: axis, MMAX: MMAX };
+})(typeof CECore !== 'undefined' ? CECore : require('./ce_core.js'));
+if (typeof module !== 'undefined') module.exports = VLInst;
+
+</script>
+<script>
+/* re_core.js
+   Computing core of the virtual radiated-emission bench: a small digital apparatus with one
+   cable on the table of a test site, a receiving antenna on its mast, and the chain that
+   brings the antenna voltage to the receiver. No dependence on the page.
+
+   Geometry: the metal ground plane is z = 0; the apparatus is on the axis of the turntable at
+   the height HS; the antenna is at (dist, 0, hAnt). A horizontally polarized antenna reads the
+   component y of the electric field, a vertically polarized one the component z.
+   Sources (apparatus of the worked example of the course notes):
+   - differential mode: the loop of the clock trace and of its return, in the plane of the
+     board, a magnetic dipole of moment I A with vertical axis;
+   - common mode: the voltage dropped by the clock current on the shared stretch of the return,
+     j w Lsh I, drives a current into the cable, which radiates as a wire.
+   The plane is replaced by the images of the sources. Phasors are complex peak values; the
+   instrument displays r.m.s. values.                                                      */
+"use strict";
+var RECore = (function (C) {
+  var TWO_PI = 2 * Math.PI, C0 = 299792458, ETA0 = 4e-7 * Math.PI * C0, HS = 0.8;
+  var G_PRE_DB = 25.5, NF_PRE_DB = 6, CABLE_DB_100 = 1.65;       // external preamplifier; 30 m of RG-214 at 100 MHz
+  var KT0_50 = Math.pow(10, C.KT0_DBM_HZ / 10) * 1e-3 * 50;      // k T0 on 50 ohm, V^2/Hz
+  var WAVE_Z0 = 300, WAVE_LOSS = 0.0764;                         // wire against its surroundings; loss that gives 36 ohm at the quarter-wave resonance
+
+  /* ------------------------------------------------------------ antennas and chain */
+  var BICON_F = [30, 50, 80, 100, 150, 200, 250, 300], BICON_AF = [17.5, 12.0, 8.8, 7.9, 9.4, 11.5, 13.2, 14.6];
+  function lpdaAF(fM) { return 20 * Math.log10(fM) - 29.8 - 7; }
+  /* antenna factor in dB(1/m); inBand tells whether the calibration of the antenna covers f */
+  function antenna(ant, f) {
+    var fM = f / 1e6;
+    if (ant === 'lpda') {
+      if (fM >= 200) return { af: lpdaAF(fM), inBand: fM <= 1000.001 };
+      return { af: lpdaAF(200) + 60 * Math.log10(200 / fM), inBand: false };
+    }
+    if (fM > 300) return { af: 14.6 + 40 * Math.log10(fM / 300), inBand: false };
+    if (fM < 30) return { af: 17.5 + 40 * Math.log10(30 / fM), inBand: false };
+    var i = 0; while (i < BICON_F.length - 2 && fM > BICON_F[i + 1]) i++;
+    var u = Math.log(fM / BICON_F[i]) / Math.log(BICON_F[i + 1] / BICON_F[i]);
+    return { af: BICON_AF[i] + u * (BICON_AF[i + 1] - BICON_AF[i]), inBand: fM >= 29.999 };
+  }
+  function cableLoss(f) { return CABLE_DB_100 * Math.sqrt(f / 100e6); }
+  /* dB to add to the reading at the RF input to obtain the field; NaN outside the band of the antenna */
+  function correction(p, f) {
+    var a = antenna(p.ant, f);
+    return a.inBand ? a.af + cableLoss(f) - (p.preExt ? G_PRE_DB : 0) : NaN;
+  }
+  /* voltage at the RF input per unit field at the antenna (linear) */
+  function chainGain(p, f) { return Math.pow(10, -(antenna(p.ant, f).af + cableLoss(f) - (p.preExt ? G_PRE_DB : 0)) / 20); }
+  /* noise added by the preamplifier, referred to the RF input, V^2/Hz */
+  function chainNoise2(p, f) {
+    if (!p.preExt) return 0;
+    var F = Math.pow(10, NF_PRE_DB / 10), G = Math.pow(10, G_PRE_DB / 10), L = Math.pow(10, cableLoss(f) / 10);
+    return KT0_50 * (F * G - 1) / L;
+  }
+
+  /* --------------------------------------------------------------------- limits */
+  /* CISPR 32, radiated emission up to 1 GHz, quasi-peak, dBuV/m, at 10 m and at 3 m.
+     Open-area site and semi-anechoic chamber: class B 30 and 37 at 10 m, step at 230 MHz.
+     Fully anechoic room: class B 32 falling to 25 with the logarithm of the frequency between
+     30 and 230 MHz, then 32. Class A 10 dB higher; 3 m 10 dB higher than 10 m.                 */
+  function limit(f, cls, dist, site) {
+    if (f < 30e6 * (1 - 1e-9) || f > 1e9 * (1 + 1e-9)) return NaN;
+    var base;
+    if (site === 'far') base = (f <= 230e6) ? 32 - 7 * Math.log(f / 30e6) / Math.log(230 / 30) : 32;
+    else base = (f <= 230e6) ? 30 : 37;
+    if (cls === 'A') base += 10;
+    return base + (dist <= 3 ? 10 : 0);
+  }
+
+  /* ---------------------------------------------------------------- the apparatus */
+  function ferriteZ(R, f) {                        // resistor in parallel with an inductor and 1 pF: |Z| -> R above about 25 MHz
+    if (!(R > 0)) return [0, 0];
+    var w = TWO_PI * f, L = R / (TWO_PI * 25e6), gr = 1 / R, gi = -1 / (w * L) + w * 1e-12, d = gr * gr + gi * gi;
+    return [gr / d, -gi / d];
+  }
+  function cdiv(a, b) { var d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; }
+  function cmul(a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }
+  function csinh(z) { return [Math.sinh(z[0]) * Math.cos(z[1]), Math.cosh(z[0]) * Math.sin(z[1])]; }
+  function ccosh(z) { return [Math.cosh(z[0]) * Math.cos(z[1]), Math.sinh(z[0]) * Math.sin(z[1])]; }
+
+  /* Common-mode current along the cable per ampere of clock current at the frequency f:
+     returns the current at the board and a function of the position (0 at the board).
+     'notes' and 'uniform': the same current all along, V / (Zcm + Zferrite);
+     'wave': open-ended wire, I(x) = I(0) sinh(g (l - x)) / sinh(g l), input impedance Z0 coth(g l). */
+  function cableCurrent(p, f, len) {
+    var w = TWO_PI * f, V = [0, w * p.Lsh], Zf = ferriteZ(p.ferrite, f);
+    if (p.model !== 'wave') {
+      var I = cdiv(V, [p.Zcm + Zf[0], Zf[1]]);
+      return { I0: I, at: function () { return I; } };
+    }
+    var beta = w / C0, g = [WAVE_LOSS * beta, beta], gl = [g[0] * len, g[1] * len], sh = csinh(gl), ch = ccosh(gl);
+    var Zin = cmul([WAVE_Z0, 0], cdiv(ch, sh)), I0 = cdiv(V, [Zin[0] + Zf[0], Zin[1] + Zf[1]]);
+    return { I0: I0, at: function (x) { return cmul(I0, cdiv(csinh([g[0] * (len - x), g[1] * (len - x)]), sh)); } };
+  }
+
+  /* Field of a current element (moment I dl along the unit vector u, at the point s) at the
+     point r, added to E (three complex components). far: only the 1/R term.               */
+  function addElectric(E, mom, u, s, r, beta, far) {
+    var dx = r[0] - s[0], dy = r[1] - s[1], dz = r[2] - s[2], R = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    var n = [dx / R, dy / R, dz / R], un = u[0] * n[0] + u[1] * n[1] + u[2] * n[2], bR = beta * R;
+    /* -j beta / R (1 + 1/(j bR) - 1/bR^2) = (-1/(R^2) ... ) written out as a complex number */
+    var a, b;                                       // a: coefficient of the transverse part, b: of the radial part
+    if (far) { a = [0, -beta / R]; b = [0, 0]; }
+    else { a = [-beta / R / bR, -beta / R * (1 - 1 / (bR * bR))]; b = [2 / (R * R), -2 / (R * R) / bR]; }
+    var ph = [Math.cos(bR), -Math.sin(bR)], k = ETA0 / (4 * Math.PI), q = cmul(mom, ph);
+    for (var i = 0; i < 3; i++) {
+      var t = u[i] - un * n[i], rad = un * n[i], v = [k * (a[0] * t + b[0] * rad), k * (a[1] * t + b[1] * rad)], c = cmul(q, v);
+      E[i][0] += c[0]; E[i][1] += c[1];
+    }
+  }
+  /* Field of a small loop (moment I A along the unit vector m, at s) */
+  function addMagnetic(E, mom, m, s, r, beta, far) {
+    var dx = r[0] - s[0], dy = r[1] - s[1], dz = r[2] - s[2], R = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    var n = [dx / R, dy / R, dz / R], bR = beta * R, cr = [m[1] * n[2] - m[2] * n[1], m[2] * n[0] - m[0] * n[2], m[0] * n[1] - m[1] * n[0]];
+    var k = ETA0 * beta * beta / (4 * Math.PI * R), f1 = far ? [1, 0] : [1, -1 / bR], q = cmul(cmul(mom, [Math.cos(bR), -Math.sin(bR)]), f1);
+    for (var i = 0; i < 3; i++) { E[i][0] += k * q[0] * cr[i]; E[i][1] += k * q[1] * cr[i]; }
+  }
+  /* Field at the antenna per ampere of clock current at f: { cm: [Ex,Ey,Ez], dm: [...] }, each complex */
+  function fieldPerAmp(p, f) {
+    var beta = TWO_PI * f / C0, r = [p.dist, 0, p.hAnt], plane = p.site !== 'far', far = p.model === 'notes';
+    var Ec = [[0, 0], [0, 0], [0, 0]], Ed = [[0, 0], [0, 0], [0, 0]], ph = p.angle * Math.PI / 180;
+    /* loop on the board: vertical axis; its image has the opposite moment */
+    var mA = [p.loopL * p.loopD, 0];
+    addMagnetic(Ed, mA, [0, 0, 1], [0, 0, HS], r, beta, far);
+    if (plane) addMagnetic(Ed, mA, [0, 0, -1], [0, 0, -HS], r, beta, far);
+    if (p.cableOn && p.cableLen > 0) {
+      var vert = p.cableOr === 'v', len = vert ? Math.min(p.cableLen, HS) : p.cableLen, cur = cableCurrent(p, f, p.cableLen);
+      var u = vert ? [0, 0, -1] : [-Math.sin(ph), Math.cos(ph), 0], ui = [-u[0], -u[1], u[2]];
+      var start = [0.05 * -Math.sin(ph), 0.05 * Math.cos(ph), HS];       // the connector is 5 cm from the axis
+      if (far) {                                   // elementary dipole of the notes: the whole cable at one point
+        var mom = [cur.I0[0] * len, cur.I0[1] * len];
+        addElectric(Ec, mom, u, [0, 0, HS], r, beta, true);
+        if (plane) addElectric(Ec, mom, ui, [0, 0, -HS], r, beta, true);
+      } else {
+        var N = Math.min(600, Math.max(8, Math.ceil(len / Math.min(0.0125, C0 / f / 30)))), dl = len / N;
+        for (var k = 0; k < N; k++) {
+          var x = (k + 0.5) * dl, I = cur.at(x), m2 = [I[0] * dl, I[1] * dl];
+          var s = [start[0] + u[0] * x, start[1] + u[1] * x, start[2] + u[2] * x];
+          addElectric(Ec, m2, u, s, r, beta, false);
+          if (plane) addElectric(Ec, m2, ui, [s[0], s[1], -s[2]], r, beta, false);
+        }
+      }
+    }
+    return { cm: Ec, dm: Ed };
+  }
+  function clock(p) {
+    var tr = p.slow > 0 ? Math.max(p.tr, p.slow) : p.tr;
+    var trMax = 0.999 * Math.min(p.D, 1 - p.D) / p.f0;           // the trapezoid has become a triangle
+    return { f0: p.f0, tr: Math.min(tr, trMax), trMax: trMax, limited: tr > trMax, Lsh: p.planeFix ? Math.min(p.Lsh, 0.5e-9) : p.Lsh };
+  }
+  /* Field read by the antenna at the n-th harmonic of the clock, complex peak value in V/m:
+     total, and the two contributions separately                                              */
+  function harmonicField(p, n) {
+    var ck = clock(p), q = {}; for (var k in p) q[k] = p[k]; q.Lsh = ck.Lsh;
+    var U = C.unitLines({ fg: p.f0, on: [0], off: [p.D / p.f0] }, ck.tr, n, n), In = [p.Id * U.re[0], p.Id * U.im[0]];
+    var F = fieldPerAmp(q, n * p.f0), i = p.pol === 'V' ? 2 : 1;
+    var cm = cmul(In, F.cm[i]), dm = cmul(In, F.dm[i]);
+    return { total: [cm[0] + dm[0], cm[1] + dm[1]], cm: cm, dm: dm, In: In };
+  }
+  function dBuVm(c) { return 20 * Math.log10(Math.max(Math.sqrt(c[0] * c[0] + c[1] * c[1]) / Math.SQRT2, 1e-8) / 1e-6); }   // r.m.s.; floor at -40 dBuV/m
+
+  /* ------------------------------------------------------------ ambient signals */
+  /* r.m.s. field in dBuV/m with horizontal polarization, and the change with vertical polarization.
+     bw = 0: a carrier; otherwise a signal that looks like noise over the bandwidth bw.        */
+  var AMBIENT = [
+    { f: 88.3e6, e: 62, v: -3, bw: 0 }, { f: 91.7e6, e: 57, v: -3, bw: 0 }, { f: 94.9e6, e: 70, v: -3, bw: 0 }, { f: 98.1e6, e: 65, v: -3, bw: 0 },
+    { f: 101.5e6, e: 54, v: -3, bw: 0 }, { f: 104.2e6, e: 67, v: -3, bw: 0 }, { f: 106.6e6, e: 59, v: -3, bw: 0 },
+    { f: 118.5e6, e: 34, v: 0, bw: 0 }, { f: 145.6e6, e: 30, v: 0, bw: 0 }, { f: 169.4e6, e: 38, v: 0, bw: 0 },
+    { f: 223.936e6, e: 52, v: 0, bw: 1.536e6 }, { f: 227.36e6, e: 47, v: 0, bw: 1.536e6 },
+    { f: 482e6, e: 64, v: -10, bw: 7.61e6 }, { f: 514e6, e: 60, v: -10, bw: 7.61e6 }, { f: 546e6, e: 66, v: -10, bw: 7.61e6 }, { f: 602e6, e: 58, v: -10, bw: 7.61e6 }, { f: 650e6, e: 62, v: -10, bw: 7.61e6 },
+    { f: 796e6, e: 63, v: 0, bw: 9e6 }, { f: 806e6, e: 66, v: 0, bw: 9e6 }, { f: 816e6, e: 61, v: 0, bw: 9e6 },
+    { f: 930e6, e: 58, v: 0, bw: 9e6 }, { f: 942.4e6, e: 55, v: 0, bw: 0 }, { f: 947.6e6, e: 60, v: 0, bw: 0 }, { f: 955e6, e: 57, v: 0, bw: 4.5e6 }];
+  function ambientNoise2(p, f) {                   // V^2/Hz at the RF input
+    if (p.site !== 'oats') return 0;
+    var s = 0;
+    for (var i = 0; i < AMBIENT.length; i++) {
+      var a = AMBIENT[i]; if (!a.bw || Math.abs(f - a.f) > a.bw / 2) continue;
+      var e = 1e-6 * Math.pow(10, (a.e + (p.pol === 'V' ? a.v : 0)) / 20) * chainGain(p, f); s += e * e / a.bw;
+    }
+    return s;
+  }
+
+  /* ------------------------------------------------------- signal for the instrument */
+  function key(p) {
+    return [p.f0, p.Id, p.D, p.tr, p.slow, p.loopL, p.loopD, p.Lsh, p.planeFix, p.cableOn, p.cableLen, p.cableOr, p.model, p.Zcm, p.ferrite, p.burst, p.tOn, p.tRep, p.eutOn,
+            p.dist, p.hAnt, p.pol, p.angle, p.site, p.ant, p.preExt].join('|');
+  }
+  function limiterGain(a) {                         // gain of the limiter for a sinusoid of peak a (as in vl_inst.js)
+    if (!(a > 1e-6)) return 1;
+    var Vs = C.MIXER_VSAT, n = 64, acc = 0;
+    for (var i = 0; i < n; i++) { var c = Math.cos(TWO_PI * (i + 0.5) / n); acc += Vs * Math.tanh(a * c / Vs) * c; }
+    return 2 * acc / (n * a);
+  }
+  /* r.m.s. voltage at the RF input of everything the antenna delivers between 30 MHz and 1 GHz:
+     the mixer has no preselection and sees it all, whatever span is displayed. During a burst
+     the harmonics have their full amplitude.                                                 */
+  function inputRms(p) {
+    var pw = 0, n, i;
+    if (p.eutOn) for (n = Math.ceil(30e6 / p.f0); n * p.f0 <= 1e9; n++) {
+      var A = harmonicField(p, n).total, g = chainGain(p, n * p.f0); pw += 0.5 * (A[0] * A[0] + A[1] * A[1]) * g * g;
+    }
+    if (p.site === 'oats') for (i = 0; i < AMBIENT.length; i++) {
+      var e = 1e-6 * Math.pow(10, (AMBIENT[i].e + (p.pol === 'V' ? AMBIENT[i].v : 0)) / 20) * chainGain(p, AMBIENT[i].f); pw += e * e;
+    }
+    return Math.sqrt(pw);
+  }
+  var SIDE_MIN = 400e3, MAXK = 62000;              // sidebands kept around each harmonic of a gated clock
+  function prepare(p, s, cache) {
+    var t = C.timing(s), fg = p.burst ? 1 / p.tRep : 1e3, side = Math.max(SIDE_MIN, 1.2 * t.W), K = p.burst ? Math.min(MAXK, Math.round(side / fg)) : 0;
+    var fa = Math.max(1e6, s.fStart - 1.5 * t.W - side), fb = s.fStop + 1.5 * t.W + side, kk = key(p);
+    if (cache.key !== kk) { cache.key = kk; cache.S = null; cache.vrms = inputRms(p); }
+    if (!cache.S || cache.fa > fa || cache.fb < fb || cache.K !== K) {      // the sidebands kept are those of the bandwidth in use
+      var segs = [], segs2 = [], n, i, one = new Float64Array([1]), zero = new Float64Array([0]), Gr = one, Gi = zero;
+      if (p.burst) {                               // coefficients of the gate: d sinc(k d) exp(-j pi k d)
+        var d = p.tOn / p.tRep; Gr = new Float64Array(2 * K + 1); Gi = new Float64Array(2 * K + 1);
+        for (var k = -K; k <= K; k++) { var x = Math.PI * k * d, sc = (k === 0) ? d : d * Math.sin(x) / x; Gr[k + K] = sc * Math.cos(x); Gi[k + K] = -sc * Math.sin(x); }
+      }
+      if (p.eutOn) {
+        var n1 = Math.max(1, Math.ceil(fa / p.f0)), n2 = Math.floor(fb / p.f0);
+        for (n = n1; n <= n2; n++) {
+          var f = n * p.f0, A = harmonicField(p, n).total, g = chainGain(p, f);
+          segs.push({ n0: Math.round(f / fg) - K, re: Gr, im: Gi, sr: A[0] * g, si: A[1] * g, center: f });
+        }
+      }
+      if (p.site === 'oats') {
+        for (i = 0; i < AMBIENT.length; i++) {
+          var a = AMBIENT[i]; if (a.bw || a.f < fa || a.f > fb) continue;
+          var e = Math.SQRT2 * 1e-6 * Math.pow(10, (a.e + (p.pol === 'V' ? a.v : 0)) / 20) * chainGain(p, a.f), ph = 2.399963 * i;
+          segs2.push({ n0: Math.round(a.f / fg), re: one, im: zero, sr: e * Math.cos(ph), si: e * Math.sin(ph), center: a.f });
+        }
+        segs2.sort(function (x1, x2) { return x1.n0 - x2.n0; });
+      }
+      cache.S = { fg: fg, segs: segs, segs2: segs2 }; cache.fa = fa; cache.fb = fb; cache.K = K;
+    }
+    /* estimate of the peak at the mixer and of the compression it causes */
+    var gm = Math.pow(10, (-s.att + (s.preamp ? 20 : 0)) / 20);
+    return { S: cache.S, noise2: function (f) { return chainNoise2(p, f) + ambientNoise2(p, f); }, peakMixer: 2.5 * cache.vrms * gm,
+             gain: limiterGain(cache.vrms * Math.SQRT2 * gm), vrms: cache.vrms };
+  }
+
+  /* ---------------------------------------------------------------- site scans */
+  /* Field of the harmonic of the clock nearest to f, in dBuV/m, against the height of the antenna
+     or the angle of the turntable; the rest of the bench as it is.                            */
+  function scan(p, f, what) {
+    var n = Math.max(1, Math.round(f / p.f0)), xs = [], ys = [], q = {}, k, best = 0;
+    for (k in p) q[k] = p[k];
+    if (what === 'height') for (k = 0; k <= 60; k++) { q.hAnt = 1 + 0.05 * k; xs.push(q.hAnt); ys.push(dBuVm(harmonicField(q, n).total)); }
+    else for (k = 0; k <= 72; k++) { q.angle = 5 * k; xs.push(q.angle); ys.push(dBuVm(harmonicField(q, n).total)); }
+    for (k = 1; k < ys.length; k++) if (ys[k] > ys[best]) best = k;
+    return { x: xs, y: ys, n: n, f: n * p.f0, off: f - n * p.f0, xmax: xs[best], ymax: ys[best] };
+  }
+
+  /* ------------------------------------------------ hidden apparatus of a student */
+  function studentEut(number) {
+    var h = 2166136261 >>> 0, s = 're' + String(number);
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    var r = C.mulberry32(h), pick = function (arr) { return arr[Math.floor(r() * arr.length)]; };
+    var rng = function (lo, hi, dec) { var v = lo + (hi - lo) * r(), m = Math.pow(10, dec); return Math.round(v * m) / m; };
+    return { f0: pick([24, 25, 32, 40, 48, 50, 60, 64]) * 1e6, Id: rng(8, 30, 0) * 1e-3, D: rng(0.42, 0.5, 2), tr: rng(0.6, 2.5, 1) * 1e-9,
+             loopL: rng(40, 120, 0) * 1e-3, loopD: rng(0.5, 2, 1) * 1e-3, Lsh: rng(1.5, 8, 1) * 1e-9, cableLen: rng(0.6, 2, 2),
+             cableOr: pick(['h', 'v']), model: 'wave', Zcm: 150 };
+  }
+
+  return { antenna: antenna, cableLoss: cableLoss, correction: correction, chainGain: chainGain, chainNoise2: chainNoise2, limit: limit,
+           ferriteZ: ferriteZ, cableCurrent: cableCurrent, fieldPerAmp: fieldPerAmp, harmonicField: harmonicField, dBuVm: dBuVm, clock: clock,
+           prepare: prepare, inputRms: inputRms, scan: scan, studentEut: studentEut, AMBIENT: AMBIENT, BICON_F: BICON_F, BICON_AF: BICON_AF,
+           HS: HS, G_PRE_DB: G_PRE_DB, NF_PRE_DB: NF_PRE_DB, CABLE_DB_100: CABLE_DB_100, ETA0: ETA0, C0: C0 };
+})(typeof CECore !== 'undefined' ? CECore : require('./ce_core.js'));
+if (typeof module !== 'undefined') module.exports = RECore;
+
+</script>
+<script>
+/* panel.js - front panel of the emulated analyzer, shared by the benches of the laboratory that
+   came after the first one. The bench supplies a configuration object:
+     FMIN, FMAX            range of the instrument
+     ids                   ids of the bench controls that restart the measurement
+     bench()               parameters of the bench, read from the page
+     prepare(p, s, cache)  signal at the RF input
+     sweep(pr, s)          trace: { f, dB, fmax, flags, sweepTime, steps, noiseRms_dBuV, sh }
+     final(pr, s, f)       { PK, QP, AV } in dBuV at the RF input;  fineTune(pr, s, f, lo, hi)
+     finalRbw(f, s)        bandwidth of the final measurement
+     levelAt(pr, s, f)     reading at exactly f with the settings of the sweep (for a typed marker)
+     corr(p, f)            dB to add to the reading to obtain the quantity of interest (NaN: undefined)
+     unit(corrOn)          unit of the trace;  what(corrOn): what the trace is, in words
+     limits(p)             [{ css, dash, name, at(f) }]
+     flags(last), annot(last), interval(p), afterMeasure(last, fresh), noiseAt(last, f), normKey(p)
+     recHead, recRow(ctx)  measurement record: header cells and the cells of one row
+     recNote               sentence under the record
+   The computing is in ce_core.js, vl_inst.js and in the core of each bench.               */
+function VLPanel(cfg) {
+  "use strict";
+  var C = CECore, $ = function (id) { return document.getElementById(id); };
+  var st = { run: true, hold: false, preamp: false, corr: !!cfg.corrDefault, logx: true, mk: null, mkF: null, mkTyped: false, seed: 12345, norm: null };
+  var cache = {}, last = null, holdArr = null, rec = [], loopTimer = null, debTimer = null;
+  var NPTS = 801, FMIN = cfg.FMIN, FMAX = cfg.FMAX;
+
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function num(id, def, lo, hi) {
+    var el = $(id), v = parseFloat(el.value), w = isFinite(v) ? v : def;
+    if (lo !== undefined) w = clamp(w, lo, hi);
+    if (w !== v) el.value = w;
+    return w;
+  }
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function trim0(s) { return s.indexOf('.') >= 0 ? s.replace(/\.?0+$/, '') : s; }
+  function fmtHz(f) {
+    if (f >= 999999.5) return trim0((f / 1e6).toPrecision(f >= 1e7 ? 5 : 4)) + ' MHz';
+    if (f >= 999.5) return trim0((f / 1e3).toPrecision(4)) + ' kHz';
+    return f.toFixed(0) + ' Hz';
+  }
+  function fmtTime(t) {
+    if (t < 1e-6) return trim0((t * 1e9).toPrecision(3)) + ' ns';
+    if (t < 1e-3) return trim0((t * 1e6).toPrecision(3)) + ' \u00b5s';
+    if (t < 1) return trim0((t * 1e3).toPrecision(3)) + ' ms';
+    if (t < 120) return trim0(t.toPrecision(3)) + ' s';
+    if (t < 3600) { var mi = Math.floor(Math.round(t) / 60), se = Math.round(t) % 60; return mi + ' min' + (se ? ' ' + se + ' s' : ''); }
+    var m = Math.round(t / 60); return Math.floor(m / 60) + ' h ' + (m % 60) + ' min';
+  }
+
+  function settings() {
+    var ua = parseFloat($('fstartU').value), ub = parseFloat($('fstopU').value);
+    var fs = clamp(num('fstart', (last ? last.s.fStart : FMIN) / ua) * ua, FMIN, FMAX / 1.002), fe = clamp(num('fstop', (last ? last.s.fStop : FMAX) / ub) * ub, FMIN * 1.002, FMAX);
+    if (fe < fs * 1.002) fe = fs * 1.002;
+    $('fstart').value = +(fs / ua).toPrecision(7); $('fstop').value = +(fe / ub).toPrecision(7);
+    var r = $('rbw').value.split('|');
+    return { fStart: fs, fStop: fe, npts: NPTS, log: st.logx, rbw: { B: +r[0], def: +r[1] }, det: $('det').value,
+             att: +$('att').value, preamp: st.preamp, sweepTime: $('swtMode').value === 'man' ? num('swt', 1, 0.01, 1e5) : null,
+             dwell: num('dwell', 1, 0.001, 100), seed: st.seed };
+  }
+  function nextSeed() { st.seed = (Math.imul(st.seed, 1664525) + 1013904223) >>> 0; return st.seed; }
+  function axisKey(s) { return s.fStart + '|' + s.fStop + '|' + s.log; }
+
+  /* ------------------------------------------------------------ measuring */
+  function bucketOf(f, o) { var k = 0; for (var i = 1; i < NPTS; i++) if (Math.abs(o.f[i] - f) < Math.abs(o.f[k] - f)) k = i; return k; }
+  function corrArr(p, o) {
+    var a = new Float64Array(NPTS);
+    if (st.corr) for (var i = 0; i < NPTS; i++) a[i] = cfg.corr(p, o.fmax[i] || o.f[i]);
+    return a;
+  }
+  function measure(fresh, keepHold) {
+    clearTimeout(loopTimer); clearTimeout(debTimer);
+    if (fresh && !keepHold) holdArr = null;
+    nextSeed();
+    var p = cfg.bench(), s = settings();
+    $('busy').hidden = false;
+    setTimeout(function () {
+      var pr = cfg.prepare(p, s, cache), o = cfg.sweep(pr, s);
+      last = { p: p, s: s, pr: pr, o: o, cd: null };
+      last.cd = corrArr(p, o);
+      if (st.norm && (st.norm.key !== axisKey(s) || (cfg.normKey && st.norm.bench !== cfg.normKey(p)))) setNorm(false);
+      typedLevel();
+      if (st.hold) {
+        if (!holdArr) holdArr = Float64Array.from(o.dB);
+        else for (var i = 0; i < NPTS; i++) if (o.dB[i] > holdArr[i]) holdArr[i] = o.dB[i];
+      }
+      if (st.mkF !== null) { if (st.mkF < s.fStart - 0.5 * (o.f[1] - o.f[0]) || st.mkF > s.fStop + 0.5 * (o.f[NPTS - 1] - o.f[NPTS - 2])) { st.mk = null; st.mkF = null; st.mkTyped = false; } else st.mk = bucketOf(st.mkF, o); }
+      $('busy').hidden = true;
+      draw(); panels(); if (cfg.afterMeasure) cfg.afterMeasure(last, fresh, api);
+      readout();
+      if (st.run && s.det === 'PK') loopTimer = setTimeout(function () { measure(false); }, cfg.interval ? cfg.interval(p) : 900);
+    }, 15);
+  }
+  function changed() { clearTimeout(debTimer); debTimer = setTimeout(function () { measure(true); }, 140); }
+  function raw() { return (st.hold && holdArr) ? holdArr : last.o.dB; }
+  /* value shown in the bucket k: reading, plus the correction, minus the stored reference */
+  function val(arr, k) { return arr[k] + last.cd[k] - (st.norm ? st.norm.ref[k] : 0); }
+  function markerFreq() { return st.mkTyped ? st.mkF : (last.o.fmax[st.mk] || last.o.f[st.mk]); }
+  /* A typed marker sits exactly at its frequency: its level is read there, with the settings and the
+     statistics of the sweep, and not taken from the highest response of the bucket of the display it
+     falls in. On a normalized trace it shows the trace, like the other markers.                   */
+  function typedLevel() {
+    var v = (st.mkTyped && st.mkF !== null && cfg.levelAt) ? cfg.levelAt(last.pr, last.s, st.mkF) : null;
+    /* with Max hold a typed marker keeps the largest of the sweeps held, as the trace does */
+    if (v !== null && st.hold && holdArr && st.mkHold && st.mkHold.f === st.mkF && st.mkHold.v > v) v = st.mkHold.v;
+    st.mkHold = (v !== null && st.hold) ? { f: st.mkF, v: v } : null;
+    st.mkLev = v;
+  }
+  function markerVal() {
+    if (st.mk === null) return NaN;
+    if (st.mkTyped && !st.norm && st.mkLev !== null && st.mkLev !== undefined) return st.mkLev + (st.corr ? cfg.corr(last.p, st.mkF) : 0);
+    return val(raw(), st.mk);
+  }
+  function unit() { return st.norm ? 'dB' : cfg.unit(st.corr); }
+  function setNorm(on) {
+    if (on && last) {
+      var ref = new Float64Array(NPTS), a = raw();
+      for (var i = 0; i < NPTS; i++) ref[i] = a[i] + last.cd[i];
+      st.norm = { ref: ref, key: axisKey(last.s), bench: cfg.normKey ? cfg.normKey(last.p) : '', oldRef: $('ref').value }; $('ref').value = 0;
+    } else { if (st.norm) $('ref').value = st.norm.oldRef; st.norm = null; }
+    if ($('norm')) $('norm').setAttribute('aria-pressed', !!st.norm);
+  }
+
+  /* ------------------------------------------------------------ drawing */
+  function geom(cv) {
+    var w = cv.clientWidth, h = cv.clientHeight, small = w < 520;
+    return { w: w, h: h, small: small, l: small ? 34 : 46, r: 10, t: small ? 44 : 40, b: small ? 22 : 26, fs: small ? 10 : 12 };
+  }
+  function fit(cv) {
+    var dpr = window.devicePixelRatio || 1, w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return ctx;
+  }
+  function xOf(f, s, g) {
+    var u = s.log ? Math.log(f / s.fStart) / Math.log(s.fStop / s.fStart) : (f - s.fStart) / (s.fStop - s.fStart);
+    return g.l + u * (g.w - g.l - g.r);
+  }
+  function draw() {
+    var cv = $('scr'), ctx = fit(cv), g = geom(cv);
+    ctx.fillStyle = css('--scr'); ctx.fillRect(0, 0, g.w, g.h);
+    if (!last) return;
+    var s = last.s, o = last.o, ref = num('ref', st.norm ? 0 : (cfg.refDef || 110), -200, 200), sc = +$('scale').value, bot = ref - 10 * sc;
+    var pw = g.w - g.l - g.r, ph = g.h - g.t - g.b;
+    var Y = function (d) { return g.t + (ref - clamp(d, bot, ref)) / (ref - bot) * ph; };
+    var X = function (f) { return xOf(f, s, g); };
+    ctx.font = g.fs + 'px ' + css('--f-mono'); ctx.textBaseline = 'middle';
+    ctx.lineWidth = 1;
+    for (var i = 0; i <= 10; i++) {
+      var y = g.t + i * ph / 10;
+      ctx.strokeStyle = css('--scr-grid'); ctx.beginPath(); ctx.moveTo(g.l, y + 0.5); ctx.lineTo(g.l + pw, y + 0.5); ctx.stroke();
+      if (i % 2 === 0) { ctx.fillStyle = css('--scr-text'); ctx.textAlign = 'right'; ctx.fillText((ref - i * sc).toFixed(0), g.l - 5, y); }
+    }
+    ctx.textAlign = 'center';
+    if (s.log) {
+      var d0 = Math.floor(Math.log10(s.fStart)), d1 = Math.ceil(Math.log10(s.fStop)), labelled = 0, wide = (d1 - d0) > 3;
+      for (var d = d0; d <= d1; d++) for (var m = 1; m < 10; m++) {
+        var f = m * Math.pow(10, d); if (f < s.fStart * 0.9999 || f > s.fStop * 1.0001) continue;
+        var x = X(f); ctx.strokeStyle = css(m === 1 ? '--scr-grid' : '--scr-grid2');
+        ctx.beginPath(); ctx.moveTo(x + 0.5, g.t); ctx.lineTo(x + 0.5, g.t + ph); ctx.stroke();
+        if ((m === 1 && !(g.small && wide && (d - d0) % 2)) || ((m === 2 || m === 5) && !g.small && !wide)) { ctx.fillStyle = css('--scr-text'); ctx.textAlign = x > g.l + pw - 24 ? 'right' : 'center'; ctx.fillText(fmtHz(f).replace(' ', ''), Math.min(x, g.l + pw + 8), g.t + ph + g.b / 2 + 1); ctx.textAlign = 'center'; labelled++; }
+      }
+      if (labelled < 2) {
+        ctx.fillStyle = css('--scr'); ctx.fillRect(g.l - 20, g.t + ph + 1, pw + 30, g.b);
+        ctx.fillStyle = css('--scr-text'); ctx.textAlign = 'left'; ctx.fillText(fmtHz(s.fStart), g.l, g.t + ph + g.b / 2 + 1);
+        ctx.textAlign = 'right'; ctx.fillText(fmtHz(s.fStop), g.l + pw, g.t + ph + g.b / 2 + 1);
+      }
+    } else {
+      for (var j = 0; j <= 10; j++) {
+        var xx = g.l + j * pw / 10; ctx.strokeStyle = css('--scr-grid');
+        ctx.beginPath(); ctx.moveTo(xx + 0.5, g.t); ctx.lineTo(xx + 0.5, g.t + ph); ctx.stroke();
+      }
+      ctx.fillStyle = css('--scr-text'); ctx.textAlign = 'left'; ctx.fillText(fmtHz(s.fStart), g.l, g.t + ph + g.b / 2 + 1);
+      ctx.textAlign = 'center'; ctx.fillText(fmtHz((s.fStop - s.fStart) / 10) + '/div', g.l + pw / 2, g.t + ph + g.b / 2 + 1);
+      ctx.textAlign = 'right'; ctx.fillText(fmtHz(s.fStop), g.l + pw, g.t + ph + g.b / 2 + 1);
+    }
+    ctx.save(); ctx.beginPath(); ctx.rect(g.l, g.t, pw, ph); ctx.clip();
+    /* limit lines */
+    var lims = (!st.norm && cfg.limits) ? cfg.limits(last.p) : [];
+    lims.forEach(function (L) {
+      ctx.strokeStyle = css(L.css); ctx.setLineDash(L.dash || []); ctx.lineWidth = 1.5; ctx.beginPath(); var started = false, prev = NaN;
+      for (var q = 0; q <= 400; q++) {
+        var fq = s.log ? s.fStart * Math.pow(s.fStop / s.fStart, q / 400) : s.fStart + (s.fStop - s.fStart) * q / 400, lv = L.at(fq);
+        if (isNaN(lv)) { started = false; continue; }
+        if (!started) { ctx.moveTo(X(fq), Y(lv)); started = true; }
+        else { if (lv !== prev) ctx.lineTo(X(fq), Y(prev)); ctx.lineTo(X(fq), Y(lv)); }
+        prev = lv;
+      }
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    /* traces; where the correction is not defined the trace is interrupted */
+    var top = -1e9, plot = function (arr, color, lw) {
+      ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.beginPath(); var pen = false;
+      for (var k = 0; k < NPTS; k++) {
+        var v = val(arr, k); if (isNaN(v)) { pen = false; continue; }
+        var xk = g.l + k * pw / (NPTS - 1), yk = Y(v); if (v > top) top = v;
+        if (!pen) { ctx.moveTo(xk, yk); pen = true; } else ctx.lineTo(xk, yk);
+      }
+      ctx.stroke();
+    };
+    if (st.hold && holdArr) { plot(holdArr, css('--hold'), 1.2); plot(o.dB, css('--trace'), 1); }
+    else plot(o.dB, css('--trace'), 1.3);
+    if (st.mk !== null) {
+      var vm = markerVal();
+      if (!isNaN(vm)) {
+        var xm = st.mkTyped ? X(st.mkF) : g.l + st.mk * pw / (NPTS - 1), ym = Y(vm);
+        ctx.strokeStyle = css('--mark'); ctx.lineWidth = 1.3; ctx.beginPath();
+        ctx.moveTo(xm, ym - 9); ctx.lineTo(xm + 6, ym - 17); ctx.lineTo(xm - 6, ym - 17); ctx.closePath(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(xm, ym - 9); ctx.lineTo(xm, ym); ctx.stroke();
+      }
+    }
+    ctx.restore();
+    /* annotations */
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = css('--scr-text');
+    var l1 = 'Ref ' + ref.toFixed(0) + ' ' + unit().replace('µ', 'u') + '  Att ' + s.att + ' dB' + (s.preamp ? '  PA on' : '') + (st.corr ? '  Corr on' : '') + (cfg.annot ? cfg.annot(last) : '');
+    var l2 = 'RBW ' + fmtHz(s.rbw.B) + ' (' + s.rbw.def + ' dB)  ' + s.det + '  ' + ((s.det === 'PK' || o.tg) ? 'SWT ' + fmtTime(o.sweepTime) : 'scan ' + o.steps + ' x ' + fmtTime(s.dwell) + ' = ' + fmtTime(o.sweepTime));
+    ctx.fillText(l1, g.l, g.fs + 3); ctx.fillText(l2, g.l, 2 * g.fs + 8);
+    var flags = [];
+    if (o.flags.uncal) flags.push('UNCAL');
+    if (cfg.flags) flags = flags.concat(cfg.flags(last, st));
+    if (top > ref + 0.05) flags.push('OVER REF');
+    if (o.flags.coarse) flags.push('STEP > RBW/2');
+    if (st.norm) flags.push('NORM');
+    if (st.hold) flags.push('MAX HOLD');
+    if (flags.length) {
+      ctx.fillStyle = css('--scr-warn');
+      if (g.small) { ctx.textAlign = 'left'; ctx.fillText(flags.join('  '), g.l, 3 * g.fs + 13); }
+      else { ctx.textAlign = 'right'; ctx.fillText(flags.join('  '), g.l + pw, g.fs + 3); }
+    }
+  }
+
+  /* second screen: one period of a waveform (min-max per column), or a curve y(x) */
+  function drawWave(x, T, unitTxt) {
+    var cv = $('scope'), ctx = fit(cv), w = cv.clientWidth, h = cv.clientHeight;
+    ctx.fillStyle = css('--scr'); ctx.fillRect(0, 0, w, h);
+    if (!x) return 0;
+    var N = x.length, pk = 0, i;
+    for (i = 0; i < N; i++) if (Math.abs(x[i]) > pk) pk = Math.abs(x[i]);
+    var l = 50, r = 8, t = 10, b = 20, pw = w - l - r, ph = h - t - b, full = Math.max(pk * 1.15, 1e-9);
+    ctx.font = '11px ' + css('--f-mono'); ctx.strokeStyle = css('--scr-grid'); ctx.lineWidth = 1; ctx.fillStyle = css('--scr-text');
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    var scale = full >= 0.5 ? 1 : (full >= 5e-4 ? 1e3 : 1e6), un = full >= 0.5 ? 'V' : (full >= 5e-4 ? 'mV' : 'uV');
+    for (i = -2; i <= 2; i++) {
+      var y = t + ph / 2 - i * ph / 4, v = i * full / 2 * scale; ctx.beginPath(); ctx.moveTo(l, y + 0.5); ctx.lineTo(l + pw, y + 0.5); ctx.stroke();
+      ctx.fillText(Math.abs(v) >= 100 ? v.toFixed(0) : (Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)), l - 4, y);
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('0', l, h - 5); ctx.fillText(fmtTime(T), l + pw - 24, h - 5);
+    ctx.textAlign = 'left'; ctx.fillText(un, 4, t + 8);
+    ctx.strokeStyle = css('--trace'); ctx.lineWidth = 1.2; ctx.beginPath();
+    var cols = Math.max(1, Math.floor(pw));
+    for (var c = 0; c < cols; c++) {
+      var i0 = Math.floor(c * N / cols), i1 = Math.max(i0 + 1, Math.floor((c + 1) * N / cols)), mn = x[i0], mx = x[i0];
+      for (i = i0; i < i1; i++) { if (x[i] < mn) mn = x[i]; if (x[i] > mx) mx = x[i]; }
+      var X0 = l + c + 0.5; ctx.moveTo(X0, t + ph / 2 - mx / full * ph / 2); ctx.lineTo(X0, t + ph / 2 - mn / full * ph / 2 + 0.6);
+    }
+    ctx.stroke();
+    return pk;
+  }
+  function drawCurve(xs, ys, o) {                 // o: { xl, yl, mark: x of a vertical line, lim: horizontal line }
+    var cv = $('scope'), ctx = fit(cv), w = cv.clientWidth, h = cv.clientHeight;
+    ctx.fillStyle = css('--scr'); ctx.fillRect(0, 0, w, h);
+    if (!xs) return;
+    var l = 44, r = 10, t = 12, b = 30, pw = w - l - r, ph = h - t - b, i, ymax = -1e9, ymin = 1e9;
+    for (i = 0; i < ys.length; i++) { if (ys[i] > ymax) ymax = ys[i]; if (ys[i] < ymin) ymin = ys[i]; }
+    if (o.lim !== undefined && !isNaN(o.lim)) { ymax = Math.max(ymax, o.lim); ymin = Math.min(ymin, o.lim); }
+    var step = (ymax - ymin) > 30 ? 10 : 5; ymax = Math.ceil((ymax + 1) / step) * step; ymin = Math.min(ymax - 4 * step, Math.floor((ymin - 1) / step) * step);
+    if (ymax - ymin > 60) ymin = ymax - 60;
+    var x0 = xs[0], x1 = xs[xs.length - 1];
+    var X = function (x) { return l + (x - x0) / (x1 - x0) * pw; }, Y = function (y) { return t + (ymax - clamp(y, ymin, ymax)) / (ymax - ymin) * ph; };
+    ctx.font = '11px ' + css('--f-mono'); ctx.lineWidth = 1; ctx.textBaseline = 'middle';
+    for (var yv = ymin; yv <= ymax + 1e-9; yv += step) {
+      ctx.strokeStyle = css('--scr-grid'); ctx.beginPath(); ctx.moveTo(l, Y(yv) + 0.5); ctx.lineTo(l + pw, Y(yv) + 0.5); ctx.stroke();
+      ctx.fillStyle = css('--scr-text'); ctx.textAlign = 'right'; ctx.fillText(yv.toFixed(0), l - 4, Y(yv));
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    (o.ticks || []).forEach(function (tx) {
+      ctx.strokeStyle = css('--scr-grid2'); ctx.beginPath(); ctx.moveTo(X(tx) + 0.5, t); ctx.lineTo(X(tx) + 0.5, t + ph); ctx.stroke();
+      ctx.fillStyle = css('--scr-text'); ctx.fillText(String(tx), X(tx), t + ph + 13);
+    });
+    ctx.fillStyle = css('--scr-text'); ctx.fillText(o.xl, l + pw / 2, h - 3);
+    ctx.textAlign = 'left'; ctx.fillText(o.yl, l + 4, t + 9);
+    if (o.lim !== undefined && !isNaN(o.lim)) { ctx.strokeStyle = css('--lim-qp'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(l, Y(o.lim)); ctx.lineTo(l + pw, Y(o.lim)); ctx.stroke(); }
+    ctx.strokeStyle = css('--trace'); ctx.lineWidth = 1.4; ctx.beginPath();
+    for (i = 0; i < xs.length; i++) { if (i === 0) ctx.moveTo(X(xs[i]), Y(ys[i])); else ctx.lineTo(X(xs[i]), Y(ys[i])); }
+    ctx.stroke();
+    if (o.mark !== undefined) { ctx.strokeStyle = css('--mark'); ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(X(o.mark), t); ctx.lineTo(X(o.mark), t + ph); ctx.stroke(); ctx.setLineDash([]); }
+  }
+
+  /* ------------------------------------------------------------ texts */
+  function readout() {
+    var el = $('readout'); if (!last) { el.textContent = ''; return; }
+    var o = last.o, parts = [], u = unit().replace('µ', '&mu;');
+    if (st.mk === null) parts.push('<span class="note">No marker. Click on the screen or press Peak.</span>');
+    else {
+      var f = markerFreq(), lev = markerVal();
+      parts.push('<span>MKR <b>' + fmtHz(f) + '</b></span><span><b>' + (isNaN(lev) ? '---' : lev.toFixed(1)) + ' ' + u + '</b></span>');
+      if (!st.norm && cfg.limits) cfg.limits(last.p).forEach(function (L) { var lv = L.at(f); if (!isNaN(lv)) parts.push('<span>' + L.name + ' ' + lv.toFixed(1) + '</span>'); });
+      if (cfg.readoutExtra) parts = parts.concat(cfg.readoutExtra(last, f, lev, st));
+    }
+    parts.push('<span class="note">' + (st.norm ? 'relative to the stored trace' : cfg.what(st.corr, last)) + '</span>');
+    if (!st.norm) {
+      var kk = st.mk === null ? Math.floor(NPTS / 2) : st.mk, nz = (cfg.noiseAt ? cfg.noiseAt(last, o.fmax[kk] || o.f[kk]) : o.noiseRms_dBuV) + last.cd[kk];
+      if (!isNaN(nz)) parts.push('<span class="note">' + (cfg.noiseName || 'instrument noise') + ' ' + nz.toFixed(1) + ' ' + u + ' r.m.s.</span>');
+    }
+    el.innerHTML = parts.join('');
+  }
+  function panels() {
+    var s = last.s;
+    $('swt').disabled = $('swtMode').value !== 'man' || s.det !== 'PK'; $('swtMode').disabled = s.det !== 'PK';
+    if ($('swtMode').value !== 'man' && s.det === 'PK') {           // rounded up, so that switching to manual does not shorten the sweep
+      var q = Math.pow(10, Math.floor(Math.log10(last.o.sweepTime)) - 2); $('swt').value = +(Math.ceil(last.o.sweepTime / q - 1e-9) * q).toPrecision(3);
+    }
+    $('dwell').disabled = s.det === 'PK';
+  }
+
+  /* ------------------------------------------------------------ marker */
+  function peaks() {
+    var a = raw(), list = [], n = a.length, v = function (k) { var q = val(a, k); return isNaN(q) ? -1e9 : q; };
+    for (var i = 1; i < n - 1; i++) {
+      if (!(v(i) >= v(i - 1) && v(i) > v(i + 1))) continue;
+      var ok = true, j, lo = v(i);
+      for (j = i - 1; j >= 0; j--) { if (v(j) > v(i)) break; if (v(j) < lo) lo = v(j); if (v(i) - lo >= 6) break; }
+      if (v(i) - lo < 6 && j >= 0 && v(j) > v(i)) ok = false;
+      lo = v(i);
+      for (j = i + 1; j < n; j++) { if (v(j) > v(i)) break; if (v(j) < lo) lo = v(j); if (v(i) - lo >= 6) break; }
+      if (v(i) - lo < 6 && j < n && v(j) > v(i)) ok = false;
+      if (ok) list.push(i);
+    }
+    list.sort(function (x, y) { return v(y) - v(x); });
+    return list;
+  }
+  function setMarker(k) {
+    if (k === null) { st.mk = null; st.mkF = null; }
+    else { st.mk = clamp(k, 0, NPTS - 1); st.mkF = last.o.fmax[st.mk] || last.o.f[st.mk]; $('mfreq').value = +(st.mkF / 1e6).toPrecision(7); }
+    st.mkTyped = false; st.mkLev = null; draw(); readout(); if (cfg.onMarker) cfg.onMarker(last, api);
+  }
+  function vv(a, k) { var q = val(a, k); return isNaN(q) ? -1e9 : q; }
+  function markerPeak() { if (!last) return; var a = raw(), k = 0; for (var i = 1; i < NPTS; i++) if (vv(a, i) > vv(a, k)) k = i; setMarker(k); }
+  function markerNext() {
+    if (!last) return; var pl = peaks(), a = raw();
+    if (st.mk === null) { if (pl.length) setMarker(pl[0]); return; }
+    for (var i = 0; i < pl.length; i++) if (vv(a, pl[i]) < vv(a, st.mk) - 1e-9 || (vv(a, pl[i]) === vv(a, st.mk) && pl[i] > st.mk)) { setMarker(pl[i]); return; }
+    if (pl.length) setMarker(pl[0]);
+  }
+  function markerTyped() {
+    if (!last) return; var f = parseFloat($('mfreq').value) * 1e6;
+    if (!isFinite(f) || f < last.s.fStart || f > last.s.fStop) { $('mfreq').value = st.mkF ? +(st.mkF / 1e6).toPrecision(7) : ''; return; }
+    st.mkF = f; st.mkTyped = true; st.mk = bucketOf(f, last.o); typedLevel(); draw(); readout(); if (cfg.onMarker) cfg.onMarker(last, api);
+  }
+  /* final measurement: the bench and the instrument as they are now */
+  function finalAtMarker() {
+    if (!last) return; if (st.mk === null) markerPeak();
+    clearTimeout(debTimer);
+    var p = cfg.bench(), s = settings(), f = markerFreq(), s2 = {}, key;
+    for (key in s) s2[key] = s[key];
+    s2.rbw = cfg.finalRbw(f, s); s2.det = 'QP'; s2.dwell = 1; s2.seed = nextSeed();
+    s2.fStart = Math.max(FMIN, f * 0.98); s2.fStop = Math.min(FMAX, f * 1.02);
+    var pr = cfg.prepare(p, s2, cache);
+    if (!st.mkTyped && cfg.fineTune) {
+      var bw = last.s.log ? f * (Math.pow(last.s.fStop / last.s.fStart, 1 / (NPTS - 1)) - 1) : (last.s.fStop - last.s.fStart) / (NPTS - 1);
+      f = cfg.fineTune(pr, s2, f, Math.max(s2.fStart, f - bw), Math.min(s2.fStop, f + bw));
+    }
+    var m = cfg.final(pr, s2, f), c = cfg.corr(p, f), k = bucketOf(f, last.o);
+    rec.push(cfg.recRow({ f: f, m: m, c: c, p: p, s: s, s2: s2, pr: pr, fmtHz: fmtHz, norm: st.norm ? st.norm.ref[k] : NaN }));
+    renderRec(); measure(true, true);                 // the max-hold trace is kept
+  }
+  function renderRec() {
+    var tb = $('rec').tBodies[0]; tb.innerHTML = '';
+    rec.forEach(function (r, i) {
+      var tr = document.createElement('tr'), cell = function (txt, c) { var td = document.createElement('td'); td.textContent = txt; if (c) td.className = c; tr.appendChild(td); };
+      cell(i + 1); r.forEach(function (c) { if (c && typeof c === 'object') cell(c.t, c.c); else cell(c); });
+      tb.appendChild(tr);
+    });
+    $('rec').hidden = rec.length === 0; $('recEmpty').hidden = rec.length !== 0; $('recNote').hidden = rec.length === 0;
+  }
+  function copyText(txt) {
+    var buf = $('copybuf'), show = function () { buf.hidden = false; buf.value = txt; buf.focus(); buf.select(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { buf.hidden = true; }, show); else show();
+  }
+
+  /* ------------------------------------------------------------ wiring */
+  function toggle(id, key, after) {
+    $(id).addEventListener('click', function () { st[key] = !st[key]; $(id).setAttribute('aria-pressed', st[key]); (after || changed)(); });
+  }
+  function setRange(a, ua, b, ub) { $('fstart').value = a; $('fstartU').value = ua; $('fstop').value = b; $('fstopU').value = ub; changed(); }
+  function redraw() { draw(); if (cfg.redraw) cfg.redraw(last, api); }
+  var api = { $: $, num: num, clamp: clamp, css: css, trim0: trim0, fmtHz: fmtHz, fmtTime: fmtTime, state: st, changed: changed, measure: measure,
+              drawWave: drawWave, drawCurve: drawCurve, last: function () { return last; }, record: function () { return rec; }, setRange: setRange,
+              markerFreq: function () { return (last && st.mk !== null) ? markerFreq() : null; }, cache: function () { return cache; }, setMarker: setMarker,
+              markerPeak: markerPeak, finalAtMarker: finalAtMarker, setNorm: setNorm };
+  function init() {
+    ['fstart', 'fstartU', 'fstop', 'fstopU', 'rbw', 'det', 'swtMode', 'swt', 'dwell', 'att'].concat(cfg.ids).forEach(function (id) { $(id).addEventListener('change', changed); });
+    ['ref', 'scale'].concat(cfg.redrawIds || []).forEach(function (id) {
+      $(id).addEventListener('change', function () { draw(); if (last && cfg.afterMeasure) cfg.afterMeasure(last, false, api); readout(); });
+    });
+    $('preamp').setAttribute('aria-pressed', st.preamp); $('corr').setAttribute('aria-pressed', st.corr);
+    toggle('preamp', 'preamp'); toggle('logx', 'logx');
+    toggle('corr', 'corr', function () { if (last) last.cd = corrArr(last.p, last.o); if (st.norm) setNorm(false); draw(); readout(); });
+    toggle('hold', 'hold', function () { holdArr = null; measure(false); });
+    if ($('norm')) $('norm').addEventListener('click', function () { setNorm(!st.norm); draw(); readout(); });
+    $('run').addEventListener('click', function () { st.run = !st.run; $('run').setAttribute('aria-pressed', st.run); if (st.run) measure(false); else clearTimeout(loopTimer); });
+    $('single').addEventListener('click', function () { st.run = false; $('run').setAttribute('aria-pressed', false); measure(false); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-range]'), function (b) {
+      b.addEventListener('click', function () { var q = b.getAttribute('data-range').split(','); setRange(q[0], q[1], q[2], q[3]); });
+    });
+    $('zoomM').addEventListener('click', function () {
+      if (!last || st.mk === null) return;
+      var f = markerFreq(), half = Math.max(5 * last.o.sh.B6, (last.s.fStop - last.s.fStart) / 20);
+      var a = Math.max(FMIN, f - half), b = Math.min(FMAX, f + half);
+      st.logx = false; $('logx').setAttribute('aria-pressed', false);
+      setRange(+(a / 1e3).toPrecision(7), '1e3', +(b / 1e3).toPrecision(7), '1e3');
+    });
+    $('mPeak').addEventListener('click', markerPeak); $('mNext').addEventListener('click', markerNext);
+    $('mL').addEventListener('click', function () { if (st.mk !== null) setMarker(st.mk - 1); });
+    $('mR').addEventListener('click', function () { if (st.mk !== null) setMarker(st.mk + 1); });
+    $('mfreq').addEventListener('change', markerTyped);
+    $('mMeas').addEventListener('click', finalAtMarker);
+    $('scr').addEventListener('click', function (ev) {
+      if (!last) return; var cv = $('scr'), g = geom(cv), rc = cv.getBoundingClientRect(), x = ev.clientX - rc.left;
+      var k = clamp(Math.round((x - g.l) / (g.w - g.l - g.r) * (NPTS - 1)), 0, NPTS - 1);
+      var a = raw(), best = k;
+      for (var i = Math.max(0, k - 6); i <= Math.min(NPTS - 1, k + 6); i++) if (vv(a, i) > vv(a, best)) best = i;
+      setMarker(best);
+    });
+    $('copyRec').addEventListener('click', function () {
+      var t = 'n\t' + cfg.recHead.join('\t') + '\n';
+      rec.forEach(function (r, i) { t += (i + 1) + '\t' + r.map(function (c) { return (c && typeof c === 'object') ? c.t : c; }).join('\t') + '\n'; });
+      copyText(t);
+    });
+    $('copyTrace').addEventListener('click', function () {
+      if (!last) return; var a = raw(), t = 'f_Hz\tlevel_' + unit().replace('µ', 'u').replace('/', '_per_') + '\n';
+      for (var i = 0; i < NPTS; i++) { var v = val(a, i); t += (last.o.fmax[i] || last.o.f[i]).toFixed(0) + '\t' + (isNaN(v) ? '' : v.toFixed(2)) + '\n'; }
+      copyText(t);
+    });
+    $('clearRec').addEventListener('click', function () { rec = []; renderRec(); $('copybuf').hidden = true; });
+    window.addEventListener('resize', redraw);
+    if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', redraw); }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+    if (cfg.init) cfg.init(api);
+    measure(true);
+  }
+  window.VLBench = api;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  return api;
+}
+
+</script>
+<script>
+/* re_ui.js - the radiated-emission bench: reads the page, hands the signal to the instrument panel */
+(function () {
+  "use strict";
+  var R = RECore, V = VLInst, C = CECore, $ = function (id) { return document.getElementById(id); };
+  var b = { site: 'sac', pol: 'H', mode: 'ref', stu: null, scan: null }, api = null;
+  var SITE = { sac: 'semi-anechoic chamber', oats: 'open-area site', far: 'fully anechoic room' };
+
+  function bench() {
+    var n = api.num, p = { site: b.site, pol: b.pol };
+    p.dist = +$('dist').value; p.ant = $('ant').value; p.hAnt = Math.round(n('hAnt', 1, 1, 4) * 100) / 100; $('hAnt').value = p.hAnt; p.angle = ((Math.round(n('angle', 0, 0, 360)) % 360) + 360) % 360; $('angle').value = p.angle;
+    p.preExt = $('preExt').checked; p.eutOn = $('eutOn').checked; p.cableOn = $('cableOn').checked;
+    p.ferrite = n('ferrite', 0, 0, 5000); p.slow = n('slow', 0, 0, 50) * 1e-9; p.planeFix = $('planeFix').checked;
+    if (b.mode === 'stu' && b.stu) { for (var k in b.stu) p[k] = b.stu[k]; p.burst = false; p.tOn = 50e-6; p.tRep = 10e-3; }
+    else {
+      p.f0 = Math.round(n('f0', 50, 20, 200) * 1e3) * 1e3; $('f0').value = p.f0 / 1e6;
+      p.Id = n('Id', 20, 0.1, 500) * 1e-3; p.D = n('D', 0.5, 0.1, 0.9); p.tr = n('tr', 1, 0.1, 50) * 1e-9;
+      p.loopL = n('loopL', 80, 1, 150) * 1e-3; p.loopD = n('loopD', 1, 0.05, 10) * 1e-3; p.Lsh = n('Lsh', 6.4, 0, 100) * 1e-9;
+      p.cableLen = n('cableLen', 1, 0.1, 5); p.cableOr = $('cableOr').value; p.model = $('model').value; p.Zcm = n('Zcm', 150, 10, 2000);
+      p.burst = $('burst').checked; p.tRep = +$('tRep').value * 1e-3; p.tOn = n('tOn', 50, 10, 5000) * 1e-6;
+      if (p.tOn > 0.5 * p.tRep) { p.tOn = 0.5 * p.tRep; $('tOn').value = p.tOn * 1e6; }       // a burst lasts at most half the period
+    }
+    return p;
+  }
+  function lims(p) {
+    var cls = $('lim').value; if (!cls || !api.state.corr) return [];
+    return [{ css: '--lim-qp', name: 'QP limit', at: function (f) { return R.limit(f, cls, p.dist, p.site); } }];
+  }
+
+  function after(last, fresh) {
+    var p = last.p, sc = 35, x0 = 56, xa = x0 + p.dist * sc, gy = 176, ya = gy - p.hAnt * sc, ye = gy - R.HS * sc - 4;
+    $('svgMast').setAttribute('d', 'M' + xa + ' ' + gy + 'V' + (gy - 4 * 35));
+    $('svgAnt').innerHTML = p.pol === 'H' ? '<circle cx="' + xa + '" cy="' + ya + '" r="5" class="tap"/>' : '<rect x="' + (xa - 2.5) + '" y="' + (ya - 10) + '" width="5" height="20" class="tap"/>';
+    $('svgRay1').setAttribute('d', 'M' + x0 + ' ' + ye + 'L' + xa + ' ' + ya);
+    var xr = x0 + (xa - x0) * R.HS / (R.HS + p.hAnt);
+    $('svgRay2').setAttribute('d', 'M' + x0 + ' ' + ye + 'L' + xr + ' ' + gy + 'L' + xa + ' ' + ya); $('svgRay2').style.display = p.site === 'far' ? 'none' : '';
+    $('svgGround').setAttribute('stroke-dasharray', p.site === 'far' ? '3 4' : 'none');
+    $('svgSite').textContent = p.site === 'far' ? 'fully anechoic room: absorbers on the floor, no reflection' : (p.site === 'oats' ? 'open-area site: metal ground plane, ambient signals' : 'semi-anechoic chamber: metal ground plane, absorbers on walls and ceiling');
+    var left = xa > 330; $('svgH').setAttribute('x', left ? xa - 9 : xa + 9); $('svgH').setAttribute('text-anchor', left ? 'end' : 'start'); $('svgH').setAttribute('y', ya + 3);
+    $('svgH').textContent = 'h = ' + p.hAnt.toFixed(2) + ' m';
+    $('svgPol').setAttribute('x', left ? xa - 9 : xa + 9); $('svgPol').setAttribute('text-anchor', left ? 'end' : 'start');
+    $('svgPol').textContent = (p.pol === 'H' ? 'horizontal' : 'vertical') + ' polarization';
+    $('svgDim').setAttribute('d', 'M' + x0 + ' 184H' + xa); $('svgD').setAttribute('x', (x0 + xa) / 2); $('svgD').textContent = p.dist + ' m';
+    $('svgAng').textContent = 'turntable ' + p.angle + '°';
+    /* the cable of a student's apparatus is not drawn as it is: its length and position are to be found */
+    var hid = b.mode === 'stu';
+    /* side view: the horizontal cable is drawn as its projection, and at 0 degrees it comes out of the page */
+    var px = -Math.sin(p.angle * Math.PI / 180) * Math.min(p.cableLen, 2.4) * 35, c0x = px < 0 ? 46 : 66;
+    $('svgCable').setAttribute('d', hid ? 'M66 144H84' : (p.cableOr === 'v' ? 'M66 144H80V176' : (Math.abs(px) < 4 ? 'M56 144m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M56 143.6V144.4' : 'M' + c0x + ' 144H' + (c0x + px).toFixed(1))));
+    $('svgCabTxt').textContent = (hid || !p.cableOn) ? '' : (p.cableOr === 'v' ? 'cable, down to the floor' : (Math.abs(px) < 4 ? 'cable, across the line of sight' : 'cable, seen from the side'));
+    $('svgCable').setAttribute('stroke-dasharray', hid ? '3 3' : 'none'); $('svgCable').style.display = p.cableOn ? '' : 'none';
+    /* band of the antenna and noise floor in terms of field */
+    var a1 = R.antenna(p.ant, last.s.fStart), a2 = R.antenna(p.ant, last.s.fStop), msg = '';
+    if (!a1.inBand || !a2.inBand) msg += '<b class="bad">Part of the span is outside the band of the ' + (p.ant === 'bicon' ? 'biconical' : 'log-periodic') + ' antenna:</b> there the antenna factor is not calibrated and the reading cannot be turned into a field. ';
+    var fm = api.markerFreq() || Math.sqrt(last.s.fStart * last.s.fStop), c = R.correction(p, fm), cls = $('lim').value, bn = last.o.sh.Bn;
+    var nz = 10 * Math.log10(Math.pow(10, last.o.noiseRms_dBuV / 10) + 1e12 * R.chainNoise2(p, fm) * bn);
+    if (!isNaN(c)) msg += 'At ' + api.fmtHz(fm) + ' the noise of the chain corresponds to a field of <b>' + (nz + c).toFixed(1) + ' dB&mu;V/m</b> r.m.s. in ' + api.fmtHz(last.s.rbw.B) +
+      (cls ? '; the limit there is <b>' + api.trim0(R.limit(fm, cls, p.dist, p.site).toFixed(1)) + ' dB&mu;V/m</b> at ' + p.dist + ' m' + (p.site === 'far' ? ' in a fully anechoic room.' : '.') : '.');
+    $('siteInfo').innerHTML = msg;
+    var mi = '';
+    if (b.mode !== 'stu') {
+      mi = p.model === 'notes' ? 'Cable as in the worked example of the notes: one elementary dipole at the center of the table, with the current V/Z<sub>CM</sub> all along and the far-field term only.'
+        : (p.model === 'uniform' ? 'Cable as a line of short segments with the same current V/Z<sub>CM</sub> all along, each with its own distance and phase.'
+          : 'Cable as an open-ended wire of 300 &Omega; against its surroundings: the current is a standing wave, largest when the cable is an odd number of quarter wavelengths long; Z<sub>CM</sub> is not used.');
+      if (p.model !== 'wave') mi += ' With a uniform current the result is an upper bound once the cable is no longer short with respect to the wavelength.';
+      if (p.cableOr === 'v') mi += ' A vertical cable radiates over the ' + Math.min(p.cableLen, R.HS).toFixed(2) + ' m between the table and the floor; what is longer lies on the metal plane.';
+      if (p.burst) mi += ' Bursts of ' + api.fmtTime(p.tOn) + ' every ' + api.fmtTime(p.tRep) + ': duty cycle ' + (100 * p.tOn / p.tRep).toPrecision(2) + ' %. A peak sweep catches a burst only if it happens while the filter is on the line: use Max hold, or a sweep time of at least span / RBW times the repetition period.';
+    }
+    var ck = R.clock(p);
+    if (ck.limited) mi += ' <b class="bad">At this clock frequency and duty cycle the edges cannot be longer than ' + api.trim0((ck.trMax * 1e9).toPrecision(3)) + ' ns: that value is used.</b>';
+    $('modelInfo').innerHTML = mi;
+    $('remInfo').innerHTML = p.ferrite > 0 ? 'The ferrite is a resistance of ' + p.ferrite + ' &Omega; with an inductance in parallel, which takes over below about 25 MHz, and 1 pF of stray capacitance, which lowers its impedance at the top of the band: <b>' +
+      [100e6, 300e6, 1000e6].map(function (f) { var z = R.ferriteZ(p.ferrite, f); return Math.sqrt(z[0] * z[0] + z[1] * z[1]).toFixed(0) + ' &Omega; at ' + api.fmtHz(f); }).join(', ') + '</b>.' : '';
+    if (b.scan) doScan(b.scan.what, true);
+  }
+
+  function doScan(what, keep) {
+    var last = api.last(); if (!last) return;
+    var f = keep && b.scan ? b.scan.f : api.markerFreq();
+    if (f === null) { api.markerPeak(); f = api.markerFreq(); }
+    var p = last.p, sc = R.scan(p, f, what), cls = $('lim').value, lim = cls ? R.limit(sc.f, cls, p.dist, p.site) : NaN;
+    /* the scan follows a harmonic of the clock: the marker must be on one, and the harmonic must exist */
+    var tol = Math.max(last.s.rbw.B, last.s.log ? f * (Math.pow(last.s.fStop / last.s.fStart, 1 / 800) - 1) : (last.s.fStop - last.s.fStart) / 800);
+    if (!keep && (Math.abs(sc.off) > tol || sc.ymax < -30 || !p.eutOn)) {
+      b.scan = null; $('scope').hidden = true; $('scanSet').hidden = true;
+      $('scopeInfo').innerHTML = !p.eutOn ? 'The apparatus is switched off: there is no emission to follow.' : '<b class="bad">The marker, at ' + api.fmtHz(f) + ', is not on an emission of the apparatus.</b> Put it on one of the lines that disappear when the apparatus is switched off, then press the scan again.';
+      return;
+    }
+    b.scan = { what: what, f: sc.f, xmax: sc.xmax };
+    $('scope').hidden = false; $('scanSet').hidden = false;
+    api.drawCurve(sc.x, sc.y, { xl: what === 'height' ? 'antenna height [m]' : 'turntable angle [deg]', yl: 'dBuV/m', mark: what === 'height' ? p.hAnt : p.angle, lim: lim,
+                                ticks: what === 'height' ? [1, 2, 3, 4] : [0, 90, 180, 270, 360] });
+    var mn = Math.min.apply(null, sc.y);
+    $('scopeInfo').innerHTML = (p.eutOn ? '' : '<b class="bad">The apparatus is switched off.</b> ') + (b.mode === 'stu' ? 'Emission at <b>' : 'Harmonic ' + sc.n + ' of the clock, <b>') + api.fmtHz(sc.f) + '</b>, ' + (p.pol === 'H' ? 'horizontal' : 'vertical') + ' polarization, ' +
+      (what === 'height' ? 'turntable at ' + p.angle + '&deg;' : 'antenna at ' + p.hAnt.toFixed(2) + ' m') + ': the field goes from <b>' + mn.toFixed(1) + '</b> to <b>' + sc.ymax.toFixed(1) + ' dB&mu;V/m</b>, with the maximum at <b>' +
+      (what === 'height' ? sc.xmax.toFixed(2) + ' m' : sc.xmax + '&deg;') + '</b>. The dashed line is the present position' + (isNaN(lim) ? '.' : ', the horizontal one the limit.') +
+      ' The curve is the emission alone, without the noise of the chain and without the ambient signals.';
+  }
+
+  function student() {
+    var n = $('stuNum').value.replace(/\s+/g, '').replace(/^0+(?=\d)/, ''); b.stuNo = n; b.stu = (b.mode === 'stu' && n) ? R.studentEut(n) : null;
+    var info = $('stuInfo'); info.hidden = b.mode !== 'stu';
+    if (b.mode === 'stu') {
+      if (!b.stu) info.textContent = 'Type your student number: the table will hold an apparatus of your own, a digital board with one interface cable, whose clock, layout and cable are not given.';
+      else {
+        var q = b.stu, t = 'Apparatus no. ' + n.replace(/[<>&]/g, '') + ': a digital board with one interface cable, whose clock, layout and cable are not given. Find its clock frequency, whether it complies and by how much, which of its parts radiates, and what makes it comply. You may disconnect the cable, switch the apparatus off and apply the remedies below.';
+        if (false) t += '<br>Key: f<sub>0</sub> = <b>' + q.f0 / 1e6 + ' MHz</b>, I = <b>' + (q.Id * 1e3).toFixed(0) + ' mA</b>, D = <b>' + q.D + '</b>, t<sub>r</sub> = <b>' + (q.tr * 1e9).toFixed(1) + ' ns</b>, loop <b>' +
+          (q.loopL * 1e3).toFixed(0) + ' &times; ' + (q.loopD * 1e3).toFixed(1) + ' mm</b>, L<sub>p</sub>&minus;M = <b>' + (q.Lsh * 1e9).toFixed(1) + ' nH</b>, cable <b>' + q.cableLen + ' m</b>, ' + (q.cableOr === 'v' ? 'vertical' : 'horizontal') + ', standing-wave model.';
+        info.innerHTML = t;
+      }
+    }
+  }
+
+  api = VLPanel({
+    FMIN: 30e6, FMAX: 1e9, corrDefault: false,
+    ids: ['dist', 'ant', 'hAnt', 'angle', 'preExt', 'eutOn', 'cableOn', 'f0', 'Id', 'D', 'tr', 'loopL', 'loopD', 'Lsh', 'cableLen', 'cableOr', 'model', 'Zcm', 'burst', 'tOn', 'tRep', 'ferrite', 'slow', 'planeFix'],
+    redrawIds: ['lim'],
+    bench: bench,
+    prepare: function (p, s, cache) { return R.prepare(p, s, cache); },
+    sweep: function (pr, s) { return V.sweepSeg(pr.S, s, pr); },
+    final: function (pr, s, f) { return V.finalSeg(pr.S, s, f, pr); },
+    fineTune: function (pr, s, f, lo, hi) { return V.fineTuneSeg(pr.S, s, f, lo, hi); },
+    levelAt: function (pr, s, f) { return V.pointSeg(pr.S, s, f, pr); },
+    refDef: 90,
+    finalRbw: function () { return { B: 120e3, def: 6 }; },
+    corr: function (p, f) { return R.correction(p, f); },
+    unit: function (on) { return on ? 'dBµV/m' : 'dBµV'; },
+    what: function (on) { return on ? 'field at the antenna' : 'voltage at the RF input of the receiver'; },
+    limits: lims,
+    flags: function (last, st) {
+      var fl = [], p = last.p;
+      if (last.pr.peakMixer > C.MIXER_OVLD) fl.push('RF OVLD');
+      if ($('lim').value && !st.corr) fl.push('LIMIT: CORR OFF');
+      if (!R.antenna(p.ant, last.s.fStart).inBand || !R.antenna(p.ant, last.s.fStop).inBand) fl.push('ANT OUT OF BAND');
+      return fl;
+    },
+    annot: function (last) { return '  ' + last.p.pol + '  ' + last.p.hAnt.toFixed(2) + ' m  ' + last.p.angle + '°' + (last.p.preExt ? '  ext PA' : ''); },
+    noiseName: 'noise of the chain',
+    noiseAt: function (last, f) { return 10 * Math.log10(Math.pow(10, last.o.noiseRms_dBuV / 10) + 1e12 * R.chainNoise2(last.p, f) * last.o.sh.Bn); },
+    interval: function (p) { return p.burst ? 350 : 900; },
+    afterMeasure: after,
+    onMarker: function (last) { after(last, false); },
+    redraw: function () { if (b.scan) doScan(b.scan.what, true); },
+    recHead: ['f_MHz', 'pol', 'h_m', 'angle_deg', 'PK_dBuV_m', 'QP_dBuV_m', 'AV_dBuV_m', 'QP_limit', 'margin_dB', 'setup'],
+    recRow: function (c) {
+      var p = c.p, cls = $('lim').value, lq = cls ? R.limit(c.f, cls, p.dist, p.site) : NaN, ok = !isNaN(c.c), v = function (x) { return ok ? (x + c.c).toFixed(1) : '---'; };
+      var mq = (ok && !isNaN(lq)) ? lq - (c.m.QP + c.c) : null;
+      var setup = SITE[p.site] + ', ' + p.dist + ' m, ' + (p.ant === 'bicon' ? 'biconical' : 'log-periodic') + (ok ? '' : ' (out of band)') + (p.preExt ? ', ext PA' : '') + ', att ' + c.s.att + ' dB' + (c.s.preamp ? ', PA' : '') +
+        (p.eutOn ? '' : ', EUT off') + (p.cableOn ? '' : ', no cable') + (p.ferrite > 0 ? ', ferrite ' + p.ferrite : '') + (p.planeFix ? ', plane' : '') + (p.slow > 0 ? ', edges ' + (p.slow * 1e9) + ' ns' : '') +
+        ((b.mode === 'stu' && b.stu) ? ', no. ' + b.stuNo : '');
+      return [(c.f / 1e6).toFixed(3), { t: p.pol, c: 'l' }, p.hAnt.toFixed(2), p.angle, v(c.m.PK), v(c.m.QP), v(c.m.AV),
+              mq === null ? '-' : api.trim0(lq.toFixed(1)) + ' (' + cls + ')', mq === null ? '-' : { t: (mq >= 0 ? '+' : '') + mq.toFixed(1), c: mq >= 0 ? 'pass' : 'fail' }, { t: setup, c: 'l' }];
+    },
+    init: function (a) {
+      api = a;
+      var group = function (attr, key) {
+        Array.prototype.forEach.call(document.querySelectorAll('[' + attr + ']'), function (bt) {
+          bt.addEventListener('click', function () {
+            b[key] = bt.getAttribute(attr);
+            Array.prototype.forEach.call(document.querySelectorAll('[' + attr + ']'), function (x) { x.setAttribute('aria-pressed', x === bt); });
+            a.changed();
+          });
+        });
+      };
+      group('data-site', 'site'); group('data-pol', 'pol');
+      var mode = function (m) {
+        b.mode = m; $('modeRef').setAttribute('aria-pressed', m === 'ref'); $('modeStu').setAttribute('aria-pressed', m === 'stu');
+        $('stuBox').hidden = m !== 'stu'; $('refParams').hidden = m === 'stu'; student(); a.changed();
+      };
+      $('modeRef').addEventListener('click', function () { mode('ref'); }); $('modeStu').addEventListener('click', function () { mode('stu'); });
+      $('stuNum').addEventListener('change', function () { student(); a.changed(); });
+      $('scanH').addEventListener('click', function () { doScan('height', false); }); $('scanA').addEventListener('click', function () { doScan('angle', false); });
+      $('scanSet').addEventListener('click', function () {
+        if (!b.scan) return;
+        if (b.scan.what === 'height') $('hAnt').value = b.scan.xmax.toFixed(2); else $('angle').value = b.scan.xmax % 360;
+        a.changed();
+      });
+      window.addEventListener('hashchange', function () { student(); a.changed(); });
+    }
+  });
+  window.REBench = { state: b };
+})();
+
+</script>
+</body>
+</html>

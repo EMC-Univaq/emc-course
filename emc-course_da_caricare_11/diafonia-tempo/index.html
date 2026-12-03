@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crosstalk in the time domain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same voice and type as the other pages of the notes: Spectral + Inter, white and ink,
+   ultramarine for the exact line, ink dashed for the low-frequency model of Chapter 7. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--ac:light-dark(#1d2bd8,#8f9bff);--ind:light-dark(#0f7a6c,#5fd3c2);--cap:light-dark(#b4560a,#f0a35e);--ci:light-dark(#7a2c86,#d79be0);
+--rule:light-dark(#e2e2e8,#262838);--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625);--band:light-dark(rgba(29,43,216,.08),rgba(143,155,255,.14))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:78ch}
+.lede i,.note i,.ro i,.cap i,label i,h2 i,.verdict i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#fl{height:230px}.edge{height:430px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 16px}
+.key{display:inline-block;width:22px;height:0;border-top:2.4px solid;vertical-align:middle;margin:0 4px 0 8px}
+aside{display:flex;flex-direction:column;gap:14px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:var(--panel);padding:14px;border-radius:6px}
+.ro div{display:flex;flex-direction:column}
+.ro span{font-size:13px;color:var(--mut)}
+.ro b{font:500 20px/1.2 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .wide{grid-column:1/-1}
+.verdict{font-size:14px;padding:10px 12px;border-radius:6px;background:var(--band)}
+.verdict.bad{background:light-dark(rgba(200,40,63,.10),rgba(255,122,138,.16))}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;accent-color:var(--ac);margin:0}
+input[type=number]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid2 label{flex-direction:column;gap:3px;font-weight:500;font-size:13px}
+.chk{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:400}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:500 14px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);min-width:92px}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:6px 0 2px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:90ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+.note p{margin:0 0 8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.duo{grid-template-columns:minmax(0,1fr)}.edge{height:400px}.ro b{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Crosstalk in the time domain</h1>
+<p class="lede">Companion to Chapter 7, <i>Crosstalk</i>. A trapezoidal pulse drives the generator circuit of a three-conductor line, and the receiver circuit sees a pulse on each edge. The dashed curves are the low-frequency model of the chapter, <i>v</i> = <i>M</i> d<i>v<sub>S</sub></i>/d<i>t</i> + <i>M</i><sup>CI</sup><i>v<sub>S</sub></i>, split into its inductive, capacitive and common-impedance parts; the solid curve is the exact solution of the same line. Change the loads to see which mechanism wins, and shorten the edge below 10 <i>T<sub>D</sub></i> to see where the model stops.</p>
+
+<div class="main">
+<div>
+  <div class="fig" id="fl"><svg id="sl" aria-label="Voltages along the two wires at the current time"></svg></div>
+  <div class="btns" style="margin-top:6px"><button class="pri" id="bplay">Play</button>
+    <input type="range" id="it" min="0" max="1000" value="1000" style="flex:1;min-width:140px" aria-label="Time during the rising edge"></div>
+  <p class="cap">The line during the rising edge: above, the generator wire, <i>v<sub>G</sub></i>(<i>z</i>, <i>t</i>); below, the receiver wire, <i>v<sub>R</sub></i>(<i>z</i>, <i>t</i>), between the near end (<i>z</i> = 0, next to the source) and the far end (<i>z</i> = <i>𝓛</i>). Both are referred to the reference conductor.</p>
+  <div class="duo">
+    <div><div class="fig edge"><svg id="sr" aria-label="Rising edge"></svg></div></div>
+    <div><div class="fig edge"><svg id="sf" aria-label="Falling edge"></svg></div></div>
+  </div>
+  <p class="cap">The two edges of the pulse, each in its own window. From the top: the source <i>v<sub>S</sub></i>, the near-end voltage <i>v<sub>NE</sub></i> and the far-end voltage <i>v<sub>FE</sub></i>.
+  <span class="key" style="border-color:var(--ac)"></span>exact line
+  <span class="key" style="border-top-style:dashed;border-color:var(--ink)"></span>model of the chapter
+  <span class="key" style="border-color:var(--ind);border-top-width:1.4px"></span>inductive
+  <span class="key" style="border-color:var(--cap);border-top-width:1.4px"></span>capacitive
+  <span class="key" style="border-top-style:dotted;border-color:var(--ci);border-top-width:2px"></span>common impedance.</p>
+</div>
+
+<aside>
+  <div class="ro">
+    <div><span>Near end, exact</span><b id="oNEx">–</b></div>
+    <div><span>Near end, model</span><b id="oNEm">–</b></div>
+    <div><span>Far end, exact</span><b id="oFEx">–</b></div>
+    <div><span>Far end, model</span><b id="oFEm">–</b></div>
+    <div><span><i>M<sub>NE</sub></i> = ind. + cap.</span><b id="oMne">–</b></div>
+    <div><span><i>M<sub>FE</sub></i> = ind. + cap.</span><b id="oMfe">–</b></div>
+    <div><span><i>T<sub>D</sub></i> = <i>𝓛</i>/<i>v</i></span><b id="oTD">–</b></div>
+    <div><span><i>Z<sub>CG</sub></i> = <i>Z<sub>CR</sub></i></span><b id="oZC">–</b></div>
+    <div class="wide"><span id="oSplit">–</span></div>
+  </div>
+  <div class="verdict" id="oVer">–</div>
+
+  <div><h2>Case</h2><select id="spre" aria-label="Case">
+    <option value="rib50">Example 7.1: ribbon cable, 50 Ω loads</option>
+    <option value="rib1k">Example 7.1 with 1 kΩ loads</option>
+    <option value="pl50">Exercise 7.2: two wires over a plane, 50 Ω</option>
+    <option value="plZc">Exercise 7.2 (d): loads at the characteristic impedance, 285 Ω</option>
+    <option value="ex03">Proposed exercise: 0.3 m line, 100 Ω, 20 ns edges</option>
+    <option value="ribfast">Ribbon cable with 5 ns edges</option>
+    <option value="custom">Your own</option></select></div>
+
+  <div><h2>Source</h2>
+    <label for="itr"><span>Rise and fall time <i>τ<sub>r</sub></i> = <i>τ<sub>f</sub></i></span><output id="otr"></output></label><input type="range" id="itr" min="0" max="1000">
+    <label for="itau"><span>Flat top <i>τ</i></span><output id="otau"></output></label><input type="range" id="itau" min="0" max="1000">
+    <div class="grid2"><label><span>Amplitude <i>V</i> [V]</span><input type="number" id="iV" step="0.1"></label>
+    <label><span>Source resistance <i>R<sub>S</sub></i> [Ω]</span><input type="number" id="iRS" min="0" step="1"></label></div></div>
+
+  <div><h2>Loads</h2>
+    <label class="chk"><input type="checkbox" id="ceq"><span> <i>R<sub>L</sub></i> = <i>R<sub>NE</sub></i> = <i>R<sub>FE</sub></i></span></label>
+    <label for="iRL"><span>Generator load <i>R<sub>L</sub></i></span><output id="oRL"></output></label><input type="range" id="iRL" min="0" max="1000">
+    <label for="iRNE"><span>Near end <i>R<sub>NE</sub></i></span><output id="oRNE"></output></label><input type="range" id="iRNE" min="0" max="1000">
+    <label for="iRFE"><span>Far end <i>R<sub>FE</sub></i></span><output id="oRFE"></output></label><input type="range" id="iRFE" min="0" max="1000"></div>
+
+  <div><h2>Line</h2>
+    <label for="iLen"><span>Length <i>𝓛</i></span><output id="oLen"></output></label><input type="range" id="iLen" min="0" max="1000">
+    <div class="grid2">
+    <label><span><i>l<sub>G</sub></i> = <i>l<sub>R</sub></i> [μH/m]</span><input type="number" id="ilG" step="0.01" min="0.01"></label>
+    <label><span><i>l<sub>m</sub></i> [μH/m]</span><input type="number" id="ilm" step="0.01" min="0"></label>
+    <label><span>Relative permittivity</span><input type="number" id="ier" step="0.1" min="1"></label>
+    <label><span><i>c<sub>m</sub></i>, <i>c<sub>G</sub></i> [pF/m]</span><output id="oc" style="padding:8px 0"></output></label>
+    <label><span>Reference <i>r</i><sub>0</sub> [mΩ/m]</span><input type="number" id="ir0" step="1" min="0"></label>
+    <label><span>Each wire <i>r<sub>G</sub></i> = <i>r<sub>R</sub></i> [mΩ/m]</span><input type="number" id="irw" step="1" min="0"></label></div></div>
+
+  <div><h2>Show</h2>
+    <label class="chk"><input type="checkbox" id="cex" checked><span> exact line</span></label>
+    <label class="chk"><input type="checkbox" id="ccomp" checked><span> parts of the model</span></label></div>
+</aside>
+</div>
+
+<div class="note">
+<p><b>What to try.</b> In Example 7.1 the model gives 75 mV on each edge plus a 23 mV replica of the source; the exact line gives about 65 mV plus 22 mV, the decibel of difference that the chapter attributes to the resistances of the wires and to the time constants <i>L</i>/<i>R</i> of the two loops. Raise the loads to 1 kΩ: the capacitive part takes over and the far-end pulse changes sign. In Exercise 7.2 put the loads at the characteristic impedance, 285 Ω: the inductive and capacitive parts cancel at the far end, and the near end is at its minimum.</p>
+<p><b>Where the model stops.</b> The model holds while the line is electrically short over the whole spectrum of the edge, <i>τ<sub>r</sub></i> &gt; 10 <i>T<sub>D</sub></i>. With a faster edge it keeps growing as 1/<i>τ<sub>r</sub></i>, while on the exact line the near-end pulse saturates and lasts 2 <i>T<sub>D</sub></i>, the time for the wave to go to the far end and back, and the far end receives a single narrow pulse when the wave arrives. Try the case with 5 ns edges, and watch the line above.</p>
+<p><b>The model.</b> The exact solution is that of the lossless-dielectric line of Section 7.2, with the per-unit-length inductances given here, the capacitances that follow in a homogeneous medium, <i><b>C</b></i> = <i><b>L</b></i><sup>−1</sup>/<i>v</i><sup>2</sup>, and the resistances of the wires and of the reference, computed by finite differences in time. The model of the chapter keeps only the resistance of the reference, in <i>M</i><sup>CI</sup>. Because the capacitances are computed from the inductances, <i>c<sub>m</sub></i> of the ribbon cable comes out 5.14 pF/m instead of the 5.17 pF/m of the notes.</p>
+</div>
+</div>
+<script>
+"use strict";
+// core model, shared by the page and the tests
+const C0=299792458;
+const inv2=m=>{const d=m[0]*m[3]-m[1]*m[2];return[m[3]/d,-m[1]/d,-m[2]/d,m[0]/d]};
+const mul2=(a,b)=>[a[0]*b[0]+a[1]*b[2],a[0]*b[1]+a[1]*b[3],a[2]*b[0]+a[3]*b[2],a[2]*b[1]+a[3]*b[3]];
+const mv2=(a,x,y)=>[a[0]*x+a[1]*y,a[2]*x+a[3]*y];
+const add2=(a,b,s=1)=>[a[0]+s*b[0],a[1]+s*b[1],a[2]+s*b[2],a[3]+s*b[3]];
+const sc2=(a,s)=>a.map(x=>x*s);
+const I2=[1,0,0,1];
+function derive(S){ // S: lG,lm (H/m), er, Lt (m), r0,rw (ohm/m), RS,RL,RNE,RFE, V, tr, tau
+  const v=C0/Math.sqrt(S.er), L=[S.lG,S.lm,S.lm,S.lG];
+  const C=sc2(inv2(L),1/(v*v)); // homogeneous medium
+  const cm=-C[1], cG=C[0]-cm;
+  const TD=S.Lt/v, ZC=Math.sqrt(S.lG/(cG+cm));
+  const a=S.RS+S.RL, sN=S.RNE+S.RFE, par=S.RNE*S.RFE/sN;
+  const lmL=S.lm*S.Lt, cmL=cm*S.Lt, R0=S.r0*S.Lt;
+  const M={NEind:S.RNE/sN*lmL/a, NEcap:par*S.RL*cmL/a, FEind:-S.RFE/sN*lmL/a, FEcap:par*S.RL*cmL/a,
+           NEci:S.RNE/sN*R0/a, FEci:-S.RFE/sN*R0/a};
+  M.NE=M.NEind+M.NEcap; M.FE=M.FEind+M.FEcap;
+  return {v,L,C,cm,cG,TD,ZC,M,R0,k:S.lm/S.lG};
+}
+const ramp=(t,tr)=>t<=0?0:t>=tr?1:t/tr;
+// exact response r(t) to a ramp step 0 -> V of rise tr, by FDTD on the MTL (Paul)
+function fdtd(S,D,Tend,snapEnd,nSnap){
+  const tr=S.tr, TD=D.TD;
+  let N=Math.max(12,Math.min(400,Math.ceil(30*TD/tr)));
+  const budget=400000; if(Tend/(TD/N)>budget)N=Math.max(2,Math.floor(budget*TD/Tend));
+  const dz=S.Lt/N, dt=dz/D.v; // magic time step
+  let steps=Math.ceil(Tend/dt);
+  const L=D.L, C=D.C, R=[S.r0+S.rw,S.r0,S.r0,S.r0+S.rw];
+  const A=inv2(add2(sc2(L,dz/dt),sc2(R,dz/2))), B=add2(sc2(L,dz/dt),sc2(R,dz/2),-1);
+  const AB=mul2(A,B), Ci=sc2(inv2(C),dt/dz);
+  const RS=[S.RS,0,0,S.RNE], RL=[S.RL,0,0,S.RFE];
+  const kS=sc2(mul2(RS,C),dz/dt), kL=sc2(mul2(RL,C),dz/dt);
+  const PS=inv2(add2(kS,I2)), QS=add2(kS,I2,-1), PL=inv2(add2(kL,I2)), QL=add2(kL,I2,-1);
+  const PSQS=mul2(PS,QS), PLQL=mul2(PL,QL), PSRS=mul2(PS,sc2(RS,2)), PLRL=mul2(PL,sc2(RL,2));
+  const VG=new Float64Array(N+1),VR=new Float64Array(N+1),IG=new Float64Array(N),IR=new Float64Array(N);
+  const t=new Float64Array(steps+1), ne=new Float64Array(steps+1), fe=new Float64Array(steps+1);
+  const snaps=[], snapEvery=Math.max(1,Math.floor(Math.min(snapEnd,Tend)/dt/nSnap));
+  const vs=n=>S.V*ramp(n*dt,tr);
+  for(let n=0;n<steps;n++){
+    // V update to n+1
+    const s0=vs(n)+vs(n+1);
+    let x=PSQS[0]*VG[0]+PSQS[1]*VR[0]-(PSRS[0]*IG[0]+PSRS[1]*IR[0])+PS[0]*s0;
+    let y=PSQS[2]*VG[0]+PSQS[3]*VR[0]-(PSRS[2]*IG[0]+PSRS[3]*IR[0])+PS[2]*s0;
+    let xl=PLQL[0]*VG[N]+PLQL[1]*VR[N]+PLRL[0]*IG[N-1]+PLRL[1]*IR[N-1];
+    let yl=PLQL[2]*VG[N]+PLQL[3]*VR[N]+PLRL[2]*IG[N-1]+PLRL[3]*IR[N-1];
+    for(let k=1;k<N;k++){const dg=IG[k]-IG[k-1],dr=IR[k]-IR[k-1];VG[k]-=Ci[0]*dg+Ci[1]*dr;VR[k]-=Ci[2]*dg+Ci[3]*dr}
+    VG[0]=x;VR[0]=y;VG[N]=xl;VR[N]=yl;
+    // I update to n+3/2
+    for(let k=0;k<N;k++){const g=IG[k],r=IR[k],dg=VG[k+1]-VG[k],dr=VR[k+1]-VR[k];
+      IG[k]=AB[0]*g+AB[1]*r-(A[0]*dg+A[1]*dr);IR[k]=AB[2]*g+AB[3]*r-(A[2]*dg+A[3]*dr)}
+    t[n+1]=(n+1)*dt;ne[n+1]=VR[0];fe[n+1]=VR[N];
+    if((n+1)%snapEvery===0&&(n+1)*dt<=snapEnd+dt)snaps.push({t:(n+1)*dt,g:Float32Array.from(VG),r:Float32Array.from(VR)});
+  }
+  return{t,ne,fe,dt,N,snaps};
+}
+function interp(arr,dt,tt){if(tt<=0)return 0;const x=tt/dt,i=Math.floor(x);if(i>=arr.length-1)return arr[arr.length-1];return arr[i]+(arr[i+1]-arr[i])*(x-i)}
+
+
+const $=id=>document.getElementById(id);
+const L10=Math.log10;
+const sig=(v,d=3)=>{if(!isFinite(v))return'∞';const s=Number(v.toPrecision(d));return s.toLocaleString('en',{maximumSignificantDigits:d})};
+const fmtT=x=>x===0?'0':Math.abs(x)>=1e-3?sig(x*1e3)+' ms':Math.abs(x)>=1e-6?sig(x*1e6)+' µs':Math.abs(x)>=1e-9?sig(x*1e9)+' ns':sig(x*1e12)+' ps';
+const fmtV=v=>{const a=Math.abs(Number(v.toPrecision(3)));return a>=1||a===0?sig(v)+' V':a>=1e-3?sig(v*1e3)+' mV':sig(v*1e6)+' µV'};
+const fmtR=R=>R>=1e3?sig(R/1e3)+' kΩ':sig(R)+' Ω';
+const fmtL=L=>L>=1?sig(L)+' m':sig(L*100)+' cm';
+const s2tr=s=>10**(L10(0.5e-9)+4*s/1000), tr2s=t=>Math.round((L10(t)-L10(0.5e-9))/4*1000);
+const s2tau=s=>s<=0?0:10**(-9+5*(s-1)/999), tau2s=t=>t<=0?0:Math.max(1,Math.round(1+(L10(t)+9)/5*999));
+const s2R=s=>10**(5*s/1000), R2s=R=>Math.round(L10(R)/5*1000);
+const s2L=s=>10**(L10(0.05)+3*s/1000), L2s=L=>Math.round((L10(L)-L10(0.05))/3*1000);
+const RIB={lG:0.76e-6,lm:0.24e-6,er:1,Lt:4.737,r0:0.92/4.737,rw:0.92/4.737,RS:0,V:2.5,tr:400e-9,tau:25e-6};
+const PLA={lG:0.966e-6,lm:0.161e-6,er:1,Lt:2,r0:0.00022,rw:0.0535,RS:0,V:1,tr:100e-9,tau:400e-9};
+const PRE={
+ rib50:{...RIB,RL:50,RNE:50,RFE:50},
+ rib1k:{...RIB,RL:1000,RNE:1000,RFE:1000},
+ pl50:{...PLA,RL:50,RNE:50,RFE:50},
+ plZc:{...PLA,RL:285.4,RNE:285.4,RFE:285.4},
+ ex03:{lG:0.9e-6,lm:0.3e-6,er:1,Lt:0.3,r0:0,rw:0,RS:0,RL:100,RNE:100,RFE:100,V:5,tr:20e-9,tau:100e-9},
+ ribfast:{...RIB,RL:50,RNE:50,RFE:50,tr:5e-9,tau:400e-9}};
+let S={...PRE.rib50}, eq=true, res=null, ti=1000, playing=false, last=null;
+
+function compute(){
+  const D=derive(S), tr=S.tr;
+  const a1=S.RS+S.RL, a2=S.RNE+S.RFE, ct=(D.cG+D.cm)*S.Lt;
+  const tl=Math.max(S.lG*S.Lt/a1, S.lG*S.Lt/a2, ct*S.RL*S.RS/(a1)||0, ct*S.RNE*S.RFE/a2);
+  const base=Math.max(2.5*tr, tr+40*D.TD);
+  const W=Math.min(Math.max(base, tr+6*tl), 20*base), a=0.12*W, span=W-a;
+  const tf=tr+S.tau;
+  const full=tf+span<=3*span;
+  const Tend=full?tf+span:span;
+  const r=fdtd(S,D,Tend,span,300);
+  res={D,W,a,span,tf,full,r};
+}
+// model at absolute time t
+function model(t){
+  const M=res.D.M, V=S.V, tr=S.tr, tf=res.tf;
+  const vs=V*(ramp(t,tr)-ramp(t-tf,tr));
+  const dv=V/tr*((t>0&&t<tr?1:0)-(t>tf&&t<tf+tr?1:0));
+  return{vs, nei:M.NEind*dv, nec:M.NEcap*dv, neci:M.NEci*vs, fei:M.FEind*dv, fec:M.FEcap*dv, feci:M.FEci*vs};
+}
+function exact(t,which){ // which: 'ne'|'fe'
+  const r=res.r, arr=r[which], dt=r.dt;
+  let v=interp(arr,dt,t);
+  if(t>res.tf){v-= interp(arr,dt,t-res.tf);}
+  return v;
+}
+function exactFall(s,which){ // s relative to the start of the falling edge
+  const r=res.r, arr=r[which], dt=r.dt, t=res.tf+s;
+  const up=res.full?interp(arr,dt,t):(t<=res.span?interp(arr,dt,t):arr[arr.length-1]);
+  return up-interp(arr,dt,s);
+}
+// breakpoint-aware sampling of the model on [t0,t1]
+function modelTimes(t0,t1,n){const b=[0,S.tr,res.tf,res.tf+S.tr],e=(t1-t0)*1e-6,out=[];
+  for(let i=0;i<=n;i++)out.push(t0+(t1-t0)*i/n);
+  b.forEach(x=>{if(x>t0&&x<t1){out.push(x-e,x+e)}});return out.sort((p,q)=>p-q)}
+function exactSeries(t0,t1,f){ // decimated min/max per bucket
+  const dt=res.r.dt, n0=Math.max(0,Math.floor(t0/dt)), n1=Math.ceil(t1/dt), out=[];
+  if(t0<0)out.push([t0,0],[0,0]);
+  const nb=900, step=Math.max(1,Math.floor((n1-n0)/nb));
+  for(let n=n0;n<=n1;n+=step){
+    if(step===1){out.push([n*dt,f(n*dt)]);continue}
+    let mn=Infinity,mx=-Infinity,tm=0,tM=0;
+    for(let k=n;k<Math.min(n+step,n1+1);k++){const v=f(k*dt);if(v<mn){mn=v;tm=k*dt}if(v>mx){mx=v;tM=k*dt}}
+    if(tm<tM)out.push([tm,mn],[tM,mx]);else out.push([tM,mx],[tm,mn]);
+  }
+  return out;
+}
+function collect(){
+  const {a,span,tf}=res, out={};
+  const winR=[-a,span], winF=[-a,span];
+  const tm=modelTimes(-a,span,600), tmF=modelTimes(tf-a,tf+span,600);
+  out.mR=tm.map(t=>[t,model(t)]); out.mF=tmF.map(t=>[t-tf,model(t)]);
+  out.xR={ne:exactSeries(0,span,t=>exact(t,'ne')),fe:exactSeries(0,span,t=>exact(t,'fe'))};
+  if(-a<0){out.xR.ne.unshift([-a,0]);out.xR.fe.unshift([-a,0])}
+  out.xF={ne:exactSeries(-a,span,s=>exactFall(s,'ne')).filter(p=>p[0]>=-a),fe:exactSeries(-a,span,s=>exactFall(s,'fe')).filter(p=>p[0]>=-a)};
+  return out;
+}
+let C=null;
+function peakOf(arr){let b=0;for(const p of arr)if(Math.abs(p[1])>Math.abs(b))b=p[1];return b}
+
+function drawEdge(id,title,m,x,isRise){
+  const s=$(id),W=s.clientWidth,H=s.clientHeight,ml=52,mr=10,mt=22,gap=26,w=W-ml-mr;
+  const hS=70,hR=(H-mt-hS-2*gap-26)/2;
+  const {a,span}=res, X=t=>ml+(t+a)/(span+a)*w;
+  const showX=$('cex').checked, showC=$('ccomp').checked;
+  // y range shared by NE and FE, both windows
+  const mtot=v=>[v.nei+v.nec+v.neci,v.fei+v.fec+v.feci];
+  let mmax=0;[...C.mR,...C.mF].forEach(([t,v])=>{const [p,q]=mtot(v);mmax=Math.max(mmax,Math.abs(p),Math.abs(q));if(showC)mmax=Math.max(mmax,Math.abs(v.nei),Math.abs(v.nec),Math.abs(v.neci),Math.abs(v.fei),Math.abs(v.fec),Math.abs(v.feci))});
+  let xmax=0;if(showX)[C.xR.ne,C.xR.fe,C.xF.ne,C.xF.fe].forEach(arr=>arr.forEach(p=>xmax=Math.max(xmax,Math.abs(p[1]))));
+  let top=showX?Math.max(xmax,Math.min(mmax,3*xmax)):mmax; top=(top||1e-6)*1.15;
+  const clipped=mmax>top*1.001;
+  let g=`<text x="${ml}" y="14" class="lab">${title}</text>`;
+  const rows=[{y0:mt,h:hS,lo:-0.08*S.V,hi:1.15*S.V,name:'v<tspan baseline-shift="sub" font-size="9">S</tspan>'},
+              {y0:mt+hS+gap,h:hR,lo:-top,hi:top,name:'v<tspan baseline-shift="sub" font-size="9">NE</tspan>'},
+              {y0:mt+hS+2*gap+hR,h:hR,lo:-top,hi:top,name:'v<tspan baseline-shift="sub" font-size="9">FE</tspan>'}];
+  const nice=v=>{const m=10**Math.floor(L10(v)),q=v/m;return(q>=5?5:q>=2?2:1)*m};
+  rows.forEach((r,i)=>{
+    const Y=v=>r.y0+(r.hi-v)/(r.hi-r.lo)*r.h;
+    g+=`<rect x="${ml}" y="${r.y0}" width="${w}" height="${r.h}" fill="none" stroke="var(--rule)"/>`;
+    g+=`<line x1="${ml}" x2="${ml+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--rule)"/>`;
+    const st=i===0?S.V:nice(top/1.15/1.0);
+    const ticks=i===0?[0,S.V]:[-st,0,st];
+    ticks.forEach(v=>{if(v<r.lo||v>r.hi)return;g+=`<text x="${ml-6}" y="${Y(v)+4}" text-anchor="end">${fmtV(v)}</text>`;if(v)g+=`<line x1="${ml}" x2="${ml+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/>`});
+    g+=`<text x="${ml+6}" y="${r.y0+14}" class="lab" font-style="italic">${r.name}</text>`;
+    g+=`<clipPath id="c${id}${i}"><rect x="${ml}" y="${r.y0}" width="${w}" height="${r.h}"/></clipPath><g clip-path="url(#c${id}${i})">`;
+    const path=(arr,f)=>'M'+arr.map(p=>X(p[0]).toFixed(1)+' '+Y(f(p)).toFixed(1)).join('L');
+    if(i===0){g+=`<path d="${path(m,p=>p[1].vs)}" fill="none" stroke="var(--mut)" stroke-width="1.8"/>`}
+    else{const k=i===1?'ne':'fe';
+      if(showC){
+        g+=`<path d="${path(m,p=>p[1][k+'i'])}" fill="none" stroke="var(--ind)" stroke-width="1.4"/>`;
+        g+=`<path d="${path(m,p=>p[1][k+'c'])}" fill="none" stroke="var(--cap)" stroke-width="1.4"/>`;
+        if(res.D.M.NEci!==0)g+=`<path d="${path(m,p=>p[1][k+'ci'])}" fill="none" stroke="var(--ci)" stroke-width="2" stroke-dasharray="1.5 3"/>`;}
+      g+=`<path d="${path(m,p=>p[1][k+'i']+p[1][k+'c']+p[1][k+'ci'])}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+      if(showX)g+=`<path d="${path(x[k],p=>p[1])}" fill="none" stroke="var(--ac)" stroke-width="2.2"/>`;
+    }
+    g+='</g>';
+  });
+  if(clipped)g+=`<text x="${ml+w-4}" y="${rows[1].y0+14}" text-anchor="end">dashed curves clipped: the model reaches ${fmtV(mmax)}</text>`;
+  // time axis
+  const yb=rows[2].y0+hR;
+  const tt=nice((span+a)/(w<330?3:5));for(let t=0;t<=span;t+=tt){g+=`<text x="${X(t)}" y="${yb+16}" text-anchor="middle">${fmtT(t)}</text>`;g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${mt}" y2="${yb}" stroke="var(--grid)"/>`}
+  if(isRise&&res.r.snaps.length){const sn=res.r.snaps[Math.min(res.r.snaps.length-1,Math.round(ti/1000*(res.r.snaps.length-1)))];
+    g+=`<line x1="${X(sn.t)}" x2="${X(sn.t)}" y1="${mt}" y2="${yb}" stroke="var(--ac)" stroke-width="1" opacity=".55"/>`}
+  // shade 2 TD after the start of the edge
+  g=`<rect x="${X(0)}" y="${mt}" width="${Math.max(0,X(Math.min(S.tr,span))-X(0))}" height="${yb-mt}" fill="var(--band)"/>`+g;
+  s.innerHTML=g;
+}
+function drawLine(){
+  const s=$('sl'),W=s.clientWidth,H=s.clientHeight,ml=52,mr=10,mt=8,gap=24,w=W-ml-mr,h=(H-mt-gap-20)/2;
+  const sn=res.r.snaps; if(!sn.length){s.innerHTML='';return}
+  const k=Math.min(sn.length-1,Math.round(ti/1000*(sn.length-1))), q=sn[k], N=q.g.length-1;
+  let rmax=0;sn.forEach(p=>p.r.forEach(v=>rmax=Math.max(rmax,Math.abs(v))));rmax=(rmax||1e-6)*1.15;
+  const X=i=>ml+i/N*w;
+  const rows=[{y0:mt,lo:-0.08*S.V,hi:1.2*S.V,arr:q.g,name:'v<tspan baseline-shift="sub" font-size="9">G</tspan>(z, t)',col:'var(--mut)'},
+              {y0:mt+h+gap,lo:-rmax,hi:rmax,arr:q.r,name:'v<tspan baseline-shift="sub" font-size="9">R</tspan>(z, t)',col:'var(--ac)'}];
+  let g='';
+  rows.forEach((r,j)=>{const Y=v=>r.y0+(r.hi-v)/(r.hi-r.lo)*h;
+    g+=`<rect x="${ml}" y="${r.y0}" width="${w}" height="${h}" fill="none" stroke="var(--rule)"/><line x1="${ml}" x2="${ml+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--rule)"/>`;
+    const tk=j===0?[0,S.V]:[-rmax/1.15,rmax/1.15];tk.forEach(v=>g+=`<text x="${ml-6}" y="${Y(v)+4}" text-anchor="end">${fmtV(v)}</text>`);
+    const d='M'+Array.from(r.arr,(v,i)=>X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('L');
+    g+=`<path d="${d}" fill="none" stroke="${r.col}" stroke-width="2.2"/>`;
+    g+=`<text x="${ml+6}" y="${r.y0+14}" class="lab" font-style="italic">${r.name}</text>`;
+  });
+  const yb=mt+2*h+gap;
+  const nar=w<420;g+=`<text x="${ml}" y="${yb+15}">${nar?'':'near end, '}z = 0</text><text x="${ml+w}" y="${yb+15}" text-anchor="end">${nar?'':'far end, '}z = 𝓛 = ${fmtL(S.Lt)}</text>`;
+  g+=`<text x="${ml+w/2}" y="${yb+15}" text-anchor="middle" class="lab">t = ${fmtT(q.t)}</text>`;
+  s.innerHTML=g;
+}
+function readouts(){
+  const D=res.D,M=D.M;
+  const pNEx=peakOf(C.xR.ne),pFEx=peakOf(C.xR.fe);
+  const pNEm=peakOf(C.mR.map(([t,v])=>[t,v.nei+v.nec+v.neci])),pFEm=peakOf(C.mR.map(([t,v])=>[t,v.fei+v.fec+v.feci]));
+  $('oNEx').textContent=fmtV(pNEx);$('oFEx').textContent=fmtV(pFEx);$('oNEm').textContent=fmtV(pNEm);$('oFEm').textContent=fmtV(pFEm);
+  const ns=x=>sig(x*1e9)+' ns';
+  $('oMne').textContent=ns(M.NE);$('oMfe').textContent=ns(M.FE);
+  $('oMne').title=`${ns(M.NEind)} + ${ns(M.NEcap)}`;$('oMfe').title=`${ns(M.FEind)} + ${ns(M.FEcap)}`;
+  $('oTD').textContent=fmtT(D.TD);$('oZC').textContent=sig(D.ZC)+' Ω';
+  const ratio=M.NEind/M.NEcap;
+  let txt=`Near end: inductive ${ns(M.NEind)}, capacitive ${ns(M.NEcap)}; far end: ${ns(M.FEind)} and ${ns(M.FEcap)}. `;
+  txt+=Math.abs(L10(ratio))<0.05?'The two parts are equal: the far end cancels.':ratio>1?`The inductive part is ${sig(ratio,3)} times the capacitive one: low-impedance loads.`:`The capacitive part is ${sig(1/ratio,3)} times the inductive one: high-impedance loads.`;
+  if(M.NEci!==0)txt+=` Common impedance: M<sub>NE</sub><sup>CI</sup> = ${M.NEci.toExponential(2)}, M<sub>FE</sub><sup>CI</sup> = ${M.FEci.toExponential(2)}.`;
+  $('oSplit').innerHTML=txt;
+  const ok=S.tr>10*D.TD;
+  $('oVer').className='verdict'+(ok?'':' bad');
+  $('oVer').innerHTML=ok?`<i>τ<sub>r</sub></i> = ${fmtT(S.tr)} &gt; 10 <i>T<sub>D</sub></i> = ${fmtT(10*D.TD)}: the line is electrically short for this edge and the model of the chapter applies.`
+    :`<i>τ<sub>r</sub></i> = ${fmtT(S.tr)} &lt; 10 <i>T<sub>D</sub></i> = ${fmtT(10*D.TD)}: the line is not electrically short for this edge. The model no longer holds; read the exact curve.`;
+  $('oc').textContent=`${sig(D.cm*1e12)}, ${sig(D.cG*1e12)}`;
+}
+function render(){compute();C=collect();readouts();drawAll()}
+function drawAll(){drawLine();drawEdge('sr','Rising edge',C.mR,C.xR,true);drawEdge('sf','Falling edge (time from its start)',C.mF,C.xF,false)}
+function sync(){
+  $('itr').value=tr2s(S.tr);$('otr').textContent=fmtT(S.tr);
+  $('itau').value=tau2s(S.tau);$('otau').textContent=fmtT(S.tau);
+  $('iV').value=S.V;$('iRS').value=Number(S.RS.toPrecision(4));
+  $('iRL').value=R2s(S.RL);$('oRL').textContent=fmtR(S.RL);
+  $('iRNE').value=R2s(S.RNE);$('oRNE').textContent=fmtR(S.RNE);
+  $('iRFE').value=R2s(S.RFE);$('oRFE').textContent=fmtR(S.RFE);
+  $('iLen').value=L2s(S.Lt);$('oLen').textContent=fmtL(S.Lt);
+  $('ilG').value=Number((S.lG*1e6).toPrecision(4));$('ilm').value=Number((S.lm*1e6).toPrecision(4));
+  $('ier').value=S.er;$('ir0').value=Number((S.r0*1e3).toPrecision(4));$('irw').value=Number((S.rw*1e3).toPrecision(4));
+  $('ceq').checked=eq;
+}
+function setPreset(k){S={...PRE[k]};eq=S.RL===S.RNE&&S.RNE===S.RFE;sync();compute();ti=Math.min(1000,Math.round(Math.min(S.tr*0.6,S.tr+2*res.D.TD)/res.span*1000));$('it').value=ti;C=collect();readouts();drawAll()}
+let pend=false;const later=()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;render()})};
+function custom(){$('spre').value='custom'}
+$('spre').addEventListener('change',e=>{if(e.target.value!=='custom')setPreset(e.target.value)});
+$('itr').addEventListener('input',e=>{S.tr=s2tr(+e.target.value);$('otr').textContent=fmtT(S.tr);custom();later()});
+$('itau').addEventListener('input',e=>{S.tau=s2tau(+e.target.value);$('otau').textContent=fmtT(S.tau);custom();later()});
+$('iLen').addEventListener('input',e=>{S.Lt=s2L(+e.target.value);$('oLen').textContent=fmtL(S.Lt);custom();later()});
+['RL','RNE','RFE'].forEach(k=>$('i'+k).addEventListener('input',e=>{const R=s2R(+e.target.value);if(eq){S.RL=S.RNE=S.RFE=R}else S[k]=R;sync();custom();later()}));
+$('ceq').addEventListener('change',e=>{eq=e.target.checked;if(eq){S.RNE=S.RFE=S.RL}sync();custom();later()});
+const num=(id,key,f,min)=>$(id).addEventListener('change',e=>{const v=parseFloat(e.target.value);if(!isFinite(v)||v<min){sync();return}S[key]=f(v);if(key==='lm'&&S.lm>=0.95*S.lG)S.lm=0.95*S.lG;custom();sync();later()});
+num('iV','V',v=>v,1e-6);num('iRS','RS',v=>v,0);num('ilG','lG',v=>v*1e-6,1e-3);num('ilm','lm',v=>v*1e-6,0);num('ier','er',v=>v,1);num('ir0','r0',v=>v*1e-3,0);num('irw','rw',v=>v*1e-3,0);
+$('cex').addEventListener('change',drawAll);$('ccomp').addEventListener('change',drawAll);
+$('it').addEventListener('input',e=>{ti=+e.target.value;if(playing){playing=false;$('bplay').textContent='Play'}drawAll()});
+function frame(ts){if(!playing)return;if(last===null)last=ts;const dt=ts-last;last=ts;ti+=dt/4000*1000;if(ti>=1000){ti=1000;playing=false;$('bplay').textContent='Play'}$('it').value=ti;drawAll();if(playing)requestAnimationFrame(frame)}
+$('bplay').addEventListener('click',()=>{if(playing){playing=false;$('bplay').textContent='Play';return}if(ti>=1000)ti=0;playing=true;last=null;$('bplay').textContent='Pause';requestAnimationFrame(frame)});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawAll,80)});
+setPreset('rib50');
+
+</script>
+</body>
+</html>

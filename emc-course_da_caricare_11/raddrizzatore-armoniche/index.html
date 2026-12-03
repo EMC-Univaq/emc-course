@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The rectifier with a capacitor and its harmonics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same voice and type as the other pages of the notes: Spectral + Inter. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--ac:light-dark(#1d2bd8,#8f9bff);--ind:light-dark(#0f7a6c,#5fd3c2);--cap:light-dark(#b4560a,#f0a35e);--ci:light-dark(#7a2c86,#d79be0);--ref:light-dark(#c8283f,#ff7a8a);
+--rule:light-dark(#e2e2e8,#262838);--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625);--band:light-dark(rgba(29,43,216,.08),rgba(143,155,255,.14))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:78ch}
+.lede i,.note i,.ro i,.cap i,label i,h2 i,.verdict i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tabs{display:flex;gap:6px}.tabs button{flex:1}.tabs button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 16px}
+.key{display:inline-block;width:22px;height:0;border-top:2.4px solid;vertical-align:middle;margin:0 4px 0 8px}
+aside{display:flex;flex-direction:column;gap:14px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:var(--panel);padding:14px;border-radius:6px}
+.ro div{display:flex;flex-direction:column}
+.ro span{font-size:13px;color:var(--mut)}
+.ro b{font:500 20px/1.2 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .wide{grid-column:1/-1}
+.verdict{font-size:14px;padding:10px 12px;border-radius:6px;background:var(--band)}
+.verdict.bad{background:light-dark(rgba(200,40,63,.10),rgba(255,122,138,.16))}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;accent-color:var(--ac);margin:0}
+input[type=number]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid2 label{flex-direction:column;gap:3px;font-weight:500;font-size:13px}
+.chk{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:400}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:500 14px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);min-width:92px}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:6px 0 2px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:90ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+.note p{margin:0 0 8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}
+
+.learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:26px;border-top:1px solid var(--rule);padding-top:18px}
+.learn h3{font:500 22px/1.2 Spectral,Georgia,serif;margin:0 0 8px}
+.learn p,.learn li{font-size:15px;max-width:72ch}
+.learn ol{padding-left:20px;margin:0}.learn li{margin-bottom:8px}
+.learn li b{font-weight:600}
+.eq{font-family:Spectral,Georgia,serif;font-size:17px;background:var(--panel);padding:8px 12px;border-radius:6px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+details{border:1px solid var(--rule);border-radius:6px;padding:8px 12px;margin:0 0 8px;background:var(--bg)}
+details summary{cursor:pointer;font-weight:500;font-size:15px}
+details[open] summary{margin-bottom:6px}
+details p{margin:4px 0;font-size:14.5px}
+button.mini{min-height:34px;padding:0 10px;font-size:13px}
+.sch{height:150px}
+@media(max-width:900px){.learn{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.duo{grid-template-columns:minmax(0,1fr)}.ro b{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>The rectifier with a capacitor and its harmonics</h1>
+<p class="lede">Companion to Chapter 20, <i>Low-Frequency Disturbances of Power Systems</i>, Sections 20.2 and 20.4. A diode bridge charges a smoothing capacitor in short pulses near the peak of the line voltage. Choose the power, the capacitor, the impedance in front of the bridge and a series choke, and see the current, its harmonics, the power factor, the current in the neutral of a four-wire feeder, and the verdict against the limits of IEC 61000-3-2.</p>
+
+<div class="main">
+<div>
+  <div class="fig" style="height:300px"><svg id="swav" aria-label="Line voltage, capacitor voltage and line current over one period"></svg></div>
+  <p class="cap">One period at 50 Hz:
+  <span class="key" style="border-top-style:dotted;border-color:var(--mut);border-top-width:2px"></span>line voltage <i>v<sub>s</sub></i>/50,
+  <span class="key" style="border-top-style:dashed;border-color:var(--cap)"></span>capacitor voltage <i>v<sub>C</sub></i>/50,
+  <span class="key" style="border-color:var(--ac)"></span>line current <i>i</i> [A]
+  <span class="key" style="border-color:var(--ind)"></span>and, if chosen, the neutral current of three such loads, one per phase.</p>
+  <div class="fig" style="height:300px"><svg id="sspe" aria-label="Harmonic currents against the limits"></svg></div>
+  <p class="cap">The odd harmonics <i>I<sub>h</sub></i> of the line current (bars, logarithmic scale) against the limits of IEC 61000-3-2 for
+  <span class="key" style="border-color:var(--ink)"></span>class A (absolute currents) and
+  <span class="key" style="border-top-style:dashed;border-color:var(--ref)"></span>class D (mA/W, capped by class A). Bars above a limit are drawn in red.</p>
+</div>
+
+<aside>
+  <div class="ro">
+    <div><span>Peak current</span><b id="o1">–</b></div>
+    <div><span>r.m.s. current</span><b id="o2">–</b></div>
+    <div><span>Fundamental <i>I</i><sub>1</sub></span><b id="o3">–</b></div>
+    <div><span><i>THD<sub>I</sub></i></span><b id="o4">–</b></div>
+    <div><span>Displacement factor</span><b id="o5">–</b></div>
+    <div><span>Power factor <i>λ</i></span><b id="o6">–</b></div>
+    <div><span>Conduction per half-cycle</span><b id="o7">–</b></div>
+    <div><span>Crest factor</span><b id="o8">–</b></div>
+    <div class="wide"><span>Neutral of three loads / phase current</span><b id="o9">–</b></div>
+  </div>
+  <div class="verdict" id="over">–</div>
+  <div><h2>Case</h2><select id="spre" aria-label="Case">
+    <option value="ref">Section 20.2: 200 W, 220 µF, reference impedance</option>
+    <option value="choke">The same with 3 mH in series</option>
+    <option value="stiff">The same on a stiff laboratory source</option>
+    <option value="big">1 kW, 1000 µF, reference impedance</option>
+    <option value="small">80 W, 47 µF, reference impedance</option>
+    <option value="custom">Your own</option></select></div>
+  <div><h2>The load</h2>
+    <label for="iP"><span>Power <i>P</i></span><output id="oP"></output></label><input type="range" id="iP" min="0" max="1000">
+    <label for="iC"><span>Capacitor <i>C</i></span><output id="oC"></output></label><input type="range" id="iC" min="0" max="1000"></div>
+  <div><h2>In front of the bridge</h2>
+    <div class="grid2"><label><span><i>R<sub>s</sub></i> [Ω]</span><input type="number" id="iRs" step="0.05" min="0.01"></label>
+    <label><span><i>X<sub>s</sub></i> at 50 Hz [Ω]</span><input type="number" id="iXs" step="0.05" min="0.01"></label></div>
+    <label for="iLc"><span>Series choke, added to <i>L<sub>s</sub></i></span><output id="oLc"></output></label><input type="range" id="iLc" min="0" max="1000">
+    <p class="cap">The reference impedance of IEC TR 60725 is 0.4 + j0.25 Ω for phase and neutral together.</p></div>
+  <div><h2>Shown</h2>
+    <label class="chk"><input type="checkbox" id="cneu"> neutral current of three loads</label>
+    <label><span>Class for the limits</span><select id="scls" style="width:55%"><option value="A">A</option><option value="D">D (≤ 600 W)</option></select></label></div>
+</aside>
+</div>
+
+<div class="learn">
+<div>
+<h3>The idea</h3>
+<p>The diodes conduct only while the line voltage exceeds the voltage of the capacitor, for a short interval just before each peak. With ideal diodes one pair conducts at a time and the bridge reduces to the rectified source in series with the impedance in front of it, charging <i>C</i>:</p>
+<div class="eq"><i>L<sub>s</sub></i> d<i>i</i>/d<i>t</i> = |<i>v<sub>s</sub></i>| − <i>R<sub>s</sub>i</i> − <i>v<sub>C</sub></i>, &nbsp; <i>i</i> ≥ 0; &nbsp;&nbsp; <i>C</i> d<i>v<sub>C</sub></i>/d<i>t</i> = <i>i</i> − <i>v<sub>C</sub></i>/<i>R</i> &nbsp;&nbsp; (20.2.4)</div>
+<p>The pulses are narrow, so their harmonics decrease slowly with the order. Only the fundamental carries power, and the power factor is the product of two factors:</p>
+<div class="eq"><i>λ</i> = <i>P</i>/<i>S</i> = cos <i>φ</i><sub>1</sub> · 1/√(1 + <i>THD<sub>I</sub></i><sup>2</sup>) &nbsp;&nbsp; (20.2.3)</div>
+<p>For a rectifier the displacement is almost zero, and the whole of the poor power factor is distortion, which no capacitor bank can correct. In a four-wire feeder the triplen harmonics of the three phases are in phase and add in the neutral, (20.2.6); when the pulses of the three phases do not overlap the neutral carries exactly √3 times the phase current.</p>
+</div>
+<div>
+<h3>What to try</h3>
+<ol>
+<li><b>The case of the notes.</b> 200 W, 220 µF on the reference impedance: pulses of 6.8 A for 29°, a third harmonic of 96 % of the fundamental, <i>THD<sub>I</sub></i> = 180 % and <i>λ</i> = 0.485. Switch on the neutral: 1.73 times the phase current, at 150 Hz.</li>
+<li><b>A choke.</b> Add 3 mH: the pulses widen, <i>THD<sub>I</sub></i> falls to 133 % and <i>λ</i> rises to 0.60. The displacement factor falls slightly, because the current now lags. As class A the product now passes; as class D it still fails by a factor of almost three.</li>
+<li><b>A stiff source.</b> On a laboratory source of a few hundredths of an ohm the pulses are narrower and higher, <i>THD<sub>I</sub></i> exceeds 250 %. The test of IEC 61000-3-2 is made on such a source, so the reference impedance gives an optimistic picture.</li>
+<li><b>The size of the capacitor.</b> Halve <i>C</i> to 110 µF: the ripple doubles, the diodes start later and the pulses are narrower and higher, <i>THD<sub>I</sub></i> = 194 %. Make it 1 mF: the ripple almost vanishes and <i>THD<sub>I</sub></i> falls only to 168 %. The capacitor sets the ripple; the shape of the pulses is set mostly by the impedance in front of the bridge.</li>
+<li><b>When do the neutral pulses overlap?</b> Raise the choke until the conduction exceeds 60° per half-cycle: the pulses of adjacent phases overlap and the ratio of neutral to phase current falls below √3.</li>
+<li><b>Class A against class D.</b> Even at 80 W the bare rectifier exceeds the class A limit at the fifteenth harmonic, where the limit is only 150 mA; above a few hundred watts the ninth is the worst, and at 1 kW it is three times its limit. Class D, proportional to the power, is failed at every power: the harmonic current per watt of a capacitor input is a property of the circuit, not of its size. Below 75 W no limit applies at all.</li>
+</ol>
+</div>
+<div>
+<h3>Check yourself</h3>
+<details><summary>Why does a capacitor bank not improve the power factor of a rectifier?</summary><p>It compensates the reactive power at the fundamental, that is the displacement factor, which for a rectifier is already about one. The poor power factor is distortion, 1/√(1 + <i>THD</i><sup>2</sup>), which only a different current waveform can change.</p></details>
+<details><summary>Why are the even harmonics absent?</summary><p>The two half-cycles are equal and opposite (half-wave symmetry), and a waveform with that symmetry contains only odd harmonics.</p></details>
+<details><summary>Three rectifiers of 1.8 A each, one per phase: what does the neutral carry, and at what frequency?</summary><p>If the pulses do not overlap, √3 · 1.8 = 3.1 A, made of six pulses per period with alternating signs, that is a 150 Hz wave.</p></details>
+<details><summary>Why are the class D limits given in mA/W?</summary><p>Because computers and television sets are many, alike and on at the same time, and their harmonics add almost in phase; a limit proportional to the power limits the harmonic current per watt that each brings to the network.</p></details>
+</div>
+<div>
+<h3>The model</h3>
+<p>Equation (20.2.4) is integrated with a step of 1/40 000 of a period for twelve periods, and the load resistance is adjusted until the capacitor delivers the chosen power; the last period is analysed with a discrete Fourier transform. The diodes are ideal, the source is sinusoidal, <i>L<sub>s</sub></i> is the reactance in front of the bridge plus the choke. The neutral current is the sum of the line current and of its copies delayed by one and two thirds of a period. The limits are those of Tables 1 and 3 of IEC 61000-3-2:2018+A2:2024 for odd harmonics; the even harmonics are zero here. The measurement of the standard (grouping, smoothing, observation period) is not emulated: the bars are the exact harmonics of the steady state. The same computation, for the cases of the notes, is in <code>pq_rectifiers.m</code> and <code>pq_limits.m</code>.</p>
+</div>
+</div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const L10=Math.log10,PI=Math.PI,C0=299792458,MU0=4e-7*Math.PI,EPS0=8.8541878128e-12;
+// ---------- numbers
+const sig=(v,d=3)=>{if(!isFinite(v))return'∞';if(v===0)return'0';const s=Number(v.toPrecision(d));return s.toLocaleString('en',{maximumSignificantDigits:d,useGrouping:false})};
+function eng(v,unit,d=3){if(!isFinite(v))return'∞ '+unit;if(v===0)return'0 '+unit;const a=Math.abs(v);
+  const P=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p'],[1e-15,'f']];
+  for(const[k,p]of P){if(a>=k*0.9995)return sig(v/k,d)+' '+p+unit}return sig(v/1e-15,d)+' f'+unit}
+const fmtF=f=>eng(f,'Hz');
+const dB=x=>20*L10(x);
+// ---------- complex
+const cx=(re,im=0)=>({re,im});
+const cadd=(a,b)=>cx(a.re+b.re,a.im+b.im),csub=(a,b)=>cx(a.re-b.re,a.im-b.im);
+const cmul=(a,b)=>cx(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const cdiv=(a,b)=>{const d=b.re*b.re+b.im*b.im;return cx((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)};
+const cabs=a=>Math.hypot(a.re,a.im),cinv=a=>cdiv(cx(1),a),cpar=(a,b)=>cdiv(cmul(a,b),cadd(a,b));
+const cexp=a=>{const e=Math.exp(a.re);return cx(e*Math.cos(a.im),e*Math.sin(a.im))};
+const csqrt=a=>{const r=cabs(a),t=Math.atan2(a.im,a.re)/2;return cx(Math.sqrt(r)*Math.cos(t),Math.sqrt(r)*Math.sin(t))};
+const cscale=(a,k)=>cx(a.re*k,a.im*k);
+// ---------- SVG plotting
+function svgsize(s){return[s.clientWidth||600,s.clientHeight||300]}
+/* axes(svg, {x:[lo,hi], y:[lo,hi], xlog, ylog, xt:[[v,'lab']], yt:[[v,'lab']], xlab, ylab, ml, mr, mt, mb}) */
+function axes(s,o){const[W,H]=svgsize(s);const ml=o.ml??58,mr=o.mr??12,mt=o.mt??10,mb=o.mb??34,w=W-ml-mr,h=H-mt-mb;
+  const tx=v=>o.xlog?L10(v):v,ty=v=>o.ylog?L10(v):v;
+  const x0=tx(o.x[0]),x1=tx(o.x[1]),y0=ty(o.y[0]),y1=ty(o.y[1]);
+  const X=v=>ml+(tx(v)-x0)/(x1-x0)*w,Y=v=>mt+(y1-ty(v))/(y1-y0)*h;
+  const id='c'+s.id;
+  let g=`<defs><clipPath id="${id}"><rect x="${ml}" y="${mt}" width="${w}" height="${h}"/></clipPath></defs>`;
+  g+=`<rect x="${ml}" y="${mt}" width="${w}" height="${h}" fill="none" stroke="var(--rule)"/>`;
+  (o.xt||[]).forEach(([v,t])=>{const x=X(v);if(x<ml-1||x>ml+w+1)return;g+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+h}" stroke="var(--grid)"/><text x="${x}" y="${mt+h+16}" text-anchor="middle">${t}</text>`});
+  (o.yt||[]).forEach(([v,t])=>{const y=Y(v);if(y<mt-1||y>mt+h+1)return;g+=`<line x1="${ml}" x2="${ml+w}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${ml-6}" y="${y+4}" text-anchor="end">${t}</text>`});
+  if(o.xlab)g+=`<text x="${ml+w}" y="${mt+h+30}" text-anchor="end" class="lab">${o.xlab}</text>`;
+  if(o.ylab)g+=`<text x="${ml+6}" y="${mt+14}" class="lab">${o.ylab}</text>`;
+  return{g,X,Y,ml,mt,w,h,W,H,clip:`clip-path="url(#${id})"`}}
+function path(pts,X,Y){let p='',pen=false;for(const[a,b]of pts){if(!isFinite(b)||!isFinite(a)){pen=false;continue}p+=(pen?'L':'M')+X(a).toFixed(1)+' '+Y(b).toFixed(1);pen=true}return p}
+function logspace(a,b,n){const r=[];for(let k=0;k<n;k++)r.push(10**(L10(a)+(L10(b)-L10(a))*k/(n-1)));return r}
+function decadeTicks(lo,hi,unit){const r=[];for(let e=Math.floor(L10(lo));e<=Math.ceil(L10(hi));e++){const v=10**e;if(v>=lo*0.999&&v<=hi*1.001)r.push([v,eng(v,unit,1).replace(' ',' ')])}return r}
+function linTicks(lo,hi,step,fmt=v=>v){const r=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)r.push([v,fmt(+v.toFixed(10))]);return r}
+function narrow(s){return (s.clientWidth||600)<480}
+// ---------- log slider helpers
+const logSlider=(lo,hi)=>({toV:s=>10**(L10(lo)+(L10(hi)-L10(lo))*s/1000),toS:v=>Math.round((L10(v)-L10(lo))/(L10(hi)-L10(lo))*1000)});
+let _rz;function onResize(fn){addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(fn,80)})}
+
+const sP=logSlider(50,2000),sC=logSlider(10e-6,4.7e-3),sLc=logSlider(0.01e-3,30e-3);
+const BASE={P:200,C:220e-6,Rs:0.4,Xs:0.25,Lc:0,neu:false,cls:'A'};
+const PRE={ref:{...BASE},choke:{...BASE,Lc:3e-3},stiff:{...BASE,Rs:0.05,Xs:0.05},big:{...BASE,P:1000,C:1000e-6},small:{...BASE,P:80,C:47e-6}};
+let S,R;const W1=2*PI*50,VM=230*Math.SQRT2,NS=40000;
+function sim(){const Ls=S.Xs/W1+S.Lc,dt=1/50/NS;let Rl=VM*VM/S.P;let out;
+  for(let it=0;it<7;it++){let v=0.9*VM,i=0;const I=new Float64Array(NS),V=new Float64Array(NS);
+    for(let k=0;k<12*NS;k++){const vs=VM*Math.sin(W1*k*dt);i+=dt*(Math.abs(vs)-S.Rs*i-v)/Ls;if(i<0)i=0;v+=dt*(i-v/Rl)/S.C;
+      const m=k-11*NS;if(m>=0){I[m]=vs>=0?i:-i;V[m]=v}}
+    let pv=0;for(let m=0;m<NS;m++)pv+=V[m]*V[m];pv/=NS*Rl;out={I,V,Rl};Rl*=pv/S.P}
+  return out}
+function harm(I,h){let re=0,im=0;const N=I.length;for(let m=0;m<N;m+=2){const a=2*PI*h*m/N;re+=I[m]*Math.cos(a);im+=I[m]*Math.sin(a)}return{re:re*4/N,im:im*4/N}}
+function compute(){const{I,V}=sim();const N=I.length;let s2=0,pk=0,pin=0,cnt=0;for(let m=0;m<N;m++){s2+=I[m]*I[m];pk=Math.max(pk,Math.abs(I[m]));pin+=I[m]*VM*Math.sin(2*PI*m/N);if(Math.abs(I[m])>1e-6)cnt++}
+  const Irms=Math.sqrt(s2/N);pin/=N;const H=[];for(let h=1;h<=39;h+=2){const c=harm(I,h);H[h]=Math.hypot(c.re,c.im)/Math.SQRT2;if(h===1)H.ph1=Math.atan2(c.re,c.im)}// phase relative to sin
+  let s=0;for(let h=3;h<=39;h+=2)s+=H[h]*H[h];const thd=Math.sqrt(s)/H[1];
+  const sh=Math.round(N/3);const IN=new Float64Array(N);let n2=0;for(let m=0;m<N;m++){IN[m]=I[m]+I[(m+N-sh)%N]+I[(m+N-2*sh)%N];n2+=IN[m]*IN[m]}
+  R={I,V,IN,Irms,pk,H,thd,pf:pin/(230*Irms),disp:Math.cos(H.ph1),cond:cnt/N*360/2,In:Math.sqrt(n2/N)}}
+const LA={3:2.30,5:1.14,7:0.77,9:0.40,11:0.33,13:0.21},LD={3:3.4,5:1.9,7:1.0,9:0.5,11:0.35};
+const limA=h=>LA[h]??0.15*15/h,limD=h=>Math.min((LD[h]??3.85/h)*S.P/1000,limA(h));
+function drawW(){const s=$('swav');const N=R.I.length,step=20;let ymax=Math.max(VM/50*1.08,R.pk*1.08,S.neu?Math.max(...Array.from(R.IN).map(Math.abs))*1.08:0);ymax=Math.ceil(ymax);
+  const a=axes(s,{x:[0,20],y:[-ymax,ymax],xt:linTicks(0,20,5,v=>v+' ms'),yt:linTicks(-ymax,ymax,ymax>12?5:2),ylab:'i [A],  v/50 [V]'});let g=a.g+`<g ${a.clip}>`;
+  const pv=[],pc=[],pi=[],pn=[];for(let m=0;m<N;m+=step){const t=m/N*20;pv.push([t,VM*Math.sin(2*PI*m/N)/50]);pc.push([t,R.V[m]/50]);pi.push([t,R.I[m]]);pn.push([t,R.IN[m]])}
+  // dense where conducting
+  const pid=[];for(let m=0;m<N;m+=4)pid.push([m/N*20,R.I[m]]);
+  g+=`<path d="${path(pv,a.X,a.Y)}" fill="none" stroke="var(--mut)" stroke-dasharray="1.5 3" stroke-width="1.6"/><path d="${path(pc,a.X,a.Y)}" fill="none" stroke="var(--cap)" stroke-dasharray="6 4" stroke-width="1.6"/>`;
+  if(S.neu){const pnd=[];for(let m=0;m<N;m+=4)pnd.push([m/N*20,R.IN[m]]);g+=`<path d="${path(pnd,a.X,a.Y)}" fill="none" stroke="var(--ind)" stroke-width="1.8"/>`}
+  g+=`<path d="${path(pid,a.X,a.Y)}" fill="none" stroke="var(--ac)" stroke-width="2.2"/><line x1="${a.ml}" x2="${a.ml+a.w}" y1="${a.Y(0)}" y2="${a.Y(0)}" stroke="var(--rule)"/></g>`;s.innerHTML=g}
+function drawS(){const s=$('sspe');const hs=[];for(let h=3;h<=39;h+=2)hs.push(h);
+  const lo=1e-3,hi=Math.max(10,R.H[3]*2);const a=axes(s,{x:[1,41],y:[lo,hi],ylog:true,xt:hs.filter(h=>(h-3)%4===0).map(h=>[h,h]),yt:[[1e-3,'1 mA'],[1e-2,'10 mA'],[0.1,'0.1 A'],[1,'1 A'],[10,'10 A']],ylab:'harmonic current',xlab:'h'});let g=a.g;
+  const lim=S.cls==='A'?limA:limD;const bw=Math.max(3,(a.X(3)-a.X(1))*0.7);
+  hs.forEach(h=>{const v=Math.max(R.H[h],lo);const bad=R.H[h]>lim(h);g+=`<rect x="${a.X(h)-bw/2}" y="${a.Y(v)}" width="${bw}" height="${a.Y(lo)-a.Y(v)}" fill="${bad?'var(--ref)':'var(--ac)'}" opacity="${bad?0.85:0.75}"/>`});
+  const step=f=>{let p='';hs.forEach((h,i)=>{const y=a.Y(f(h));p+=(i?'L':'M')+(a.X(h)-1).toFixed(1)+' '+y.toFixed(1)+' L'+(a.X(h)+1).toFixed(1)+' '+y.toFixed(1)});return p};
+  g+=`<path d="${step(limA)}" fill="none" stroke="var(--ink)" stroke-width="1.6"/><path d="${step(limD)}" fill="none" stroke="var(--ref)" stroke-dasharray="6 4" stroke-width="1.6"/>`;s.innerHTML=g}
+function readouts(){$('o1').textContent=eng(R.pk,'A');$('o2').textContent=eng(R.Irms,'A');$('o3').textContent=eng(R.H[1],'A');$('o4').textContent=sig(100*R.thd,3)+' %';
+  $('o5').textContent=sig(R.disp,4);$('o6').textContent=sig(R.pf,3);$('o7').textContent=sig(R.cond,3)+'°';$('o8').textContent=sig(R.pk/R.Irms,3);$('o9').textContent=sig(R.In/R.Irms,3);
+  const lim=S.cls==='A'?limA:limD;let worst=0,wh=0;for(let h=3;h<=39;h+=2){const r=R.H[h]/lim(h);if(r>worst){worst=r;wh=h}}
+  let t=`The line current is ${sig(R.Irms/R.H[1],3)} times its fundamental; <i>λ</i> = ${sig(R.pf,3)}, of which the distortion factor is ${sig(1/Math.sqrt(1+R.thd*R.thd),3)}. `;
+  t+=S.cls==='D'&&S.P>600?'<b>Class D applies only up to 600 W; </b>':'';
+  t+=worst>1?`<b>Against class ${S.cls} the product fails</b>: the worst harmonic is the ${wh}th, ${sig(worst,3)} times its limit.`:`Against class ${S.cls} the product passes: the closest harmonic is the ${wh}th, at ${sig(100*worst,3)} % of its limit.`;
+  if(S.neu)t+=` The neutral of three such loads carries ${eng(R.In,'A')}, ${sig(R.In/R.Irms,3)} times a phase${R.cond<60?': the pulses do not overlap, so the ratio is √3':''}.`;
+  const o=$('over');o.innerHTML=t;o.className='verdict'+(worst>1?' bad':'')}
+function render(){compute();drawW();drawS();readouts()}
+function sync(){$('iP').value=sP.toS(S.P);$('oP').textContent=eng(S.P,'W');$('iC').value=sC.toS(S.C);$('oC').textContent=eng(S.C,'F');
+  $('iLc').value=S.Lc>0?sLc.toS(S.Lc):0;$('oLc').textContent=S.Lc>0?eng(S.Lc,'H'):'none';$('iRs').value=S.Rs;$('iXs').value=S.Xs;$('cneu').checked=S.neu;$('scls').value=S.cls}
+function setPre(k){const keep={neu:S?S.neu:false,cls:S?S.cls:'A'};S={...PRE[k],...keep};sync();render()}
+const custom=()=>{$('spre').value='custom'};
+$('spre').addEventListener('change',e=>{if(e.target.value!=='custom')setPre(e.target.value)});
+$('iP').addEventListener('input',e=>{S.P=sP.toV(+e.target.value);$('oP').textContent=eng(S.P,'W');custom();render()});
+$('iC').addEventListener('input',e=>{S.C=sC.toV(+e.target.value);$('oC').textContent=eng(S.C,'F');custom();render()});
+$('iLc').addEventListener('input',e=>{const v=+e.target.value;S.Lc=v<5?0:sLc.toV(v);$('oLc').textContent=S.Lc>0?eng(S.Lc,'H'):'none';custom();render()});
+const num=(id,fn)=>$(id).addEventListener('change',e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>0){fn(v);custom()}sync();render()});
+num('iRs',v=>S.Rs=v);num('iXs',v=>S.Xs=v);
+$('cneu').addEventListener('change',e=>{S.neu=e.target.checked;render()});
+$('scls').addEventListener('change',e=>{S.cls=e.target.value;render()});
+onResize(render);S=null;setPre('ref');
+
+</script>
+</body>
+</html>

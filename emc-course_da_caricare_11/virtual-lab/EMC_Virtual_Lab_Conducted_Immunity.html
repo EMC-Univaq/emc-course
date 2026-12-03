@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMC Virtual Lab 4 — Conducted RF immunity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same voice and type as the other pages of the notes: Spectral + Inter. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--ac:light-dark(#1d2bd8,#8f9bff);--ind:light-dark(#0f7a6c,#5fd3c2);--cap:light-dark(#b4560a,#f0a35e);--ci:light-dark(#7a2c86,#d79be0);--ref:light-dark(#c8283f,#ff7a8a);
+--rule:light-dark(#e2e2e8,#262838);--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625);--band:light-dark(rgba(29,43,216,.08),rgba(143,155,255,.14))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:78ch}
+.lede i,.note i,.ro i,.cap i,label i,h2 i,.verdict i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tabs{display:flex;gap:6px}.tabs button{flex:1}.tabs button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 16px}
+.key{display:inline-block;width:22px;height:0;border-top:2.4px solid;vertical-align:middle;margin:0 4px 0 8px}
+aside{display:flex;flex-direction:column;gap:14px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:var(--panel);padding:14px;border-radius:6px}
+.ro div{display:flex;flex-direction:column}
+.ro span{font-size:13px;color:var(--mut)}
+.ro b{font:500 20px/1.2 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .wide{grid-column:1/-1}
+.verdict{font-size:14px;padding:10px 12px;border-radius:6px;background:var(--band)}
+.verdict.bad{background:light-dark(rgba(200,40,63,.10),rgba(255,122,138,.16))}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;accent-color:var(--ac);margin:0}
+input[type=number]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid2 label{flex-direction:column;gap:3px;font-weight:500;font-size:13px}
+.chk{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:400}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:500 14px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);min-width:92px}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:6px 0 2px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:90ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+.note p{margin:0 0 8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}
+
+.learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:26px;border-top:1px solid var(--rule);padding-top:18px}
+.learn h3{font:500 22px/1.2 Spectral,Georgia,serif;margin:0 0 8px}
+.learn p,.learn li{font-size:15px;max-width:72ch}
+.learn ol{padding-left:20px;margin:0}.learn li{margin-bottom:8px}
+.learn li b{font-weight:600}
+.eq{font-family:Spectral,Georgia,serif;font-size:17px;background:var(--panel);padding:8px 12px;border-radius:6px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+details{border:1px solid var(--rule);border-radius:6px;padding:8px 12px;margin:0 0 8px;background:var(--bg)}
+details summary{cursor:pointer;font-weight:500;font-size:15px}
+details[open] summary{margin-bottom:6px}
+details p{margin:4px 0;font-size:14.5px}
+button.mini{min-height:34px;padding:0 10px;font-size:13px}
+.sch{height:150px}
+@media(max-width:900px){.learn{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.duo{grid-template-columns:minmax(0,1fr)}.ro b{font-size:18px}}
+#trec{border-collapse:collapse;font-size:13px;width:100%}#trec th,#trec td{border-bottom:1px solid var(--rule);padding:4px 6px;text-align:right;white-space:nowrap}#trec th{color:var(--mut);font-weight:500}
+input[type=text]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Virtual laboratory 4 — Conducted radio-frequency immunity</h1>
+<p class="lede">An emulated test bench for IEC 61000-4-6, to be used with Worksheet 4 and Section 12.13 of the course notes. A signal generator and a power amplifier drive a coupling and decoupling network (CDN) through a 6 dB attenuator. The network injects a common-mode voltage of 150 kHz – 80 MHz, amplitude modulated at 80 % by 1 kHz, on the cable of a small analog product: a sensor preamplifier with an output band of 10 Hz – 20 kHz. First you calibrate the level with the 150 Ω fixture, then you test the product, find where and why it fails, and design the protection. Nothing is pre-drawn: every reading is computed from the circuit.</p>
+
+<div class="main">
+<div>
+  <div style="overflow-x:auto"><div class="fig sch" style="height:230px;min-width:760px"><svg id="ssch" viewBox="0 0 920 230" preserveAspectRatio="xMidYMid meet" aria-label="The test bench"></svg></div></div>
+  <p class="cap">The bench. In <i>calibration</i> the CDN port is loaded by the fixture of the standard: the 150 Ω-to-50 Ω adapter (100 Ω in series) and the 50 Ω receiver. In <i>test</i> it is loaded by the equipment under test (EUT), which reaches the reference plane through its own capacitance; the auxiliary equipment (AE) side of the EUT is closed by a second CDN with 50 Ω on its port. A current probe on the cable reads the common-mode current. The power meter reads the forward power at the amplifier output.</p>
+  <div class="fig" style="height:330px"><svg id="ssw" aria-label="Result of the last sweep"></svg></div>
+  <p class="cap" id="csw">No sweep yet.</p>
+  <div class="duo">
+    <div><div class="fig" style="height:230px"><svg id="sen" aria-label="Envelope at the amplifier output and output of the EUT"></svg></div>
+    <p class="cap">One period of the 1 kHz modulation, at the present setting.
+    <span class="key" style="border-color:var(--ac)"></span>Envelope at the amplifier output, normalized to its unmodulated value;
+    <span class="key" style="border-top-style:dashed;border-color:var(--ink)"></span>the same envelope without compression;
+    <span class="key" style="border-color:var(--cap)"></span>output of the EUT at 1 kHz (test set-up only), on the right-hand scale.</p></div>
+    <div><div class="fig" style="height:230px"><svg id="scal" aria-label="Calibration table"></svg></div>
+    <p class="cap">The stored calibration: the generator level that gives the chosen test level, frequency by frequency. A test sweep uses these settings. Marked in red: the frequencies where the amplifier was more than 1 dB into compression.</p></div>
+  </div>
+  <h2>Measurement record</h2>
+  <div style="overflow-x:auto"><table id="trec"><thead><tr><th>#</th><th>EUT</th><th>set-up</th><th>f [MHz]</th><th>gen. [dBm]</th><th>AM</th><th>amp.</th><th>receiver [dBµV]</th><th>P<sub>fwd</sub> [W]</th><th>PEP [W]</th><th><i>I<sub>cm</sub></i> [dBµA]</th><th>EUT out [mV]</th><th>protections</th></tr></thead><tbody></tbody></table></div>
+  <div class="btns" style="margin-top:8px"><button id="brec" class="mini">Record this reading</button><button id="bcopy" class="mini">Copy table</button><button id="bclr" class="mini">Clear</button></div>
+</div>
+
+<aside>
+  <div><h2>Equipment under test</h2>
+    <div class="grid2"><label><span>EUT</span><select id="seut"><option value="ref">Reference preamplifier</option><option value="me">My EUT</option></select></label>
+    <label><span>Student number</span><input type="text" id="imat" inputmode="numeric" placeholder="e.g. 285431"></label></div></div>
+  <div><h2>Set-up</h2><div class="tabs"><button id="ucal">Calibration fixture</button><button id="utest">EUT connected</button></div></div>
+  <div><h2>Signal generator</h2>
+    <div class="grid2"><label><span>Frequency [MHz]</span><input type="number" id="ifq" step="any" min="0.15" max="80"></label>
+    <label><span>Level [dBm]</span><input type="number" id="ilev" step="0.1" min="-80" max="20"></label></div>
+    <div class="btns" style="margin-top:6px"><button class="mini" data-d="-1">−1 dB</button><button class="mini" data-d="-0.1">−0.1</button><button class="mini" data-d="0.1">+0.1</button><button class="mini" data-d="1">+1 dB</button></div>
+    <label class="chk"><input type="checkbox" id="crf"> RF on</label>
+    <label class="chk"><input type="checkbox" id="cam"> AM 80 %, 1 kHz</label>
+    <label><span>Amplifier</span><select id="samp" style="width:60%"><option value="a75">75 W, 50 dB</option><option value="a1">1 W, 40 dB</option></select></label></div>
+  <div class="ro">
+    <div><span>Receiver (fixture)</span><b id="r1">–</b></div>
+    <div><span>Forward power</span><b id="r2">–</b></div>
+    <div><span>Peak envelope power</span><b id="r3">–</b></div>
+    <div><span>Current probe <i>I<sub>cm</sub></i></span><b id="r4">–</b></div>
+    <div class="wide"><span>EUT output at 1 kHz (limit 10 mV r.m.s.)</span><b id="r5">–</b></div>
+  </div>
+  <div class="verdict" id="lamp">–</div>
+  <div><h2>Sweep, 150 kHz – 80 MHz, 1 % steps</h2>
+    <div class="grid2"><label><span>Test level <i>U</i><sub>0</sub></span><select id="sU"><option value="1">1 V (120 dBµV)</option><option value="3">3 V (129.5 dBµV)</option><option value="10">10 V (140 dBµV)</option></select></label>
+    <label><span>Dwell [s]</span><input type="number" id="idw" step="0.5" min="0.5" value="0.5"></label></div>
+    <div class="btns" style="margin-top:6px"><button id="bcal" class="mini">Calibrate</button><button id="btest" class="mini">Test sweep</button><button id="bthr" class="mini">Threshold search</button></div>
+    <p class="cap" id="cst">–</p></div>
+  <div><h2>Protections</h2>
+    <label><span>Ferrite on the cable</span><select id="sfer" style="width:55%"><option value="none">none</option><option value="small">small clamp</option><option value="large">large clamp</option></select></label>
+    <label><span>Enclosure</span><select id="senc" style="width:55%"><option value="plastic">plastic</option><option value="metal">metal</option></select></label>
+    <label class="chk"><input type="checkbox" id="cy"> Y capacitors at the connector</label>
+    <div class="grid2"><label><span><i>C<sub>Y</sub></i> [nF]</span><input type="number" id="iCy" step="0.1" min="0.1"></label><label><span>their leads [nH]</span><input type="number" id="iLy" step="1" min="1"></label></div>
+    <label class="chk"><input type="checkbox" id="crc"> RC filter at the op-amp input</label>
+    <div class="grid2"><label><span><i>R<sub>f</sub></i> [Ω]</span><input type="number" id="iRf" step="10" min="10"></label><label><span><i>C<sub>f</sub></i> [pF]</span><input type="number" id="iCf" step="10" min="1"></label>
+    <label><span><i>C<sub>f</sub></i> returned to</span><select id="sgnd"><option value="conn">connector ground</option><option value="amp">op-amp ground</option></select></label>
+    <label><span>Op-amp</span><select id="sop"><option value="gp">general purpose</option><option value="emi">EMI-hardened</option></select></label></div>
+    <p class="cap" id="crcinfo">–</p></div>
+  <div id="teach" style="display:none" class="note"></div>
+</aside>
+</div>
+<div class="note">
+<p><b>What the page computes.</b> The chain is the generator (into 50 Ω), the amplifier with its gain ripple and a soft saturation, the 6 dB attenuator and the CDN, whose coupling also varies with frequency. Calibrating removes these variations. The level <i>U</i><sub>0</sub> is the e.m.f. of the 150 Ω source at the CDN port, r.m.s. of the unmodulated carrier. The fixture reads <i>U</i><sub>0</sub>/6, eq. (12.13.1). The EUT closes the common-mode loop through its own impedance. Part of the common-mode current crosses a common impedance inside the product and reaches the input of an operational amplifier, whose junctions rectify it: the offset produced is proportional to the square of the radio-frequency peak, with the EMI rejection ratio of the op-amp. Because the output is ac-coupled, only the 1 kHz product of the modulation is seen. The criterion is that this product stays below 10 mV r.m.s. (performance criterion A of the product standard for this sensor).</p>
+<p><b>What is not emulated.</b> The cable as a transmission line, the second-order products (at 2 kHz), the noise, the real impedance tolerance of a CDN (here exactly 150 Ω), the time spent at each frequency (the dwell only enters the duration), and the thermal effects of a long test. The EUT is a lumped circuit; the values of the reference EUT and of <i>My EUT</i> are hidden.</p>
+</div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const L10=Math.log10,PI=Math.PI,C0=299792458,MU0=4e-7*Math.PI,EPS0=8.8541878128e-12;
+// ---------- numbers
+const sig=(v,d=3)=>{if(!isFinite(v))return'∞';if(v===0)return'0';const s=Number(v.toPrecision(d));return s.toLocaleString('en',{maximumSignificantDigits:d,useGrouping:false})};
+function eng(v,unit,d=3){if(!isFinite(v))return'∞ '+unit;if(v===0)return'0 '+unit;const a=Math.abs(v);
+  const P=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p'],[1e-15,'f']];
+  for(const[k,p]of P){if(a>=k*0.9995)return sig(v/k,d)+' '+p+unit}return sig(v/1e-15,d)+' f'+unit}
+const fmtF=f=>eng(f,'Hz');
+const dB=x=>20*L10(x);
+// ---------- complex
+const cx=(re,im=0)=>({re,im});
+const cadd=(a,b)=>cx(a.re+b.re,a.im+b.im),csub=(a,b)=>cx(a.re-b.re,a.im-b.im);
+const cmul=(a,b)=>cx(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const cdiv=(a,b)=>{const d=b.re*b.re+b.im*b.im;return cx((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)};
+const cabs=a=>Math.hypot(a.re,a.im),cinv=a=>cdiv(cx(1),a),cpar=(a,b)=>cdiv(cmul(a,b),cadd(a,b));
+const cexp=a=>{const e=Math.exp(a.re);return cx(e*Math.cos(a.im),e*Math.sin(a.im))};
+const csqrt=a=>{const r=cabs(a),t=Math.atan2(a.im,a.re)/2;return cx(Math.sqrt(r)*Math.cos(t),Math.sqrt(r)*Math.sin(t))};
+const cscale=(a,k)=>cx(a.re*k,a.im*k);
+// ---------- SVG plotting
+function svgsize(s){return[s.clientWidth||600,s.clientHeight||300]}
+/* axes(svg, {x:[lo,hi], y:[lo,hi], xlog, ylog, xt:[[v,'lab']], yt:[[v,'lab']], xlab, ylab, ml, mr, mt, mb}) */
+function axes(s,o){const[W,H]=svgsize(s);const ml=o.ml??58,mr=o.mr??12,mt=o.mt??10,mb=o.mb??34,w=W-ml-mr,h=H-mt-mb;
+  const tx=v=>o.xlog?L10(v):v,ty=v=>o.ylog?L10(v):v;
+  const x0=tx(o.x[0]),x1=tx(o.x[1]),y0=ty(o.y[0]),y1=ty(o.y[1]);
+  const X=v=>ml+(tx(v)-x0)/(x1-x0)*w,Y=v=>mt+(y1-ty(v))/(y1-y0)*h;
+  const id='c'+s.id;
+  let g=`<defs><clipPath id="${id}"><rect x="${ml}" y="${mt}" width="${w}" height="${h}"/></clipPath></defs>`;
+  g+=`<rect x="${ml}" y="${mt}" width="${w}" height="${h}" fill="none" stroke="var(--rule)"/>`;
+  (o.xt||[]).forEach(([v,t])=>{const x=X(v);if(x<ml-1||x>ml+w+1)return;g+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+h}" stroke="var(--grid)"/><text x="${x}" y="${mt+h+16}" text-anchor="middle">${t}</text>`});
+  (o.yt||[]).forEach(([v,t])=>{const y=Y(v);if(y<mt-1||y>mt+h+1)return;g+=`<line x1="${ml}" x2="${ml+w}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${ml-6}" y="${y+4}" text-anchor="end">${t}</text>`});
+  if(o.xlab)g+=`<text x="${ml+w}" y="${mt+h+30}" text-anchor="end" class="lab">${o.xlab}</text>`;
+  if(o.ylab)g+=`<text x="${ml+6}" y="${mt+14}" class="lab">${o.ylab}</text>`;
+  return{g,X,Y,ml,mt,w,h,W,H,clip:`clip-path="url(#${id})"`}}
+function path(pts,X,Y){let p='',pen=false;for(const[a,b]of pts){if(!isFinite(b)||!isFinite(a)){pen=false;continue}p+=(pen?'L':'M')+X(a).toFixed(1)+' '+Y(b).toFixed(1);pen=true}return p}
+function logspace(a,b,n){const r=[];for(let k=0;k<n;k++)r.push(10**(L10(a)+(L10(b)-L10(a))*k/(n-1)));return r}
+function decadeTicks(lo,hi,unit){const r=[];for(let e=Math.floor(L10(lo));e<=Math.ceil(L10(hi));e++){const v=10**e;if(v>=lo*0.999&&v<=hi*1.001)r.push([v,eng(v,unit,1).replace(' ',' ')])}return r}
+function linTicks(lo,hi,step,fmt=v=>v){const r=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)r.push([v,fmt(+v.toFixed(10))]);return r}
+function narrow(s){return (s.clientWidth||600)<480}
+// ---------- log slider helpers
+const logSlider=(lo,hi)=>({toV:s=>10**(L10(lo)+(L10(hi)-L10(lo))*s/1000),toS:v=>Math.round((L10(v)-L10(lo))/(L10(hi)-L10(lo))*1000)});
+let _rz;function onResize(fn){addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(fn,80)})}
+
+// Virtual lab 4: conducted RF immunity (IEC 61000-4-6). Pure model, usable from Node.
+(function(root){
+const PI=Math.PI,L10=Math.log10;
+const cx=(re,im=0)=>({re,im}),ca=(a,b)=>cx(a.re+b.re,a.im+b.im),cm=(a,b)=>cx(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const cd=(a,b)=>{const d=b.re*b.re+b.im*b.im;return cx((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)},cabs=a=>Math.hypot(a.re,a.im);
+const cpar=(a,b)=>cd(cm(a,b),ca(a,b));
+// ---- the chain: generator -> amplifier -> 6 dB attenuator -> CDN
+const AMPS={a75:{name:'75 W amplifier',G:50,Psat:48.75},a1:{name:'1 W amplifier',G:40,Psat:30}}; // dB, dBm (saturated output)
+const ampRipple=f=>0.8*Math.sin(2*PI*L10(f/150e3)/1.1);       // dB, smooth, repeatable
+const cdnDB=f=>20*L10(2)-0.25-0.9*Math.pow((L10(f)-5.9)/1.6,2)+0.45*Math.sin(2*PI*L10(f/150e3)/0.7); // U0/Vfwd in dB
+const RAPP=2;
+function ampOut(vin,amp,f){const A=AMPS[amp];const g=Math.pow(10,(A.G+ampRipple(f))/20);const vs=Math.sqrt(Math.pow(10,(A.Psat-30)/10)*50)*Math.SQRT2;// peak
+  const x=g*vin;return x/Math.pow(1+Math.pow(x/vs,2*RAPP),1/(2*RAPP))}
+// envelope of one modulation period (peak values) at the CDN port, open circuit: returns {env:[...], U0} with U0 the r.m.s. of the carrier (unmodulated equivalent)
+const NS=64;
+function chain(st){const f=st.f;const vg=Math.sqrt(Math.pow(10,(st.PdBm-30)/10)*50)*Math.SQRT2;// generator peak into 50 ohm
+  const m=st.am?0.8:0;const k=Math.pow(10,cdnDB(f)/20)*0.5;// 6 dB attenuator, then the CDN
+  const env=[];let pav=0,pk=0;for(let i=0;i<NS;i++){const a=vg*(1+m*Math.cos(2*PI*i/NS));const o=ampOut(a,st.amp,f);env.push(o*k);pav+=o*o/2/50/NS;pk=Math.max(pk,o*o/2/50)}
+  const lin=Math.pow(10,(AMPS[st.amp].G+ampRipple(f))/20)*vg;const oc=ampOut(vg,st.amp,f);
+  return{env,U0:oc*k/Math.SQRT2,Pfwd:pav,PEP:pk,comp:20*L10(lin/oc)}}
+// ---- the calibration fixture: 150 ohm = 100 ohm adapter + 50 ohm receiver: U_mr = U0/6
+function calReading(st){const c=chain(st);const mean=c.env.reduce((a,b)=>a+b,0)/NS;return{dBuV:20*L10(mean/6/Math.SQRT2*1e6),c}}
+// ---- the equipment under test
+const REF={name:'reference preamplifier',Re:8,Le:0.45e-6,Ce:70e-12,Rt:0.03,Lt:3e-9,Ct:6e-9,E10:60,Ga:10,crit:10e-3};
+const FER={none:null,small:{R:150,fk:30e6,C:1e-12},large:{R:350,fk:20e6,C:1.5e-12}};
+function Zfer(f,k){const F=FER[k];if(!F)return cx(0);const w=2*PI*f;const L=F.R/(2*PI*F.fk);// R // L // C, as the ferrite of bench 3
+  const Y=ca(ca(cx(1/F.R),cx(0,-1/(w*L))),cx(0,w*F.C));return cd(cx(1),Y)}
+function emirr(f,E10){return Math.max(5,E10+20*L10(f/10e6))}
+// st: f, U0 envelope from chain; p: EUT parameters; pr: protections {fer, ycap, Cy, Ly, metal, Cenc, rc, Rf, Cf, opamp}
+function eut(f,p,pr){const w=2*PI*f;
+  const Zbb=ca(cx(p.Re,w*p.Le),cx(0,-1/(w*p.Ce)));
+  let Zeut=Zbb,div=cx(1);
+  if(pr.metal&&pr.ycap){const Zeb=ca(cx(0,w*pr.Ly-1/(w*pr.Cy)),cx(0,-1/(w*pr.Cenc)));Zeut=cpar(Zbb,Zeb);div=cd(Zeb,ca(Zbb,Zeb))}
+  const Zloop=ca(ca(cx(150),Zfer(f,pr.fer)),Zeut);
+  const Ycm=cd(cx(1),Zloop);// I_cm per volt of U0
+  const Zt=cpar(cx(p.Rt,w*p.Lt),cx(0,-1/(w*p.Ct)));
+  const beta=pr.rc?(pr.gnd==='conn'?0.01:0.3):0;const H=pr.rc?ca(cd(cx(1),cx(1,w*pr.Rf*pr.Cf)),cx(beta)):cx(1);// the part of the common impedance that lies after the filter capacitor is not filtered
+  const T=cm(cm(cm(Ycm,div),Zt),H);// op-amp input (r.m.s.) per volt of U0
+  const E=emirr(f,p.E10+(pr.opamp==='emi'?30:0));const kap=10*Math.pow(10,-E/20);// dV_os = kap * Vpeak^2
+  return{Ycm,Zeut,Zloop,Zt,H,T,kap,E,Vport:cabs(cd(Zeut,ca(Zeut,ca(cx(150),Zfer(f,pr.fer)))))}}
+// demodulated output: 1 kHz component (r.m.s.) of Ga * kap * vpk(t)^2 over one modulation period
+function demod(env,e,p){const t=cabs(e.T);let re=0,im=0;for(let i=0;i<NS;i++){const v=env[i]*t;const y=p.Ga*e.kap*v*v;re+=y*Math.cos(2*PI*i/NS);im+=y*Math.sin(2*PI*i/NS)}
+  return 2*Math.hypot(re,im)/NS/Math.SQRT2}
+function run(st,p,pr){const c=chain(st);const e=eut(st.f,p,pr);const err=demod(c.env,e,p);
+  return{c,e,err,Icm:c.U0*cabs(e.Ycm),Vport:c.U0*e.Vport,vin:c.U0*cabs(e.T),fail:err>p.crit}}
+// generator setting that gives a target U0 (r.m.s. emf) by bisection on the model; this is what an automatic calibration does
+function levelFor(f,U0,amp){let lo=-80,hi=20;for(let k=0;k<60;k++){const m=(lo+hi)/2;const r=calReading({f,PdBm:m,am:false,amp});const want=20*L10(U0/6*1e6);if(r.dBuV<want)lo=m;else hi=m}return(lo+hi)/2}
+// student EUT from the student number
+function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h}
+function studentEut(n){const s=String(n).replace(/\s+/g,'').replace(/^0+/,'');if(!s)return null;let h=hash('ci'+s);const pick=a=>{const v=a[h%a.length];h=(Math.floor(h/a.length)^hash(String(h)))>>>0;return v};
+  const ft=pick([9,12,15,19,24,30,38,47,58]),Q=pick([5,7,9,12]),Ce=pick([40,55,70,90,120])*1e-12,E10=60,Lt=pick([2,3,4])*1e-9;
+  const Ct=1/(Math.pow(2*PI*ft*1e6,2)*Lt);const Rt=2*PI*ft*1e6*Lt/Q;
+  const p={name:'student EUT '+s,Re:pick([5,8,12]),Le:pick([0.3,0.45,0.6])*1e-6,Ce,Rt,Lt,Ct,E10,Ga:10,crit:10e-3,ft:ft*1e6,Q};
+  // the gain is chosen so that, unprotected, the EUT fails the 10 V test by a margin drawn from the number
+  const target=pick([25,35,50,70])*1e-3;let mx=0;for(let f=150e3;f<=80e6;f*=1.01){const e=eut(f,p,NOPROT);const env=[];for(let i=0;i<NS;i++)env.push(10*Math.SQRT2*(1+0.8*Math.cos(2*PI*i/NS)));mx=Math.max(mx,demod(env,e,p))}
+  p.E10=+(E10+20*L10(mx/target)).toFixed(1);p.target=target;return p}
+const NOPROT={gnd:'conn',fer:'none',ycap:false,Cy:4.7e-9,Ly:10e-9,metal:false,Cenc:300e-12,rc:false,Rf:1000,Cf:1e-9,opamp:'gp'};
+// threshold: the level U0 (r.m.s. e.m.f.) at which the 1 kHz output reaches the criterion, with an ideal source
+function threshold(f,p,pr){const e=eut(f,p,pr);const env=[];for(let i=0;i<NS;i++)env.push(Math.SQRT2*(1+0.8*Math.cos(2*PI*i/NS)));const e1=demod(env,e,p);return Math.sqrt(p.crit/e1)}
+const api={NOPROT,threshold,NS,AMPS,FER,REF,ampRipple,cdnDB,chain,calReading,eut,demod,run,levelFor,studentEut,emirr,Zfer};
+if(typeof module!=='undefined')module.exports=api;else root.CICore=api;
+})(this);
+const C=CICore;
+const S={eut:'ref',mat:'',setup:'cal',f:10e6,P:-30,rf:true,am:false,amp:'a75',U:3,dwell:0.5,
+  pr:{gnd:'conn',fer:'none',ycap:false,Cy:4.7e-9,Ly:10e-9,metal:false,Cenc:300e-12,rc:false,Rf:1000,Cf:1e-9,opamp:'gp'}};
+let CAL=null,SW=null,REC=[];
+const TEACH=false;
+function P(){if(S.eut==='me'){const p=C.studentEut(S.mat);return p||C.REF}return C.REF}
+const db=x=>20*Math.log10(x);
+const fmtW=w=>w>=1?sig(w,3)+' W':w>=1e-3?sig(w*1e3,3)+' mW':sig(w*1e6,3)+' µW';
+const fmtmV=v=>v>=1?sig(v,3)+' V':v>=1e-3?sig(v*1e3,3)+' mV':sig(v*1e6,3)+' µV';
+function now(){const st={f:S.f,PdBm:S.P,am:S.am,amp:S.amp};return st}
+function protLabel(){const p=S.pr,a=[];if(p.fer!=='none')a.push('ferrite '+p.fer);if(p.ycap)a.push(`CY ${sig(p.Cy*1e9,3)} nF/${sig(p.Ly*1e9,3)} nH${p.metal?'':' (plastic)'}`);if(p.rc)a.push(`RC ${p.Rf} Ω/${sig(p.Cf*1e12,3)} pF ${p.gnd==='conn'?'conn.':'op-amp'}`);if(p.opamp==='emi')a.push('EMI op-amp');return a.join(', ')||'none'}
+// ---------------- schematic
+function drawSch(){const s=$('ssch');let g='';const on='var(--ink)',mut='var(--mut)',off='var(--rule)';
+  const W=(x1,y1,x2,y2,c=on,w=1.6)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
+  const T=(x,y,t,a='middle',cl='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${cl}>${t}</text>`;
+  const box=(x,y,w,h,t1,t2,c=on,fill='var(--panel)')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${fill}" stroke="${c}" stroke-width="1.4"/>`+T(x+w/2,y+h/2-3,t1,'middle','class="lab"')+(t2?T(x+w/2,y+h/2+13,t2):'');
+  const yR=200,yS=70;
+  g+=W(10,yR,910,yR,mut,4)+T(460,yR+16,'reference ground plane');
+  g+=box(6,yS-25,124,50,'generator',`${sig(S.f/1e6,4)} MHz, ${sig(S.P,3)} dBm`,S.rf?'var(--ac)':off);
+  g+=W(130,yS,140,yS)+`<path d="M140 ${yS-22} L190 ${yS} L140 ${yS+22} Z" fill="var(--panel)" stroke="${on}" stroke-width="1.4"/>`+T(160,yS+40,C.AMPS[S.amp].name.replace(' amplifier',''));
+  g+=W(190,yS,210,yS)+box(210,yS-18,50,36,'6 dB','')+W(260,yS,280,yS);
+  g+=`<circle cx="300" cy="${yS+34}" r="0"/>`+T(235,yS-26,'power meter');
+  g+=box(280,yS-30,110,150,'CDN','150 Ω');
+  g+=W(390,yS,420,yS)+`<circle cx="420" cy="${yS}" r="3.5" fill="var(--ink)"/>`+T(420,yS-10,'EUT port');
+  if(S.setup==='cal'){g+=box(450,yS-25,130,50,'150/50 Ω adapter','100 Ω in series')+W(420,yS,450,yS)+W(580,yS,610,yS)+box(610,yS-25,120,50,'receiver','50 Ω');
+    g+=W(515,yS+25,515,yR)+W(670,yS+25,670,yR);}
+  else{const pr=S.pr;g+=W(420,yS,630,yS,on,2.6)+T(540,yS-10,'cable');
+    // current probe
+    g+=`<ellipse cx="470" cy="${yS}" rx="8" ry="16" fill="none" stroke="var(--ind)" stroke-width="2"/>`+T(470,yS+34,'current probe');
+    if(pr.fer!=='none')g+=`<rect x="560" y="${yS-12}" width="40" height="24" rx="5" fill="var(--mut)" opacity=".6"/>`+T(580,yS+34,'ferrite');
+    g+=`<rect x="630" y="${yS-40}" width="170" height="110" rx="6" fill="var(--panel)" stroke="${pr.metal?'var(--ink)':'var(--mut)'}" stroke-width="${pr.metal?3:1.4}" ${pr.metal?'':'stroke-dasharray="5 3"'}/>`+T(715,yS-24,`EUT (${pr.metal?'metal':'plastic'})`,'middle','class="lab"');
+    g+=T(715,yS-6,'preamplifier');
+    if(pr.ycap)g+=T(715,yS+12,'Y capacitors','middle');
+    if(pr.rc)g+=T(715,yS+28,`RC ${pr.Rf} Ω, ${sig(pr.Cf*1e12,3)} pF`,'middle');
+    g+=T(715,yS+44,pr.opamp==='emi'?'EMI-hardened op-amp':'general op-amp','middle');
+    g+=`<line x1="715" y1="${yS+70}" x2="715" y2="${yR-10}" stroke="${mut}" stroke-dasharray="3 3"/>`+T(722,yR-30,'stray capacitance','start');
+    g+=W(800,yS,824,yS,on,2)+box(824,yS-20,86,40,'AE','CDN 150 Ω')+W(867,yS+20,867,yR);}
+  g+=W(335,yS+120,335,yR);
+  s.innerHTML=g}
+// ---------------- live readouts
+function readouts(){const p=P();const st=now();const c=C.chain(st);
+  $('r2').textContent=S.rf?fmtW(c.Pfwd):'–';$('r3').textContent=S.rf?fmtW(c.PEP)+(c.comp>1?'  COMP':''):'–';
+  let lamp='',bad=false;
+  if(S.setup==='cal'){$('r1').textContent=S.rf?sig(C.calReading(st).dBuV,4)+' dBµV':'–';$('r4').textContent='–';$('r5').textContent='–';
+    lamp=S.rf?`Fixture connected. ${S.am?'Calibrate with the modulation <b>off</b>: the level is defined on the unmodulated carrier.':'Unmodulated carrier.'}${c.comp>1?` The amplifier is ${sig(c.comp,2)} dB into compression.`:''}`:'RF off.';}
+  else{$('r1').textContent='–';if(!S.rf){$('r4').textContent='–';$('r5').textContent='–';lamp='RF off.'}else{const r=C.run(st,p,S.pr);
+    $('r4').textContent=sig(db(r.Icm*1e6),3)+' dBµA';$('r5').textContent=fmtmV(r.err);bad=r.fail;
+    lamp=`<b>${r.fail?'FAIL':'PASS'}</b> — the 1 kHz output is ${fmtmV(r.err)} r.m.s.${S.am?'':' With the modulation off nothing is demodulated into the 10 Hz – 20 kHz band.'}${c.comp>1?` Amplifier ${sig(c.comp,2)} dB into compression.`:''}`}}
+  $('lamp').innerHTML=lamp;$('lamp').className='verdict'+(bad?' bad':'');
+  const pr=S.pr,fc=1/(2*PI*pr.Rf*pr.Cf),loss=10*Math.log10(1+(20e3/fc)**2),vn=Math.sqrt(4*1.380649e-23*300*pr.Rf*20e3);
+  $('crcinfo').innerHTML=pr.rc?`Corner ${fmtF(fc)}; loss at 20 kHz ${sig(loss,2)} dB (the specification allows 0.5 dB); thermal noise of <i>R<sub>f</sub></i> in 20 kHz ${sig(vn*1e6,2)} µV (the specification allows 1 µV).`:'No input filter.';
+  drawEnv(c,p);drawSch();
+  if(TEACH){const q=P();$('teach').style.display='';$('teach').innerHTML='<b>#teacher</b> '+Object.entries(q).map(([k,v])=>`${k} = ${typeof v==='number'?sig(v,4):v}`).join(', ')}}
+function drawEnv(c,p){const s=$('sen');const N=C.NS;const lin=c.env[0]/(1.8)*1;// unmodulated value = env at the trough/peak ratio
+  const ref=C.chain({...now(),am:false}).env[0];const a=axes(s,{x:[0,1],y:[0,2],xt:linTicks(0,1,0.25,v=>v+' ms'),yt:linTicks(0,2,0.5,v=>v),ml:40,mr:52});let g=a.g+`<g ${a.clip}>`;
+  if(S.rf){const m=S.am?0.8:0;const pi=[],pl=[];for(let i=0;i<=N;i++){const t=i/N;pi.push([t,c.env[i%N]/ref]);pl.push([t,1+m*Math.cos(2*PI*t)])}
+    g+=`<path d="${path(pl,a.X,a.Y)}" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="5 4"/><path d="${path(pi,a.X,a.Y)}" fill="none" stroke="var(--ac)" stroke-width="2.2"/>`;
+    if(S.setup==='test'){const r=C.run(now(),p,S.pr);const A=r.err*Math.SQRT2;const top=Math.max(A*1.2,0.02);const yo=pt=>a.mt+a.h/2-pt/top*a.h/2;const po=[];for(let i=0;i<=200;i++){const t=i/200;po.push([t,A*Math.cos(2*PI*t)])}
+      g+=`<path d="${po.map(([t,v],i)=>(i?'L':'M')+a.X(t).toFixed(1)+' '+yo(v).toFixed(1)).join('')}" fill="none" stroke="var(--cap)" stroke-width="2"/>`;
+      g+=`</g><text x="${a.ml+a.w+4}" y="${a.mt+10}" fill="var(--cap)">${fmtmV(top)}</text><text x="${a.ml+a.w+4}" y="${a.mt+a.h}" fill="var(--cap)">−${fmtmV(top)}</text>`;s.innerHTML=g;return}}
+  s.innerHTML=g+'</g>'}
+// ---------------- sweeps
+const FREQ=(()=>{const r=[];for(let f=150e3;f<=80e6*1.0000001;f*=1.01)r.push(f);return r})();
+function calibrate(){const U=S.U,amp=S.amp;const rows=FREQ.map(f=>{const P=C.levelFor(f,U,amp);const c=C.chain({f,PdBm:P,am:false,amp});return{f,P,comp:c.comp,ok:Math.abs(c.U0-U)/U<0.02}});
+  CAL={U,amp,rows};drawCal();$('cst').innerHTML=`Calibration stored for ${U} V with the ${C.AMPS[amp].name}: ${rows.length} frequencies.${rows.some(r=>!r.ok)?' <b>The level could not be reached at '+rows.filter(r=>!r.ok).length+' frequencies</b>: the amplifier is saturated.':''}`}
+function testSweep(){if(!CAL){$('cst').textContent='Calibrate first: the test uses the stored generator settings.';return}
+  if(CAL.amp!==S.amp){$('cst').textContent='The calibration was made with the other amplifier: calibrate again.';return}
+  const p=P();const pts=CAL.rows.map(r=>{const x=C.run({f:r.f,PdBm:r.P,am:true,amp:CAL.amp},p,S.pr);return[r.f,x.err,x.Icm]});
+  SW={kind:'test',U:CAL.U,pts,crit:p.crit,eut:p.name,prot:protLabel()};drawSweep();
+  const fails=pts.filter(x=>x[1]>p.crit);const mx=pts.reduce((a,b)=>b[1]>a[1]?b:a);
+  const dur=pts.length*S.dwell;$('cst').innerHTML=`Test at ${CAL.U} V, AM on: ${pts.length} steps, which at ${S.dwell} s each take at least ${dur>=60?Math.floor(dur/60)+' min '+Math.round(dur%60)+' s':sig(dur,3)+' s'}. ${fails.length?`<b>${fails.length} failures</b>, from ${fmtF(fails[0][0])} to ${fmtF(fails[fails.length-1][0])}`:'No failure'}; largest output ${fmtmV(mx[1])} at ${fmtF(mx[0])}.`}
+function thrSweep(){const p=P();const pts=FREQ.map(f=>[f,C.threshold(f,p,S.pr)]);SW={kind:'thr',pts,eut:p.name,prot:protLabel()};drawSweep();const mn=pts.reduce((a,b)=>b[1]<a[1]?b:a);
+  $('cst').innerHTML=`Threshold search: lowest threshold ${sig(mn[1],3)} V (${sig(db(mn[1]*1e6),4)} dBµV) at ${fmtF(mn[0])}.`}
+function drawSweep(){const s=$('ssw');if(!SW){s.innerHTML='';return}let a,g;
+  if(SW.kind==='test'){const lo=1e-9,hi=10;a=axes(s,{x:[150e3,80e6],y:[lo,hi],xlog:true,ylog:true,xt:decadeTicks(150e3,80e6,'Hz').concat([[150e3,'150 kHz'],[80e6,'80 MHz']]),yt:[[1e-9,'1 nV'],[1e-8,'10 nV'],[1e-7,'100 nV'],[1e-6,'1 µV'],[1e-5,'10 µV'],[1e-4,'100 µV'],[1e-3,'1 mV'],[1e-2,'10 mV'],[1e-1,'100 mV'],[1,'1 V'],[10,'10 V']],ml:58});
+    g=a.g+`<g ${a.clip}><line x1="${a.ml}" x2="${a.ml+a.w}" y1="${a.Y(SW.crit)}" y2="${a.Y(SW.crit)}" stroke="var(--ref)" stroke-dasharray="6 4"/>`;
+    g+=`<path d="${path(SW.pts.map(x=>[x[0],Math.max(x[1],lo)]),a.X,a.Y)}" fill="none" stroke="var(--ac)" stroke-width="2.2"/>`;
+    for(const x of SW.pts)if(x[1]>SW.crit)g+=`<circle cx="${a.X(x[0])}" cy="${a.Y(x[1])}" r="2.4" fill="var(--ref)"/>`;
+    $('csw').innerHTML=`Test sweep at ${SW.U} V (${SW.eut}; protections: ${SW.prot}): output of the EUT at 1 kHz, r.m.s., against the frequency of the carrier. Red dashed: the 10 mV criterion; red dots: failures.`}
+  else{a=axes(s,{x:[150e3,80e6],y:[0.1,1000],xlog:true,ylog:true,xt:decadeTicks(150e3,80e6,'Hz').concat([[150e3,'150 kHz'],[80e6,'80 MHz']]),yt:[[0.1,'0.1 V'],[1,'1 V'],[10,'10 V'],[100,'100 V'],[1000,'1 kV']],ml:58});
+    g=a.g+`<g ${a.clip}>`;for(const U of [1,3,10])g+=`<line x1="${a.ml}" x2="${a.ml+a.w}" y1="${a.Y(U)}" y2="${a.Y(U)}" stroke="var(--mut)" stroke-dasharray="1.5 3"/><text x="${a.ml+4}" y="${a.Y(U)-4}">${U} V</text>`;
+    g+=`<path d="${path(SW.pts.map(x=>[x[0],Math.min(x[1],2000)]),a.X,a.Y)}" fill="none" stroke="var(--cap)" stroke-width="2.2"/>`;
+    $('csw').innerHTML=`Threshold search (${SW.eut}; protections: ${SW.prot}): the level <i>U</i><sub>0</sub> at which the 1 kHz output reaches 10 mV, with AM 80 % and an ideal source. The equipment fails wherever the curve is below the test level.`}
+  s.innerHTML=g+'</g>'}
+function drawCal(){const s=$('scal');if(!CAL){s.innerHTML='';return}const v=CAL.rows.map(r=>r.P);const lo=Math.floor(Math.min(...v))-1,hi=Math.ceil(Math.max(...v))+1;
+  const a=axes(s,{x:[150e3,80e6],y:[lo,hi],xlog:true,xt:decadeTicks(150e3,80e6,'Hz'),yt:linTicks(lo,hi,hi-lo>8?2:1,v=>v+' dBm'),ml:64});let g=a.g+`<g ${a.clip}>`;
+  g+=`<path d="${path(CAL.rows.map(r=>[r.f,r.P]),a.X,a.Y)}" fill="none" stroke="var(--ind)" stroke-width="2"/>`;for(const r of CAL.rows)if(r.comp>1)g+=`<circle cx="${a.X(r.f)}" cy="${a.Y(r.P)}" r="2.4" fill="var(--ref)"/>`;
+  s.innerHTML=g+'</g>'+`<text x="${a.ml+6}" y="${a.mt+14}" class="lab">${CAL.U} V, ${C.AMPS[CAL.amp].name}</text>`}
+// ---------------- record
+function record(){const p=P(),st=now(),c=C.chain(st);let rcv='–',icm='–',out='–';
+  if(S.rf){if(S.setup==='cal')rcv=sig(C.calReading(st).dBuV,4);else{const r=C.run(st,p,S.pr);icm=sig(db(r.Icm*1e6),4);out=sig(r.err*1e3,3)}}
+  REC.push([REC.length+1,S.eut==='me'?'mine':'ref.',S.setup==='cal'?'fixture':'EUT',sig(S.f/1e6,5),sig(S.P,4),S.am?'on':'off',S.amp==='a75'?'75 W':'1 W',rcv,S.rf?sig(c.Pfwd,3):'–',S.rf?sig(c.PEP,3):'–',icm,out,S.setup==='cal'?'–':protLabel()]);drawRec()}
+function drawRec(){$('trec').querySelector('tbody').innerHTML=REC.map(r=>'<tr>'+r.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')}
+// ---------------- controls
+function sync(){$('seut').value=S.eut;$('imat').value=S.mat;$('ucal').classList.toggle('on',S.setup==='cal');$('utest').classList.toggle('on',S.setup==='test');
+  $('ifq').value=+(S.f/1e6).toPrecision(6);$('ilev').value=+S.P.toFixed(2);$('crf').checked=S.rf;$('cam').checked=S.am;$('samp').value=S.amp;$('sU').value=S.U;
+  const p=S.pr;$('sfer').value=p.fer;$('senc').value=p.metal?'metal':'plastic';$('cy').checked=p.ycap;$('iCy').value=+(p.Cy*1e9).toPrecision(4);$('iLy').value=+(p.Ly*1e9).toPrecision(4);
+  $('crc').checked=p.rc;$('iRf').value=p.Rf;$('iCf').value=+(p.Cf*1e12).toPrecision(4);$('sgnd').value=p.gnd;$('sop').value=p.opamp}
+function upd(){readouts()}
+function bind(){
+  $('seut').onchange=e=>{S.eut=e.target.value;SW=null;drawSweep();$('csw').textContent='No sweep yet.';upd()};$('imat').onchange=e=>{S.mat=e.target.value.trim();SW=null;drawSweep();upd()};
+  $('ucal').onclick=()=>{S.setup='cal';sync();upd()};$('utest').onclick=()=>{S.setup='test';sync();upd()};
+  $('ifq').onchange=e=>{let v=+e.target.value;if(v>0){S.f=Math.min(80e6,Math.max(150e3,v*1e6));sync();upd()}};
+  $('ilev').onchange=e=>{const v=+e.target.value;if(isFinite(v)){S.P=Math.min(20,Math.max(-80,v));sync();upd()}};
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.P=Math.min(20,Math.max(-80,+(S.P+ +b.dataset.d).toFixed(2)));sync();upd()});
+  $('crf').onchange=e=>{S.rf=e.target.checked;upd()};$('cam').onchange=e=>{S.am=e.target.checked;upd()};$('samp').onchange=e=>{S.amp=e.target.value;upd()};
+  $('sU').onchange=e=>{S.U=+e.target.value};$('idw').onchange=e=>{const v=+e.target.value;if(v>0)S.dwell=v};
+  $('bcal').onclick=()=>{calibrate()};$('btest').onclick=()=>{testSweep()};$('bthr').onclick=()=>{thrSweep()};
+  const pr=S.pr;$('sfer').onchange=e=>{pr.fer=e.target.value;upd()};$('senc').onchange=e=>{pr.metal=e.target.value==='metal';upd()};$('cy').onchange=e=>{pr.ycap=e.target.checked;upd()};
+  $('iCy').onchange=e=>{const v=+e.target.value;if(v>0){pr.Cy=v*1e-9;upd()}};$('iLy').onchange=e=>{const v=+e.target.value;if(v>0){pr.Ly=v*1e-9;upd()}};
+  $('crc').onchange=e=>{pr.rc=e.target.checked;upd()};$('iRf').onchange=e=>{const v=+e.target.value;if(v>0){pr.Rf=v;upd()}};$('iCf').onchange=e=>{const v=+e.target.value;if(v>0){pr.Cf=v*1e-12;upd()}};
+  $('sgnd').onchange=e=>{pr.gnd=e.target.value;upd()};$('sop').onchange=e=>{pr.opamp=e.target.value;upd()};
+  $('brec').onclick=record;$('bclr').onclick=()=>{REC=[];drawRec()};
+  $('bcopy').onclick=()=>{const h=[...document.querySelectorAll('#trec th')].map(x=>x.textContent).join('\t');const t=h+'\n'+REC.map(r=>r.join('\t')).join('\n');try{navigator.clipboard.writeText(t)}catch(e){}};}
+bind();sync();upd();onResize(()=>{readouts();drawSweep();drawCal()});
+
+</script>
+</body>
+</html>

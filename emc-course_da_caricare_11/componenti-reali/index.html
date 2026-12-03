@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real components against frequency</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same voice and type as the other pages of the notes: Spectral + Inter, white and ink,
+   ultramarine for the exact line, ink dashed for the low-frequency model of Chapter 7. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--ac:light-dark(#1d2bd8,#8f9bff);--ind:light-dark(#0f7a6c,#5fd3c2);--cap:light-dark(#b4560a,#f0a35e);--ci:light-dark(#7a2c86,#d79be0);--ref:light-dark(#c8283f,#ff7a8a);
+--rule:light-dark(#e2e2e8,#262838);--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625);--band:light-dark(rgba(29,43,216,.08),rgba(143,155,255,.14))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:78ch}
+.lede i,.note i,.ro i,.cap i,label i,h2 i,.verdict i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#fc{height:150px}#fz{height:clamp(280px,38vh,380px)}#fp{height:150px}#ff{height:260px}.tabs{display:flex;gap:6px}.tabs button{flex:1}.tabs button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 16px}
+.key{display:inline-block;width:22px;height:0;border-top:2.4px solid;vertical-align:middle;margin:0 4px 0 8px}
+aside{display:flex;flex-direction:column;gap:14px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:var(--panel);padding:14px;border-radius:6px}
+.ro div{display:flex;flex-direction:column}
+.ro span{font-size:13px;color:var(--mut)}
+.ro b{font:500 20px/1.2 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .wide{grid-column:1/-1}
+.verdict{font-size:14px;padding:10px 12px;border-radius:6px;background:var(--band)}
+.verdict.bad{background:light-dark(rgba(200,40,63,.10),rgba(255,122,138,.16))}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;accent-color:var(--ac);margin:0}
+input[type=number]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid2 label{flex-direction:column;gap:3px;font-weight:500;font-size:13px}
+.chk{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:400}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:500 14px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);min-width:92px}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:6px 0 2px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:90ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+.note p{margin:0 0 8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){#fz{height:300px}.duo{grid-template-columns:minmax(0,1fr)}.ro b{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Real components against frequency</h1>
+<p class="lede">Companion to Chapter 3, <i>Non-Ideal Behavior of Components</i>. A resistor, a capacitor and an inductor are what their name says only over a band of frequencies: outside it the parasitic inductance of the leads and the capacitance between terminals or turns take over, and past its self-resonance a capacitor is an inductor and an inductor a capacitor. Choose the component and its parasitics, and see where it stops doing its job, as an impedance and as a filter.</p>
+
+<div class="main">
+<div>
+  <div class="fig" id="fc"><svg id="sc" aria-label="Equivalent circuit"></svg></div>
+  <p class="cap" id="capc">–</p>
+  <div class="fig" id="fz"><svg id="sz" aria-label="Magnitude of the impedance"></svg></div>
+  <div class="fig" id="fp"><svg id="sp" aria-label="Phase of the impedance"></svg></div>
+  <div class="btns" style="margin-top:6px"><button class="pri" id="bplay">Sweep</button>
+    <input type="range" id="if" min="0" max="1000" style="flex:1;min-width:140px" aria-label="Frequency"><output id="of" style="min-width:76px;text-align:right;font-variant-numeric:tabular-nums"></output></div>
+  <p class="cap">Magnitude and phase of the impedance:
+  <span class="key" style="border-color:var(--ac)"></span>real component
+  <span class="key" style="border-top-style:dashed;border-color:var(--ink)"></span>ideal one. The dotted vertical lines are the corner and self-resonant frequencies of the chapter.</p>
+  <div class="fig" id="ff"><svg id="sf" aria-label="Attenuation as a filter"></svg></div>
+  <p class="cap" id="capf">–</p>
+</div>
+
+<aside>
+  <div class="tabs" role="group" aria-label="Component"><button id="tR">Resistor</button><button id="tC">Capacitor</button><button id="tL">Inductor</button></div>
+  <div class="ro">
+    <div><span>|<i>Z</i>| at <i>f</i></span><b id="oZ">–</b></div>
+    <div><span>Phase</span><b id="oPh">–</b></div>
+    <div><span id="lK1">–</span><b id="oK1">–</b></div>
+    <div><span id="lK2">–</span><b id="oK2">–</b></div>
+    <div><span id="lAi">Attenuation, ideal</span><b id="oAi">–</b></div>
+    <div><span id="lAr">Attenuation, real</span><b id="oAr">–</b></div>
+  </div>
+  <div class="verdict" id="oVer">–</div>
+
+  <div><h2>Case</h2><select id="spre" aria-label="Case"></select></div>
+  <div><h2>Component</h2><div class="grid2" id="gpar"></div></div>
+  <div><h2>Leads</h2>
+    <div class="grid2"><label><span>Length <i>ℓ</i> [mm]</span><input type="number" id="ll" step="1" min="0"></label>
+    <label><span>Radius <i>r</i><sub>0</sub> [mm]</span><input type="number" id="lr" step="0.01" min="0.01"></label>
+    <label><span>Spacing <i>d</i> [mm]</span><input type="number" id="ld" step="0.5" min="0.1"></label>
+    <label><span>gives <i>L<sub>t</sub></i>, <i>C<sub>t</sub></i></span><output id="olc" style="padding:8px 0"></output></label></div>
+    <p class="cap" style="margin:4px 0 0">From (3.1.1): <i>L<sub>t</sub></i> = (<i>μ</i><sub>0</sub>/π)<i>ℓ</i> ln(<i>d</i>/<i>r</i><sub>0</sub>), <i>C<sub>t</sub></i> = π<i>ε</i><sub>0</sub><i>ℓ</i>/ln(<i>d</i>/<i>r</i><sub>0</sub>). Changing the leads overwrites the parasitic inductance; length 0 means a surface-mount part, whose ESL is entered directly.</p></div>
+  <div id="dfilt"><h2>Circuit for the filter</h2>
+    <div class="grid2"><label><span>Source <i>Z<sub>s</sub></i> [Ω]</span><input type="number" id="iRs" step="1" min="0.01"></label>
+    <label><span>Load <i>Z<sub>load</sub></i> [Ω]</span><input type="number" id="iRL" step="1" min="0.01"></label></div></div>
+</aside>
+</div>
+
+<div class="note">
+<p><b>What to try.</b> The 100 kΩ resistor of Fig. 3.5 is a resistor only up to about 1.3 MHz, where its parasitic capacitance takes over; put 100 Ω on the same leads and it stays a resistor up to the self-resonance of the leads, about 1.2 GHz. The 470 pF capacitor of Fig. 3.11 resonates at 62 MHz and is an inductor above. In the exercise at the end of the chapter, the 377 pF that would give 25 dB at 300 MHz if they were ideal give 3.8 dB on 1 cm leads, while 23.5 pF, which resonate exactly at 300 MHz, give more than 40 dB: the right capacitor is the one whose self-resonance is where the disturbance is, not the largest one. An inductor does the opposite: past its self-resonance its turn-to-turn capacitance short-circuits it.</p>
+<p><b>The model.</b> The equivalent circuits of Sections 3.1–3.3: for the resistor <i>R</i> in parallel with <i>C<sub>e</sub></i> = <i>C<sub>p</sub></i> + <i>C<sub>t</sub></i>, in series with the lead inductance <i>L<sub>t</sub></i>, eq. (3.1.2); for the capacitor <i>C</i> in series with its ESR <i>R<sub>s</sub></i> and its ESL <i>L<sub>t</sub></i>, eq. (3.2.3); for the inductor <i>L</i> with its winding resistance <i>R<sub>w</sub></i>, in parallel with the turn-to-turn capacitance <i>C<sub>p</sub></i>. The filter is the circuit of Figs. 3.12 and 3.16: the capacitor is placed in parallel with the load, the inductor in series, and the attenuation is the ratio of the load voltage without and with the component. Losses in the dielectric, skin effect in the leads and the dependence of the capacitance of ceramic capacitors on voltage and temperature are left out.</p>
+</div>
+</div>
+<script>
+"use strict";
+const MU0=4e-7*Math.PI, EPS0=8.8541878128e-12;
+const C_=(a,b=0)=>[a,b], cadd=(a,b)=>[a[0]+b[0],a[1]+b[1]], cmul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
+const cdiv=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]};
+const cinv=a=>cdiv([1,0],a), par=(a,b)=>cdiv(cmul(a,b),cadd(a,b));
+function leads(l,r0,d){if(l<=0)return{Lt:0,Ct:0};const g=Math.log(d/r0);return{Lt:MU0/Math.PI*l*g,Ct:Math.PI*EPS0*l/g}}
+// equivalent impedances of the chapter: (eq:ZeR) R || Ce in series with Lt; (eq:ZC) Rs + j(wLt - 1/wC); (eq:ZeL) (Rw + jwL) || Cp
+function Z(comp,P,f){const w=2*Math.PI*f;
+  if(comp==='R'){const Ce=P.Cp+P.Ct;const zr=Ce>0?cdiv([P.R,0],[1,w*P.R*Ce]):[P.R,0];return cadd(zr,[0,w*P.Lt])}
+  if(comp==='C'){return[P.Rs,w*P.Lt-1/(w*P.C)]}
+  const zl=[P.Rw,w*P.L];return P.Cp>0?par(zl,[0,-1/(w*P.Cp)]):zl}
+function Zideal(comp,P,f){const w=2*Math.PI*f;return comp==='R'?[P.R,0]:comp==='C'?[0,-1/(w*P.C)]:[0,w*P.L]}
+// attenuation (insertion loss) in a source Rs / load RL circuit: shunt for R and C, series for L
+function att(comp,z,F){if(comp==='L'){const s=F.Rs+F.RL;return 20*Math.log10(Math.hypot(1+z[0]/s,z[1]/s))}
+  const p=F.Rs*F.RL/(F.Rs+F.RL),q=cdiv([p,0],z);return 20*Math.log10(Math.hypot(1+q[0],q[1]))}
+
+
+const $=id=>document.getElementById(id);
+const L10=Math.log10;
+const sig=(v,d=3)=>{if(!isFinite(v))return'∞';const s=Number(v.toPrecision(d));return s.toLocaleString('en',{maximumSignificantDigits:d})};
+const fmtF=f=>!isFinite(f)?'—':f>=1e9?sig(f/1e9)+' GHz':f>=1e6?sig(f/1e6)+' MHz':f>=1e3?sig(f/1e3)+' kHz':sig(f)+' Hz';
+const fmtOhm=z=>z>=1e6?sig(z/1e6)+' MΩ':z>=1e3?sig(z/1e3)+' kΩ':z>=1?sig(z)+' Ω':z>=1e-3?sig(z*1e3)+' mΩ':sig(z*1e6)+' µΩ';
+const FMIN=2,FMAX=10,s2f=s=>10**(FMIN+(FMAX-FMIN)*s/1000),f2s=f=>Math.round((L10(f)-FMIN)/(FMAX-FMIN)*1000);
+const lead=(l,r,d)=>({ll:l,lr:r,ld:d});
+const PRE={
+ R:{fig:{name:'Fig. 3.5: 100 kΩ on 1 cm leads',P:{R:1e5,Cp:1.12e-12},...lead(10,0.24,8),f:1e6},
+    low:{name:'The same leads with 100 Ω',P:{R:100,Cp:1.12e-12},...lead(10,0.24,8),f:100e6},
+    smd:{name:'A 0603 surface-mount 10 kΩ',P:{R:1e4,Cp:0.05e-12,Lt:0.5e-9},...lead(0,0.24,8),f:100e6}},
+ C:{fig:{name:'Fig. 3.11: 470 pF, ESL 14 nH',P:{C:470e-12,Rs:0.8e-3,Lt:14e-9},...lead(0,0.25,5),f:62e6},
+    dec:{name:'Exercise: 100 nF decoupling, ESL 1.5 nH',P:{C:100e-9,Rs:0.02,Lt:1.5e-9},...lead(0,0.25,5),f:13e6},
+    x5r:{name:'Exercise: 10 µF X5R that becomes 3 µF',P:{C:3e-6,Rs:0.005,Lt:1e-9},...lead(0,0.25,5),f:5e5},
+    big:{name:'Exercise 8: 377 pF on 1 cm leads at 300 MHz',P:{C:377e-12,Rs:0.1},...lead(10,0.25,5),f:300e6},
+    right:{name:'Exercise 8: 23.5 pF on the same leads',P:{C:23.5e-12,Rs:0.1},...lead(10,0.25,5),f:300e6}},
+ L:{fig:{name:'Fig. 3.14: 1.2 µH, Cp 1.7 pF',P:{L:1.2e-6,Rw:1e-3,Cp:1.7e-12},...lead(0,0.25,5),f:111e6},
+    ex10:{name:'Exercise: 10 µH, 0.5 Ω, 5 pF',P:{L:10e-6,Rw:0.5,Cp:5e-12},...lead(0,0.25,5),f:200e6},
+    filt:{name:'Exercise: 5.28 µH in series, 3 pF, 50 Ω / 50 Ω',P:{L:5.28e-6,Rw:0,Cp:3e-12},...lead(0,0.25,5),f:100e6}}};
+// parameter fields: [key, label, unit scale, unit text]
+const FIELDS={R:[['R','<i>R</i>',1,'Ω'],['Cp','Parasitic <i>C<sub>p</sub></i>',1e-12,'pF'],['Lt','Lead inductance <i>L<sub>t</sub></i>',1e-9,'nH'],['Ct','Lead capacitance <i>C<sub>t</sub></i>',1e-12,'pF']],
+  C:[['C','<i>C</i>',1e-9,'nF'],['Rs','ESR <i>R<sub>s</sub></i>',1e-3,'mΩ'],['Lt','ESL <i>L<sub>t</sub></i>',1e-9,'nH']],
+  L:[['L','<i>L</i>',1e-6,'µH'],['Rw','Winding <i>R<sub>w</sub></i>',1e-3,'mΩ'],['Cp','Turn-to-turn <i>C<sub>p</sub></i>',1e-12,'pF']]};
+let comp='C',S,F={Rs:50,RL:50},playing=false,last=null;
+function applyLeads(){if(S.ll>0){const q=leads(S.ll*1e-3,S.lr*1e-3,S.ld*1e-3);S.P.Lt=q.Lt;if(comp==='R')S.P.Ct=q.Ct;
+  $('olc').textContent=`${sig(q.Lt*1e9)} nH, ${sig(q.Ct*1e12)} pF`}else $('olc').textContent='—';
+  if(comp==='R'&&S.P.Ct===undefined)S.P.Ct=0;if(comp==='R'&&S.P.Lt===undefined)S.P.Lt=0;}
+function corners(){const P=S.P;
+  if(comp==='R'){const Ce=P.Cp+P.Ct;return[['f₁ = 1/2πRCₑ',1/(2*Math.PI*P.R*Ce)],['f₂ = 1/2π√(LₜCₑ)',P.Lt>0?1/(2*Math.PI*Math.sqrt(P.Lt*Ce)):Infinity]]}
+  if(comp==='C')return[['self-resonance f₀',P.Lt>0?1/(2*Math.PI*Math.sqrt(P.Lt*P.C)):Infinity],['ESR',null]];
+  return[['R_w/2πL',P.Rw>0?P.Rw/(2*Math.PI*P.L):0],['self-resonance',P.Cp>0?1/(2*Math.PI*Math.sqrt(P.L*P.Cp)):Infinity]]}
+let curve=[];
+function compute(){curve=[];for(let i=0;i<=600;i++){const f=10**(FMIN+(FMAX-FMIN)*i/600);const z=Z(comp,S.P,f),zi=Zideal(comp,S.P,f);curve.push([f,z,zi,comp==='R'?20*L10(Math.hypot(z[0],z[1])/S.P.R):att(comp,z,F),comp==='R'?0:att(comp,zi,F)])}}
+const mag=z=>Math.hypot(z[0],z[1]),phs=z=>Math.atan2(z[1],z[0])*180/Math.PI;
+function axes(s,ylo,yhi,lab,logy){const W=s.clientWidth,H=s.clientHeight,ml=56,mr=12,mt=8,mb=26,w=W-ml-mr,h=H-mt-mb;
+  const X=f=>ml+(L10(f)-FMIN)/(FMAX-FMIN)*w,Y=v=>mt+(yhi-(logy?L10(Math.max(v,10**(ylo-1))):v))/(yhi-ylo)*h;
+  let g=`<clipPath id="c${s.id}"><rect x="${ml}" y="${mt}" width="${w}" height="${h}"/></clipPath><rect x="${ml}" y="${mt}" width="${w}" height="${h}" fill="none" stroke="var(--rule)"/>`;
+  const fl=['100 Hz','1 kHz','10 kHz','100 kHz','1 MHz','10 MHz','100 MHz','1 GHz','10 GHz'];
+  for(let e=FMIN;e<=FMAX;e++){g+=`<line x1="${X(10**e)}" x2="${X(10**e)}" y1="${mt}" y2="${mt+h}" stroke="var(--grid)"/>`;if(w>480||e%2===0)g+=`<text x="${X(10**e)}" y="${mt+h+16}" text-anchor="middle">${fl[e-FMIN]}</text>`}
+  lab.forEach(([v,t])=>g+=`<line x1="${ml}" x2="${ml+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${ml-5}" y="${Y(v)+4}" text-anchor="end">${t}</text>`);
+  return{g,X,Y,ml,mt,w,h}}
+function vlines(a){let g='';corners().forEach(([n,f])=>{if(f&&isFinite(f)&&f>10**FMIN&&f<10**FMAX)g+=`<line x1="${a.X(f)}" x2="${a.X(f)}" y1="${a.mt}" y2="${a.mt+a.h}" stroke="var(--mut)" stroke-dasharray="1.5 3"/>`});
+  g+=`<line x1="${a.X(S.f)}" x2="${a.X(S.f)}" y1="${a.mt}" y2="${a.mt+a.h}" stroke="var(--ac)" opacity=".5"/>`;return g}
+const P2=(a,fn)=>'M'+curve.map(c=>a.X(c[0]).toFixed(1)+' '+a.Y(fn(c)).toFixed(1)).join('L');
+function drawZ(){
+  let lo=Infinity,hi=-Infinity;curve.forEach(c=>{[mag(c[1]),mag(c[2])].forEach(v=>{if(v>0){lo=Math.min(lo,v);hi=Math.max(hi,v)}})});
+  const ylo=Math.max(-6,Math.floor(L10(lo))),yhi=Math.min(12,Math.ceil(L10(hi)));
+  const labs=[];const st=yhi-ylo>8?2:1;for(let e=ylo;e<=yhi;e+=st)labs.push([10**e,fmtOhm(10**e)]);
+  const s=$('sz'),a=axes(s,ylo,yhi,labs,true);let g=a.g+vlines(a)+`<g clip-path="url(#csz)">`;
+  g+=`<path d="${P2(a,c=>mag(c[2]))}" fill="none" stroke="var(--ink)" stroke-dasharray="6 4" stroke-width="1.4"/>`;
+  g+=`<path d="${P2(a,c=>mag(c[1]))}" fill="none" stroke="var(--ac)" stroke-width="2.4"/></g>`;
+  const z=Z(comp,S.P,S.f);g+=`<circle cx="${a.X(S.f)}" cy="${a.Y(mag(z))}" r="4.5" fill="var(--ac)"/>`;
+  corners().forEach(([n,f])=>{if(f&&isFinite(f)&&f>10**FMIN&&f<10**FMAX)g+=`<text x="${a.X(f)+4}" y="${a.mt+14}">${n.split(' =')[0]}</text>`});
+  s.innerHTML=g;
+  const sp=$('sp'),b=axes(sp,-100,100,[[-90,'−90°'],[0,'0°'],[90,'+90°']],false);let h=b.g+vlines(b)+`<g clip-path="url(#csp)">`;
+  h+=`<path d="${P2(b,c=>phs(c[2]))}" fill="none" stroke="var(--ink)" stroke-dasharray="6 4" stroke-width="1.4"/><path d="${P2(b,c=>phs(c[1]))}" fill="none" stroke="var(--ac)" stroke-width="2.2"/></g>`;
+  sp.innerHTML=h;
+}
+function drawF(){
+  let hi=0,lo=0;curve.forEach(c=>{hi=Math.max(hi,c[3],c[4]);lo=Math.min(lo,c[3])});hi=Math.min(120,Math.max(20,Math.ceil(hi/20)*20));lo=comp==='R'?Math.max(-120,Math.floor(lo/20)*20):-2;
+  const labs=[];for(let v=Math.ceil(lo/20)*20;v<=hi;v+=20)labs.push([v,(v>0&&comp==='R'?'+':'')+v+' dB']);
+  const s=$('sf'),a=axes(s,lo,hi,labs,false);let g=a.g+vlines(a)+`<g clip-path="url(#csf)">`;
+  g+=`<path d="${P2(a,c=>c[4])}" fill="none" stroke="var(--ink)" stroke-dasharray="6 4" stroke-width="1.4"/><path d="${P2(a,c=>c[3])}" fill="none" stroke="var(--ac)" stroke-width="2.4"/></g>`;
+  const z=Z(comp,S.P,S.f);g+=`<circle cx="${a.X(S.f)}" cy="${a.Y(comp==='R'?20*L10(Math.hypot(z[0],z[1])/S.P.R):att(comp,z,F))}" r="4.5" fill="var(--ac)"/>`;
+  s.innerHTML=g;
+  $('capf').innerHTML=comp==='R'?`How far the resistor is from its nominal value: 20 log<sub>10</sub>(|<i>Z<sub>R</sub></i>|/<i>R</i>), real (solid) against the ideal 0 dB (dashed). A resistor used as a termination or as a divider is only as good as this curve is flat.`:comp==='L'?`The inductor as a filter, in series between a source of ${sig(F.Rs)} Ω and a load of ${sig(F.RL)} Ω (Fig. 3.16): attenuation of the load voltage, real (solid) and ideal (dashed).`
+    :`The ${comp==='C'?'capacitor':'resistor'} as a filter, in parallel with a load of ${sig(F.RL)} Ω fed from ${sig(F.Rs)} Ω (Fig. 3.12): attenuation of the load voltage, real (solid) and ideal (dashed).`;
+}
+function drawCirc(){
+  const s=$('sc'),W=s.clientWidth,H=s.clientHeight,f=S.f,w=2*Math.PI*f,P=S.P;
+  // weights: how much each element sets the impedance at f
+  let els=[];
+  if(comp==='R'){const Ce=P.Cp+P.Ct,xC=1/(w*Ce),xL=w*P.Lt,zp=1/Math.hypot(1/P.R,1/xC);els=[['R',fmtOhm(P.R),zp>0?Math.min(1,xC/P.R):1],['Cₑ',sig(Ce*1e12)+' pF',Math.min(1,P.R/xC)],['Lₜ',sig(P.Lt*1e9)+' nH',Math.min(1,xL/zp)]]}
+  else if(comp==='C'){const xC=1/(w*P.C),xL=w*P.Lt,X=Math.abs(xL-xC);els=[['C',P.C>=1e-6?sig(P.C*1e6)+' µF':P.C>=1e-9?sig(P.C*1e9)+' nF':sig(P.C*1e12)+' pF',Math.min(1,xC/Math.max(xL,P.Rs))],['ESR',fmtOhm(P.Rs),Math.min(1,P.Rs/Math.max(X,1e-30))],['ESL',sig(P.Lt*1e9)+' nH',Math.min(1,xL/Math.max(xC,P.Rs))]]}
+  else{const xL=w*P.L,xC=1/(w*P.Cp);els=[['L',P.L>=1e-3?sig(P.L*1e3)+' mH':sig(P.L*1e6)+' µH',Math.min(1,xC/Math.max(xL,P.Rw))],['R_w',fmtOhm(P.Rw),Math.min(1,P.Rw/xL)],['C_p',sig(P.Cp*1e12)+' pF',Math.min(1,xL/xC)]]}
+  const op=v=>(0.35+0.65*Math.max(0,Math.min(1,v))).toFixed(2);
+  const y=H/2,x0=40,x1=W-40,bw=Math.min(120,(x1-x0)/4);
+  const box=(cx,cy,t,v,o)=>`<g opacity="${op(o)}"><rect x="${cx-bw/2}" y="${cy-16}" width="${bw}" height="32" rx="4" fill="var(--panel)" stroke="var(--ac)" stroke-width="2"/><text x="${cx}" y="${cy-2}" text-anchor="middle" class="lab">${t}</text><text x="${cx}" y="${cy+12}" text-anchor="middle">${v}</text></g>`;
+  let g=`<circle cx="${x0}" cy="${y}" r="4" fill="var(--ink)"/><circle cx="${x1}" cy="${y}" r="4" fill="var(--ink)"/>`;
+  if(comp==='R'){const xa=x0+(x1-x0)*0.32,xb=x0+(x1-x0)*0.72;g+=`<line x1="${x0}" x2="${xa-bw/2}" y1="${y}" y2="${y}" stroke="var(--ink)"/><line x1="${xa-bw/2}" x2="${xa-bw/2}" y1="${y-34}" y2="${y+34}" stroke="var(--ink)"/><line x1="${xa+bw/2}" x2="${xa+bw/2}" y1="${y-34}" y2="${y+34}" stroke="var(--ink)"/><line x1="${xa+bw/2}" x2="${xb-bw/2}" y1="${y}" y2="${y}" stroke="var(--ink)"/><line x1="${xb+bw/2}" x2="${x1}" y1="${y}" y2="${y}" stroke="var(--ink)"/>`;
+    g+=box(xa,y-34,els[0][0],els[0][1],els[0][2])+box(xa,y+34,els[1][0],els[1][1],els[1][2])+box(xb,y,els[2][0],els[2][1],els[2][2])}
+  else if(comp==='C'){const xs=[0.25,0.5,0.75].map(t=>x0+(x1-x0)*t);g+=`<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="var(--ink)"/>`;xs.forEach((x,i)=>g+=box(x,y,els[i][0],els[i][1],els[i][2]))}
+  else{const xa=x0+(x1-x0)*0.36,xb=x0+(x1-x0)*0.64,xl=x0+(x1-x0)*0.16,xr=x0+(x1-x0)*0.84;g+=`<line x1="${x0}" x2="${xl}" y1="${y}" y2="${y}" stroke="var(--ink)"/><line x1="${xr}" x2="${x1}" y1="${y}" y2="${y}" stroke="var(--ink)"/><line x1="${xl}" x2="${xl}" y1="${y-34}" y2="${y+34}" stroke="var(--ink)"/><line x1="${xr}" x2="${xr}" y1="${y-34}" y2="${y+34}" stroke="var(--ink)"/><line x1="${xl}" x2="${xr}" y1="${y-34}" y2="${y-34}" stroke="var(--ink)"/><line x1="${xl}" x2="${xr}" y1="${y+34}" y2="${y+34}" stroke="var(--ink)"/>`;
+    g+=box(xa,y-34,els[0][0],els[0][1],els[0][2])+box(xb,y-34,els[1][0],els[1][1],els[1][2])+box((xa+xb)/2,y+34,els[2][0],els[2][1],els[2][2])}
+  s.innerHTML=g;
+  $('capc').innerHTML=`Equivalent circuit of the real ${comp==='R'?'resistor':comp==='C'?'capacitor':'inductor'}. At ${fmtF(f)} the elements drawn in full set the impedance; the faded ones hardly count.`;
+}
+function readouts(){
+  const z=Z(comp,S.P,S.f),zi=Zideal(comp,S.P,S.f),ph=phs(z);
+  $('oZ').textContent=fmtOhm(mag(z));$('oPh').textContent=(ph>0?'+':'')+sig(ph,3)+'°';
+  const k=corners();$('lK1').textContent=k[0][0];$('oK1').textContent=k[0][1]===null?fmtOhm(S.P.Rs):k[0][1]===0?'—':fmtF(k[0][1]);
+  $('lK2').textContent=k[1][0];$('oK2').textContent=k[1][1]===null?fmtOhm(S.P.Rs):fmtF(k[1][1]);
+  if(comp==='R'){$('lAi').innerHTML='Nominal <i>R</i>';$('oAi').textContent=fmtOhm(S.P.R);$('lAr').innerHTML='|<i>Z</i>|/<i>R</i>';const dv=20*L10(mag(z)/S.P.R);$('oAr').textContent=(dv>0?'+':'')+sig(dv,3)+' dB'}
+  else{$('lAi').textContent='Attenuation, ideal';$('lAr').textContent='Attenuation, real';$('oAi').textContent=sig(att(comp,zi,F),3)+' dB';$('oAr').textContent=sig(att(comp,z,F),3)+' dB'}
+  const what=Math.abs(ph)<20?'resistive':ph>0?'inductive':'capacitive';
+  const name=comp==='R'?'resistor':comp==='C'?'capacitor':'inductor';const ideal=comp==='R'?'resistive':comp==='C'?'capacitive':'inductive';
+  let t=`At ${fmtF(S.f)} the real ${name} is <b>${what}</b>`+(what===ideal?', as it should be.':`: it is no longer a ${name}.`);
+  if(comp==='C'&&isFinite(k[0][1]))t+=S.f<k[0][1]?` Its self-resonance is at ${fmtF(k[0][1])}.`:` Above its self-resonance, ${fmtF(k[0][1])}, the ESL sets the impedance.`;
+  if(comp==='L'&&isFinite(k[1][1]))t+=S.f<k[1][1]?` Its self-resonance is at ${fmtF(k[1][1])}.`:` Above its self-resonance, ${fmtF(k[1][1])}, the turn-to-turn capacitance short-circuits it.`;
+  const d=att(comp,z,F)-att(comp,zi,F);if(comp!=='R'&&Math.abs(d)>1)t+=` As a filter it gives ${sig(Math.abs(d),2)} dB ${d<0?'less':'more'} than the ideal component.`;
+  $('oVer').innerHTML=t;
+}
+function buildFields(){const g=$('gpar');g.innerHTML='';FIELDS[comp].forEach(([k,l,sc,u])=>{const lb=document.createElement('label');lb.innerHTML=`<span>${l} [${u}]</span><input type="number" step="any" min="0" id="p_${k}">`;g.appendChild(lb);
+  const inp=lb.querySelector('input');inp.addEventListener('change',()=>{const v=parseFloat(inp.value);if(isFinite(v)&&v>=0){S.P[k]=v*sc;if((k==='Lt'||k==='Ct')){S.ll=0;$('ll').value=0}}custom();syncFields();render()})})}
+function syncFields(){FIELDS[comp].forEach(([k,,sc])=>{const e=$('p_'+k);if(e)e.value=Number(((S.P[k]||0)/sc).toPrecision(4))});$('ll').value=S.ll;$('lr').value=S.lr;$('ld').value=S.ld;$('iRs').value=F.Rs;$('iRL').value=F.RL;$('if').value=f2s(S.f);$('of').textContent=fmtF(S.f)}
+function fillPresets(){const s=$('spre');s.innerHTML='';Object.entries(PRE[comp]).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v.name;s.appendChild(o)});const o=document.createElement('option');o.value='custom';o.textContent='Your own';s.appendChild(o)}
+function setPreset(k){const p=PRE[comp][k];S={P:{...p.P},ll:p.ll,lr:p.lr,ld:p.ld,f:p.f};F={Rs:50,RL:50};applyLeads();syncFields();render()}
+function setComp(c){comp=c;$('dfilt').hidden=c==='R';['R','C','L'].forEach(x=>$('t'+x).classList.toggle('on',x===c));['R','C','L'].forEach(x=>$('t'+x).setAttribute('aria-pressed',x===c));buildFields();fillPresets();setPreset(Object.keys(PRE[c])[0])}
+function render(){compute();drawCirc();drawZ();drawF();readouts()}
+const custom=()=>{$('spre').value='custom'};
+['R','C','L'].forEach(x=>$('t'+x).addEventListener('click',()=>setComp(x)));
+$('spre').addEventListener('change',e=>{if(e.target.value!=='custom')setPreset(e.target.value)});
+['ll','lr','ld'].forEach(id=>$(id).addEventListener('change',e=>{const v=parseFloat(e.target.value);if(isFinite(v)&&v>=0)S[id]=v;applyLeads();custom();syncFields();render()}));
+$('iRs').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(v>0)F.Rs=v;custom();render()});
+$('iRL').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(v>0)F.RL=v;custom();render()});
+let pf=false;$('if').addEventListener('input',e=>{S.f=s2f(+e.target.value);$('of').textContent=fmtF(S.f);if(playing){playing=false;$('bplay').textContent='Sweep'}if(pf)return;pf=true;requestAnimationFrame(()=>{pf=false;drawCirc();drawZ();drawF();readouts()})});
+function frame(ts){if(!playing)return;if(last===null)last=ts;const dt=ts-last;last=ts;let s=f2s(S.f)+dt/9000*1000;if(s>=1000){s=1000;playing=false;$('bplay').textContent='Sweep'}S.f=s2f(s);$('if').value=s;$('of').textContent=fmtF(S.f);drawCirc();drawZ();drawF();readouts();if(playing)requestAnimationFrame(frame)}
+$('bplay').addEventListener('click',()=>{if(playing){playing=false;$('bplay').textContent='Sweep';return}if(f2s(S.f)>=1000)S.f=100;playing=true;last=null;$('bplay').textContent='Pause';requestAnimationFrame(frame)});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,80)});
+setComp('C');
+
+</script>
+</body>
+</html>
