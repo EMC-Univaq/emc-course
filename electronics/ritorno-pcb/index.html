@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Return current of a land on its reference planes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same voice and type as the other pages of the notes: Spectral + Inter, white and ink,
+   ultramarine for the land and plane 1, teal for plane 2, amber for the second land. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--ac:light-dark(#1d2bd8,#8f9bff);--ind:light-dark(#0f7a6c,#5fd3c2);--cap:light-dark(#b4560a,#f0a35e);--ci:light-dark(#7a2c86,#d79be0);--ref:light-dark(#c8283f,#ff7a8a);
+--rule:light-dark(#e2e2e8,#262838);--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625);--band:light-dark(rgba(29,43,216,.08),rgba(143,155,255,.14))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:78ch}
+.lede i,.note i,.ro i,.cap i,label i,h2 i,.verdict i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#fx{height:230px}#fj,#fc{height:230px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 16px}
+.key{display:inline-block;width:22px;height:0;border-top:2.4px solid;vertical-align:middle;margin:0 4px 0 8px}
+aside{display:flex;flex-direction:column;gap:14px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:var(--panel);padding:14px;border-radius:6px}
+.ro div{display:flex;flex-direction:column}
+.ro span{font-size:13px;color:var(--mut)}
+.ro b{font:500 20px/1.2 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .wide{grid-column:1/-1}
+.verdict{font-size:14px;padding:10px 12px;border-radius:6px;background:var(--band)}
+.verdict.bad{background:light-dark(rgba(200,40,63,.10),rgba(255,122,138,.16))}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;accent-color:var(--ac);margin:0}
+input[type=number]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid2 label{flex-direction:column;gap:3px;font-weight:500;font-size:13px}
+.chk{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:400}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:500 14px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);min-width:92px}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:6px 0 2px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:90ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+.note p{margin:0 0 8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){#fj,#fc{height:250px}.duo{grid-template-columns:minmax(0,1fr)}.ro b{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Return current of a land on its reference planes</h1>
+<p class="lede">Companion to the chapter <i>PCB Design for EMC: Return Paths and Stack-up</i>. Above the crossover frequency the return of a thin land flows on the planes that face it, with the distribution of its images. Over one plane, the microstrip, the density falls as the inverse square of the distance from the land; between two planes, the stripline, the planes share the return in the inverse ratio of their distances <i>h</i><sub>1</sub> and <i>h</i><sub>2</sub>, and the density falls exponentially. Change the heights and the separation <i>s</i> of a second land, and see how wide the strip of return is and how much the two lands are coupled.</p>
+
+<div class="main">
+<div>
+  <div class="fig" id="fx"><svg id="sx" aria-label="Cross-section of the board with the strip of plane that carries the return"></svg></div>
+  <p class="cap" id="capx">–</p>
+  <div class="duo">
+    <div>
+      <div class="fig" id="fj"><svg id="sj" aria-label="Density of the return current on the planes"></svg></div>
+      <p class="cap">Density of the return current:
+      <span class="key" style="border-color:var(--ac)"></span><i>J</i><sub>1</sub>(<i>x</i>), plane 1
+      <span class="key" style="border-color:var(--ind)"></span><i>J</i><sub>2</sub>(<i>x</i>), plane 2; in units of <i>I</i> per millimeter. The shaded band is the strip that carries the chosen fraction; the amber line is the second land.</p>
+    </div>
+    <div>
+      <div class="fig" id="fc"><svg id="sc" aria-label="Fraction of the return within a distance x of the land"></svg></div>
+      <p class="cap">Fraction of the return within ±<i>x</i> of the land:
+      <span class="key" style="border-color:var(--ink)"></span>on all the planes
+      <span class="key" style="border-color:var(--ac)"></span>plane 1
+      <span class="key" style="border-color:var(--ind)"></span>plane 2. The dot marks the chosen fraction.</p>
+    </div>
+  </div>
+</div>
+
+<aside>
+  <div class="ro">
+    <div><span>Plane 1, <i>I</i><sub>1</sub>/<i>I</i></span><b id="oI1">–</b></div>
+    <div><span>Plane 2, <i>I</i><sub>2</sub>/<i>I</i></span><b id="oI2">–</b></div>
+    <div><span id="lW">Width of the strip</span><b id="oW">–</b></div>
+    <div><span>Return within ±3<i>h</i></span><b id="o3h">–</b></div>
+    <div><span>Ratio <i>s</i>/<i>h</i></span><b id="oSH">–</b></div>
+    <div><span>Mutual inductance <i>l<sub>m</sub></i></span><b id="oLm">–</b></div>
+    <div class="wide"><span><i>l<sub>m</sub></i> relative to the two-layer board (<i>h</i> = 1.5 mm), same <i>s</i></span><b id="oRel">–</b></div>
+  </div>
+  <div class="verdict" id="oVer">–</div>
+
+  <div><h2>Case</h2><select id="spre" aria-label="Case">
+    <option value="two">Two layers: microstrip, h = 1.5 mm</option>
+    <option value="outer">Outer layer of a multilayer board: microstrip, h = 0.2 mm</option>
+    <option value="inner">Inner layer: symmetric stripline, h = 0.2 mm</option>
+    <option value="asym">Off-center stripline: 0.1 mm and 0.3 mm</option>
+    <option value="custom">Your own</option></select></div>
+
+  <div><h2>Reference planes</h2>
+    <select id="styp" aria-label="Configuration"><option value="m">Microstrip: one plane</option><option value="s">Stripline: two planes</option></select>
+    <label for="ih1" style="margin-top:8px"><span id="lh1">Height <i>h</i> above the plane</span><output id="oh1"></output></label><input type="range" id="ih1" min="0" max="1000">
+    <div id="boxh2"><label for="ih2"><span>Distance <i>h</i><sub>2</sub> from plane 2</span><output id="oh2"></output></label><input type="range" id="ih2" min="0" max="1000"></div></div>
+  <div><h2>Second land, at the same height</h2>
+    <label for="is"><span>Separation <i>s</i></span><output id="os"></output></label><input type="range" id="is" min="0" max="1000"></div>
+  <div><h2>Fraction of the return</h2>
+    <select id="sp" aria-label="Fraction"><option value="0.5">50 %</option><option value="0.8">80 %</option><option value="0.9" selected>90 %</option><option value="0.95">95 %</option></select></div>
+</aside>
+</div>
+
+<div class="note">
+<p><b>What to try.</b> The first three cases are the three boards of the example of the chapter, with two lands 1 mm apart. On the board with two layers the strip that carries 90 % of the return is almost two centimeters wide, and the returns of the two lands overlap. On the outer layer of a multilayer board it is 2.5 mm wide and the mutual inductance has fallen by 24 dB; between two planes it is 0.65 mm wide and the coupling has all but vanished. Then move the land off the center of the stripline: the nearer plane takes more of the return, in the ratio <i>h</i><sub>2</sub>/(<i>h</i><sub>1</sub>+<i>h</i><sub>2</sub>). Finally keep <i>s</i> fixed and halve <i>h</i>: it is the ratio <i>s</i>/<i>h</i>, not the separation alone, that decides the coupling.</p>
+<p><b>The model.</b> A thin land, a filament, above planes that are perfect conductors and indefinitely wide; the return current on the planes is that of the images of the land. For the microstrip <i>J</i>(<i>x</i>) = (<i>I</i>/π<i>h</i>)/[1 + (<i>x</i>/<i>h</i>)<sup>2</sup>]; for the stripline, with <i>b</i> = <i>h</i><sub>1</sub> + <i>h</i><sub>2</sub>, <i>J</i><sub>1</sub>(<i>x</i>) = (<i>I</i>/2<i>b</i>) sin(π<i>h</i><sub>1</sub>/<i>b</i>)/[cosh(π<i>x</i>/<i>b</i>) − cos(π<i>h</i><sub>1</sub>/<i>b</i>)], and the same with <i>h</i><sub>2</sub> for the second plane. The mutual inductance per unit length with a second thin land at the same height follows from the same images. The model does not hold for a land wider than its height, near the edge of a plane or a slot, or below the crossover frequency, where the return spreads according to the resistance of the plane.</p>
+</div>
+</div>
+<script>
+/* Return current of a thin land on its reference planes: method of images.
+   Notation of the notes: h (microstrip), h1, h2, b = h1 + h2 (stripline), s, J1, J2, I1, I2, l_m. */
+const $=id=>document.getElementById(id),MU0=4e-7*Math.PI,NS='http://www.w3.org/2000/svg';
+const PRE={two:{t:'m',h1:1.5,h2:1.5,s:1,p:0.9},outer:{t:'m',h1:0.2,h2:0.2,s:1,p:0.9},
+           inner:{t:'s',h1:0.2,h2:0.2,s:1,p:0.9},asym:{t:'s',h1:0.1,h2:0.3,s:1,p:0.9}};
+let S={...PRE.two};
+const HMIN=0.05,HMAX=2,SMIN=0.1,SMAX=10;
+const v2s=(v,a,b)=>Math.round(1000*Math.log(v/a)/Math.log(b/a)),s2v=(k,a,b)=>a*Math.pow(b/a,k/1000);
+function model(){const strip=S.t==='s',h1=S.h1,h2=S.h2,b=h1+h2;
+  const J1=x=>strip?Math.sin(Math.PI*h1/b)/(2*b*(Math.cosh(Math.PI*x/b)-Math.cos(Math.PI*h1/b))):1/(Math.PI*h1*(1+x*x/(h1*h1)));
+  const J2=x=>strip?Math.sin(Math.PI*h2/b)/(2*b*(Math.cosh(Math.PI*x/b)-Math.cos(Math.PI*h2/b))):0;
+  const F1=x=>strip?2/Math.PI*Math.atan(Math.tanh(Math.PI*x/(2*b))/Math.tan(Math.PI*h1/(2*b))):2/Math.PI*Math.atan(x/h1);
+  const F2=x=>strip?2/Math.PI*Math.atan(Math.tanh(Math.PI*x/(2*b))/Math.tan(Math.PI*h2/(2*b))):0;
+  const F=x=>F1(x)+F2(x);
+  let lo=0,hi=1e5;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(F(m)<S.p)lo=m;else hi=m}
+  const lmMicro=(h,s)=>MU0/(4*Math.PI)*Math.log(1+4*h*h/(s*s));
+  const lm=strip?MU0/(4*Math.PI)*Math.log1p((1-Math.cos(2*Math.PI*h1/b))/(Math.cosh(Math.PI*S.s/b)-1)):lmMicro(h1,S.s);
+  return{strip,h1,h2,b,J1,J2,F1,F2,F,xp:(lo+hi)/2,I1:strip?h2/b:1,I2:strip?h1/b:0,lm,lmRef:lmMicro(1.5,S.s),hn:strip?Math.min(h1,h2):h1}}
+const fmtL=v=>v>=10?v.toFixed(1)+' mm':v>=1?v.toFixed(2)+' mm':v>=0.1?v.toFixed(2)+' mm':(v*1000).toFixed(0)+' µm';
+const fmtP=v=>(100*v).toFixed(v>0.995?2:1)+' %';
+function fmtLm(v){const n=v*1e7;/* H/m -> nH/cm */if(n>=0.1)return n.toFixed(3)+' nH/cm';if(n>=1e-3)return n.toFixed(4)+' nH/cm';if(n>=1e-6)return (n*1e3).toFixed(3)+' pH/cm';return '< 0.001 pH/cm'}
+function el(s,tag,at,txt){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!==undefined)e.textContent=txt;s.appendChild(e);return e}
+function clear(s){while(s.firstChild)s.removeChild(s.firstChild)}
+function nice(max){const p=Math.pow(10,Math.floor(Math.log10(max))),r=max/p;return (r<=1?1:r<=2?2:r<=5?5:10)*p}
+function frame(s,x0,x1,y0,y1,xlab,ylab,fy){clear(s);const W=s.clientWidth,H=s.clientHeight,ml=50,mr=12,mt=10,mb=34,w=W-ml-mr,h=H-mt-mb;
+  const X=x=>ml+(x-x0)/(x1-x0)*w,Y=y=>mt+h-(y-y0)/(y1-y0)*h;
+  const sx=nice((x1-x0)/5),sy=nice((y1-y0)/4);
+  for(let x=Math.ceil(x0/sx-1e-9)*sx;x<=x1+1e-9;x+=sx){el(s,'line',{x1:X(x),x2:X(x),y1:mt,y2:mt+h,stroke:'var(--grid)'});el(s,'text',{x:X(x),y:mt+h+15,'text-anchor':'middle'},(Math.abs(x)<1e-9?0:+x.toPrecision(6)).toString())}
+  for(let y=Math.ceil(y0/sy-1e-9)*sy;y<=y1+1e-9;y+=sy){el(s,'line',{x1:ml,x2:ml+w,y1:Y(y),y2:Y(y),stroke:'var(--grid)'});el(s,'text',{x:ml-6,y:Y(y)+4,'text-anchor':'end'},fy?fy(y):(+y.toPrecision(4)).toString())}
+  el(s,'rect',{x:ml,y:mt,width:w,height:h,fill:'none',stroke:'var(--rule)'});
+  el(s,'text',{x:ml+w/2,y:H-4,'text-anchor':'middle'},xlab);
+  el(s,'text',{x:12,y:mt+h/2,'text-anchor':'middle',transform:`rotate(-90 12 ${mt+h/2})`},ylab);
+  return{X,Y,ml,mt,w,h}}
+function path(f,X,Y,x0,x1,n=240){let d='';for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n;d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(f(x)).toFixed(1)}return d}
+function span(m){return Math.max(1.4*S.s,Math.min(1.6*m.xp,40*m.hn),3*m.hn)}
+function drawSection(m){const s=$('sx');clear(s);const W=s.clientWidth,H=s.clientHeight,ml=50,mr=12,w=W-ml-mr,XM=span(m);
+  const X=x=>ml+(x+XM)/(2*XM)*w,cl=x=>Math.max(-XM,Math.min(XM,x));
+  const y1=H-46,y2=m.strip?46:null,yl=m.strip?y1-(y1-y2)*m.h1/m.b:H*0.36,Jmax=m.J1(0),gap=m.strip?Math.min(yl-y2,y1-yl):y1-yl;
+  // strip that carries the chosen fraction
+  el(s,'rect',{x:X(cl(-m.xp)),y:0,width:X(cl(m.xp))-X(cl(-m.xp)),height:H-18,fill:'var(--band)'});
+  // densities drawn on the planes, toward the land
+  const amp=0.8*gap;
+  let d=`M${X(-XM)} ${y1}`;for(let i=0;i<=200;i++){const x=-XM+2*XM*i/200;d+=`L${X(x).toFixed(1)} ${(y1-amp*m.J1(x)/Jmax).toFixed(1)}`}d+=`L${X(XM)} ${y1}Z`;
+  el(s,'path',{d,fill:'var(--ac)','fill-opacity':0.28,stroke:'var(--ac)','stroke-width':1.6});
+  if(m.strip){let e=`M${X(-XM)} ${y2}`;for(let i=0;i<=200;i++){const x=-XM+2*XM*i/200;e+=`L${X(x).toFixed(1)} ${(y2+amp*m.J2(x)/Jmax).toFixed(1)}`}e+=`L${X(XM)} ${y2}Z`;
+    el(s,'path',{d:e,fill:'var(--ind)','fill-opacity':0.28,stroke:'var(--ind)','stroke-width':1.6})}
+  // planes
+  el(s,'line',{x1:ml,x2:ml+w,y1:y1+2,y2:y1+2,stroke:'var(--ink)','stroke-width':4});
+  el(s,'text',{x:ml+4,y:y1+18,class:'lab'},'plane 1');
+  if(m.strip){el(s,'line',{x1:ml,x2:ml+w,y1:y2-2,y2:y2-2,stroke:'var(--ink)','stroke-width':4});el(s,'text',{x:ml+4,y:y2-10,class:'lab'},'plane 2')}
+  // lands
+  el(s,'rect',{x:X(0)-9,y:yl-3,width:18,height:6,fill:'var(--ac)',rx:1});
+  el(s,'text',{x:X(0),y:yl-9,'text-anchor':'middle',class:'lab'},'land, I');
+  if(S.s<=XM){el(s,'rect',{x:X(S.s)-9,y:yl-3,width:18,height:6,fill:'var(--cap)',rx:1});
+    el(s,'line',{x1:X(0),x2:X(S.s),y1:yl+14,y2:yl+14,stroke:'var(--mut)'});el(s,'text',{x:(X(0)+X(S.s))/2,y:yl+27,'text-anchor':'middle'},'s')}
+  // x axis
+  const sx=nice(2*XM/6);for(let x=Math.ceil(-XM/sx)*sx;x<=XM+1e-9;x+=sx){el(s,'text',{x:X(x),y:H-4,'text-anchor':'middle'},(Math.abs(x)<1e-9?0:+x.toPrecision(6)).toString())}
+  el(s,'text',{x:ml+w,y:H-20,'text-anchor':'end'},'x [mm]');
+  $('capx').innerHTML=`Cross-section, with the vertical scale enlarged. The curves drawn on the planes are the densities of the return current; the shaded band, ${fmtL(2*m.xp)} wide, carries ${fmtP(S.p)} of the return.`}
+function drawJ(m){const XM=span(m),Jm=nice(m.J1(0)*1.05),f=frame($('sj'),-XM,XM,0,Jm,'x [mm]','J / I [1/mm]');
+  const s=$('sj');const a=Math.max(-XM,-m.xp),b=Math.min(XM,m.xp);
+  el(s,'rect',{x:f.X(a),y:f.mt,width:f.X(b)-f.X(a),height:f.h,fill:'var(--band)'});
+  if(S.s<=XM)el(s,'line',{x1:f.X(S.s),x2:f.X(S.s),y1:f.mt,y2:f.mt+f.h,stroke:'var(--cap)','stroke-width':1.6,'stroke-dasharray':'5 4'});
+  if(m.strip)el(s,'path',{d:path(m.J2,f.X,f.Y,-XM,XM),fill:'none',stroke:'var(--ind)','stroke-width':2.2});
+  el(s,'path',{d:path(m.J1,f.X,f.Y,-XM,XM),fill:'none',stroke:'var(--ac)','stroke-width':2.2})}
+function drawC(m){const XM=Math.max(span(m),1.3*m.xp),f=frame($('sc'),0,XM,0,100,'x [mm]','return within ±x [%]');const s=$('sc');
+  if(m.strip){el(s,'path',{d:path(x=>100*m.F2(x),f.X,f.Y,0,XM),fill:'none',stroke:'var(--ind)','stroke-width':1.8});
+    el(s,'path',{d:path(x=>100*m.F1(x),f.X,f.Y,0,XM),fill:'none',stroke:'var(--ac)','stroke-width':1.8})}
+  el(s,'path',{d:path(x=>100*m.F(x),f.X,f.Y,0,XM),fill:'none',stroke:'var(--ink)','stroke-width':2.4});
+  el(s,'line',{x1:f.X(m.xp),x2:f.X(m.xp),y1:f.Y(0),y2:f.Y(100*S.p),stroke:'var(--mut)','stroke-dasharray':'4 4'});
+  el(s,'line',{x1:f.X(0),x2:f.X(m.xp),y1:f.Y(100*S.p),y2:f.Y(100*S.p),stroke:'var(--mut)','stroke-dasharray':'4 4'});
+  el(s,'circle',{cx:f.X(m.xp),cy:f.Y(100*S.p),r:5,fill:'var(--ref)'})}
+function readouts(m){$('oI1').textContent=fmtP(m.I1);$('oI2').textContent=m.strip?fmtP(m.I2):'–';
+  $('lW').innerHTML=`Strip with ${(100*S.p).toFixed(0)} % of the return, 2<i>x</i>`;$('oW').textContent=fmtL(2*m.xp);
+  $('o3h').textContent=fmtP(m.F(3*m.hn));$('oSH').textContent=(S.s/m.hn).toFixed(2);
+  $('oLm').textContent=fmtLm(m.lm);const r=20*Math.log10(m.lm/m.lmRef);$('oRel').textContent=(r>-200?(r>=0?'+':'')+r.toFixed(1):'< −200')+' dB';
+  const over=S.s<m.xp,v=$('oVer');v.classList.toggle('bad',over);
+  v.innerHTML=over?`The second land lies <b>inside</b> the strip that carries ${(100*S.p).toFixed(0)} % of the return of the first: the two returns overlap, and the lands are coupled.`
+                  :`The second land lies <b>outside</b> the strip that carries ${(100*S.p).toFixed(0)} % of the return of the first, by ${fmtL(S.s-m.xp)}.`}
+function render(){const m=model();readouts(m);drawSection(m);drawJ(m);drawC(m)}
+function sync(){$('styp').value=S.t;$('sp').value=String(S.p);$('boxh2').style.display=S.t==='s'?'':'none';
+  $('lh1').innerHTML=S.t==='s'?'Distance <i>h</i><sub>1</sub> from plane 1':'Height <i>h</i> above the plane';
+  $('ih1').value=v2s(S.h1,HMIN,HMAX);$('ih2').value=v2s(S.h2,HMIN,HMAX);$('is').value=v2s(S.s,SMIN,SMAX);
+  $('oh1').textContent=fmtL(S.h1);$('oh2').textContent=fmtL(S.h2);$('os').textContent=fmtL(S.s)}
+const custom=()=>{$('spre').value='custom'};
+$('spre').addEventListener('change',e=>{if(e.target.value!=='custom'){S={...PRE[e.target.value]};sync();render()}});
+$('styp').addEventListener('change',e=>{S.t=e.target.value;custom();sync();render()});
+$('sp').addEventListener('change',e=>{S.p=parseFloat(e.target.value);custom();render()});
+$('ih1').addEventListener('input',e=>{S.h1=s2v(+e.target.value,HMIN,HMAX);custom();sync();render()});
+$('ih2').addEventListener('input',e=>{S.h2=s2v(+e.target.value,HMIN,HMAX);custom();sync();render()});
+$('is').addEventListener('input',e=>{S.s=s2v(+e.target.value,SMIN,SMAX);custom();sync();render()});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,80)});
+sync();render();
+</script>
+</body>
+</html>
