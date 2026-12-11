@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A plane wave through a shield, in time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same voice and type as the other pages of the notes: Spectral + Inter. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--ac:light-dark(#1d2bd8,#8f9bff);--ind:light-dark(#0f7a6c,#5fd3c2);--cap:light-dark(#b4560a,#f0a35e);--ci:light-dark(#7a2c86,#d79be0);--ref:light-dark(#c8283f,#ff7a8a);
+--rule:light-dark(#e2e2e8,#262838);--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625);--band:light-dark(rgba(29,43,216,.08),rgba(143,155,255,.14))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:78ch}
+.lede i,.note i,.ro i,.cap i,label i,h2 i,.verdict i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tabs{display:flex;gap:6px}.tabs button{flex:1}.tabs button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 16px}
+.key{display:inline-block;width:22px;height:0;border-top:2.4px solid;vertical-align:middle;margin:0 4px 0 8px}
+aside{display:flex;flex-direction:column;gap:14px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:var(--panel);padding:14px;border-radius:6px}
+.ro div{display:flex;flex-direction:column}
+.ro span{font-size:13px;color:var(--mut)}
+.ro b{font:500 20px/1.2 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .wide{grid-column:1/-1}
+.verdict{font-size:14px;padding:10px 12px;border-radius:6px;background:var(--band)}
+.verdict.bad{background:light-dark(rgba(200,40,63,.10),rgba(255,122,138,.16))}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;accent-color:var(--ac);margin:0}
+input[type=number]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid2 label{flex-direction:column;gap:3px;font-weight:500;font-size:13px}
+.chk{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:400}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:500 14px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);min-width:92px}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:6px 0 2px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:90ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+.note p{margin:0 0 8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}
+
+.learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:26px;border-top:1px solid var(--rule);padding-top:18px}
+.learn h3{font:500 22px/1.2 Spectral,Georgia,serif;margin:0 0 8px}
+.learn p,.learn li{font-size:15px;max-width:72ch}
+.learn ol{padding-left:20px;margin:0}.learn li{margin-bottom:8px}
+.learn li b{font-weight:600}
+.eq{font-family:Spectral,Georgia,serif;font-size:17px;background:var(--panel);padding:8px 12px;border-radius:6px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+details{border:1px solid var(--rule);border-radius:6px;padding:8px 12px;margin:0 0 8px;background:var(--bg)}
+details summary{cursor:pointer;font-weight:500;font-size:15px}
+details[open] summary{margin-bottom:6px}
+details p{margin:4px 0;font-size:14.5px}
+button.mini{min-height:34px;padding:0 10px;font-size:13px}
+.sch{height:150px}
+@media(max-width:900px){.learn{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.duo{grid-template-columns:minmax(0,1fr)}.ro b{font-size:18px}}
+.busy{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:14px;color:var(--mut);background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.busy.on{display:flex}
+
+</style>
+</head>
+<body>
+<div class="band">
+<h1>A plane wave through a shield, in time</h1>
+<p class="lede">Companion to Chapter 17, <i>Shielding</i>, Section 17.2. A uniform plane wave hits, at normal incidence, an infinite plate of thickness <i>d</i> and conductivity <i>γ</i> (Fig. 17.9). Maxwell's equations are solved here in the time domain with finite differences, so that the wave can be watched while it is reflected, enters the plate, decays inside it and leaves on the other side. The amplitude that is left, measured in the simulation, is compared with the shielding effectiveness <i>SE</i> = <i>R</i> + <i>A</i> + <i>B</i> of the chapter. The frequency is 1 GHz and the conductivities are those of poor conductors, chosen so that something can be seen: a note below says why a metal cannot be drawn.</p>
+
+<div class="main">
+<div>
+  <div class="fig" id="f1" style="height:320px"><svg id="s1" aria-label="Electric and magnetic field along the direction of propagation"></svg><div class="busy" id="busy">computing…</div></div>
+  <div class="btns" style="margin:6px 0 2px"><button class="pri" id="bplay">Play</button><button id="brst">Restart</button>
+    <input type="range" id="it" min="0" max="575" value="0" style="flex:1;min-width:140px" aria-label="Time"><output id="ot" style="min-width:84px;text-align:right;font-variant-numeric:tabular-nums"></output></div>
+  <p class="cap">Along the direction of propagation, at the time shown:
+  <span class="key" style="border-color:var(--ac)"></span><i>E</i>/<i>E<sub>i</sub></i>
+  <span class="key" style="border-color:var(--cap)"></span><i>η</i><sub>0</sub><i>H</i>/<i>E<sub>i</sub></i>
+  <span class="key" style="border-top-style:dashed;border-color:var(--mut);border-top-width:1.6px"></span>the incident wave, as it would be without the plate.
+  The plate is the vertical band at <i>x</i> = 0, drawn to scale. Where the two fields coincide the wave travels to the right; where they are opposite it travels to the left. <span id="cmag"></span></p>
+  <div class="duo">
+    <div><div class="fig" style="height:280px"><svg id="s2" aria-label="The fields inside the plate"></svg></div>
+    <p class="cap">Inside the plate, each field divided by its own amplitude at the first face:
+    <span class="key" style="border-color:var(--ac)"></span><i>E</i>
+    <span class="key" style="border-color:var(--cap)"></span><i>H</i>
+    <span class="key" style="border-top-style:dashed;border-color:var(--ink);border-top-width:1.4px"></span>±e<sup>−<i>x</i>/<i>δ<sub>s</sub></i></sup>. The wave moves inward while it decays, and <i>H</i> lags <i>E</i>.</p></div>
+    <div><div class="fig" style="height:280px"><svg id="s3" aria-label="Amplitudes in decibels across the plate"></svg></div>
+    <p class="cap" id="c3"></p></div>
+  </div>
+</div>
+
+<aside>
+  <div class="ro">
+    <div><span><i>SE</i>, simulation</span><b id="oSim">–</b></div>
+    <div><span><i>SE</i>, (17.2.20)</span><b id="oSE">–</b></div>
+    <div><span>Reflection <i>R</i></span><b id="oR">–</b></div>
+    <div><span>Absorption <i>A</i></span><b id="oA">–</b></div>
+    <div><span>Multiple refl. <i>B</i></span><b id="oB">–</b></div>
+    <div><span><i>E<sub>t</sub></i>/<i>E<sub>i</sub></i></span><b id="oT">–</b></div>
+    <div><span>Penetration depth <i>δ<sub>s</sub></i></span><b id="oD">–</b></div>
+    <div><span><i>d</i>/<i>δ<sub>s</sub></i></span><b id="odd">–</b></div>
+    <div><span><i>η</i><sub>0</sub>/|<i>η<sub>S</sub></i>|</span><b id="oEta">–</b></div>
+    <div><span><i>γ</i>/<i>ωε</i><sub>0</sub></span><b id="oS">–</b></div>
+    <div class="wide"><span>Copper plate of the same thickness, 1 GHz</span><b id="oCu" style="font-size:17px;white-space:normal">–</b></div>
+  </div>
+  <div class="verdict" id="oVer">–</div>
+
+  <div><h2>Case</h2><select id="spre" aria-label="Case">
+    <option value="base">Reflection and absorption together</option>
+    <option value="thin">Thin and more conducting: reflection decides</option>
+    <option value="thick">Thick: absorption decides</option>
+    <option value="one">One penetration depth</option>
+    <option value="poor">Poor conductor: almost no reflection</option>
+    <option value="pulse">A short pulse on the first plate</option>
+    <option value="custom">Your own</option></select></div>
+  <div><h2>Signal</h2><div class="tabs"><button id="mcw">Sinusoid</button><button id="mpu">Pulse</button></div></div>
+  <div><label for="ig"><span>Conductivity <i>γ</i></span><output id="og"></output></label><input type="range" id="ig" min="0" max="1000"></div>
+  <div><label for="id"><span>Thickness <i>d</i></span><output id="od"></output></label><input type="range" id="id" min="0" max="1000"></div>
+  <label class="chk"><input type="checkbox" id="cmg" checked><span>Magnify the transmitted side</span></label>
+</aside>
+</div>
+
+<div class="learn">
+<div>
+<h3>The idea</h3>
+<p>With the electric field along <i>y</i> and the magnetic field along <i>z</i>, Maxwell's curl equations for a wave that travels along <i>x</i> are the telegrapher's equations of the chapter, written in time:</p>
+<div class="eq">∂<i>E</i>/∂<i>x</i> = −<i>μ</i> ∂<i>H</i>/∂<i>t</i>, &nbsp; ∂<i>H</i>/∂<i>x</i> = −<i>γE</i> − <i>ε</i> ∂<i>E</i>/∂<i>t</i></div>
+<p>In air <i>γ</i> = 0 and the two fields travel together, in the ratio <i>η</i><sub>0</sub> = 377 Ω. In the plate the conduction current <i>γE</i> dominates, and the wave has the intrinsic impedance and the propagation constant (17.2.9),</p>
+<div class="eq"><i>η<sub>S</sub></i> = [j<i>ωμ</i>/(<i>γ</i> + j<i>ωε</i>)]<sup>1/2</sup>, &nbsp; <i>m<sub>S</sub></i> = [j<i>ωμ</i>(<i>γ</i> + j<i>ωε</i>)]<sup>1/2</sup> = <i>α<sub>S</sub></i> + j<i>β<sub>S</sub></i></div>
+<p>which for a good conductor give <i>α<sub>S</sub></i> = <i>β<sub>S</sub></i> = 1/<i>δ<sub>s</sub></i>. Three things then happen, and each is one term of the shielding effectiveness:</p>
+<div class="eq"><i>SE<sub>dB</sub></i> = <i>R<sub>dB</sub></i> + <i>A<sub>dB</sub></i> + <i>B<sub>dB</sub></i> &nbsp;&nbsp;(17.2.24)–(17.2.26)</div>
+<p><b>Reflection.</b> At the first face the fields must be continuous, and the plate accepts a large <i>H</i> with a small <i>E</i>, because |<i>η<sub>S</sub></i>| ≪ <i>η</i><sub>0</sub>. The wave is sent back almost entirely: on the left <i>E</i> nearly cancels at the face and <i>H</i> nearly doubles. <b>Absorption.</b> What enters decays as e<sup>−<i>x</i>/<i>δ<sub>s</sub></i></sup>, 8.69 dB for each penetration depth. <b>Multiple reflections.</b> At the second face most of what arrives is reflected again, and if the plate is thin the bounces add up (Fig. 17.10).</p>
+</div>
+<div>
+<h3>What to try</h3>
+<ol>
+<li><b>The arrival.</b> Press Restart and Play. The front reaches the plate, a reflected wave leaves toward the left and a standing wave builds up: its envelope has a minimum of <i>E</i> and a maximum of <i>H</i> on the plate. On the right a much smaller wave appears; the page magnifies it by the factor written on the chart.</li>
+<li><b>Measured against computed.</b> Compare the two values of <i>SE</i> at the top of the panel: the first is the ratio of the amplitudes found by the simulation with and without the plate, the second is (17.2.20). They agree within a few hundredths of a decibel.</li>
+<li><b>Thickness.</b> With the first case, move the thickness. Every penetration depth adds 8.69 dB to <i>A</i>, and in the chart in decibels the slope inside the plate does not change: only its length does. <i>R</i> does not move.</li>
+<li><b>Conductivity.</b> Now move the conductivity at constant thickness. Both terms grow: <i>R</i> because |<i>η<sub>S</sub></i>| falls as 1/√<i>γ</i>, <i>A</i> because <i>δ<sub>s</sub></i> falls in the same way.</li>
+<li><b>A thin plate.</b> Choose the thin case. The plate is 0.6 penetration depths thick and absorbs only 5 dB, and yet it shields by 35 dB. In the chart in decibels <i>E</i> is almost flat across the plate while <i>H</i> falls linearly: the plate behaves as a current sheet of resistance 1/<i>γd</i> per square, which short-circuits the wave.</li>
+<li><b>Electric and magnetic field.</b> In the chart in decibels the distance between the two curves at the first face is 20 log(<i>η</i><sub>0</sub>/|<i>ξ</i><sub>0</sub>|), with <i>ξ</i><sub>0</sub> the impedance (17.2.18) seen there: the plate works on the electric field at its first face, and on the magnetic field only through its thickness.</li>
+<li><b>A pulse.</b> Choose Pulse. The transmitted pulse is smaller and a fraction of a period late with respect to the dashed one, and the ratio of the peaks is not exactly <i>SE</i> at 1 GHz: the plate lets the low frequencies of the pulse through more easily than the high ones, as a low-pass filter does.</li>
+<li><b>A poor conductor.</b> With the last case <i>γ</i> is only a few times <i>ωε</i><sub>0</sub>: the reflection has almost disappeared and all that is left is the absorption of a lossy dielectric.</li>
+</ol>
+</div>
+<div>
+<h3>Check yourself</h3>
+<details><summary>Why is the electric field so small on the illuminated face?</summary><p>Because the tangential fields are continuous and inside the plate <i>E</i> = <i>η<sub>S</sub>H</i> with |<i>η<sub>S</sub></i>| ≪ <i>η</i><sub>0</sub>. The reflected wave has an electric field almost opposite to the incident one, and their sum is about 2<i>E<sub>i</sub></i>|<i>η<sub>S</sub></i>|/<i>η</i><sub>0</sub>; the magnetic fields add instead, to about 2<i>H<sub>i</sub></i>.</p></details>
+<details><summary>The thickness is doubled. What happens to <i>SE</i>?</summary><p><i>A</i> doubles in decibels, <i>R</i> does not change, and <i>B</i>, if it was not negligible, moves toward zero.</p></details>
+<details><summary>The conductivity is multiplied by 100 at constant thickness. And now?</summary><p><i>R</i> grows by 20 dB, since |<i>η<sub>S</sub></i>| falls by 10, and <i>A</i> in decibels is multiplied by 10, since <i>δ<sub>s</sub></i> falls by 10.</p></details>
+<details><summary>Can <i>B</i> be positive?</summary><p>Yes, slightly. The wave that has bounced once inside the plate comes back to the second face with a phase delay of 2<i>d</i>/<i>δ<sub>s</sub></i>: when <i>d</i> is between about 0.7 and 2.3 penetration depths it subtracts from the direct one, so that <i>B</i> is positive, half a decibel at most, as in the first case of this page. It is negative, and large, for the thin plates, where it matters.</p></details>
+<details><summary>Why does the wave inside the plate look so short?</summary><p>Its wavelength is <i>λ<sub>S</sub></i> = 2π<i>δ<sub>s</sub></i>, far smaller than the wavelength in air, and it loses 54.6 dB in one wavelength: after a fraction of a cycle nothing is left of it.</p></details>
+<details><summary>Why can a copper plate not be shown?</summary><p>At 1 GHz the penetration depth of copper is 2.09 µm, against a wavelength in air of 30 cm, and the reflection alone is 78 dB: the plate would be thinner than a line, and the transmitted wave could not be told from zero. The numbers are in the panel, under the readouts.</p></details>
+</div>
+<div>
+<h3>The model</h3>
+<p>The two equations are discretized with the scheme of Yee: <i>E</i> at the nodes and at the integer time steps, <i>H</i> at the midpoints and at the half steps, centered differences in space and in time. The conduction term is taken as the average of two successive values of <i>E</i>, which keeps the scheme stable for any conductivity. The grid is not uniform: about a twelfth of the penetration depth inside the plate, a fiftieth of the wavelength in air, with a gradual transition. The time step is fixed by the smallest cell. The two ends of the domain absorb the outgoing waves, and the wave is launched by a current sheet on the left, outside the chart. The plate has <i>μ</i> = <i>μ</i><sub>0</sub> and <i>ε</i> = <i>ε</i><sub>0</sub>, as in Table 17.1.</p>
+<p>The same grid is solved a second time without the plate: the ratio of the two amplitudes, half a wavelength behind the plate, is the simulated <i>SE</i>. With the sinusoid the amplitudes are those of the last period computed, when the transient has ended; with the pulse they are the peak values, so that the result is not the <i>SE</i> at 1 GHz but an average over the spectrum of the pulse. Above about 100 dB the simulated value is limited by what is left of the switching-on transient, whose low frequencies cross the plate more easily, and it is not shown.</p>
+</div>
+</div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const L10=Math.log10,PI=Math.PI,C0=299792458,MU0=4e-7*Math.PI,EPS0=8.8541878128e-12;
+// ---------- numbers
+const sig=(v,d=3)=>{if(!isFinite(v))return'∞';if(v===0)return'0';const s=Number(v.toPrecision(d));return s.toLocaleString('en',{maximumSignificantDigits:d,useGrouping:false})};
+function eng(v,unit,d=3){if(!isFinite(v))return'∞ '+unit;if(v===0)return'0 '+unit;const a=Math.abs(v);
+  const P=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p'],[1e-15,'f']];
+  for(const[k,p]of P){if(a>=k*0.9995)return sig(v/k,d)+' '+p+unit}return sig(v/1e-15,d)+' f'+unit}
+const fmtF=f=>eng(f,'Hz');
+const dB=x=>20*L10(x);
+// ---------- complex
+const cx=(re,im=0)=>({re,im});
+const cadd=(a,b)=>cx(a.re+b.re,a.im+b.im),csub=(a,b)=>cx(a.re-b.re,a.im-b.im);
+const cmul=(a,b)=>cx(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const cdiv=(a,b)=>{const d=b.re*b.re+b.im*b.im;return cx((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)};
+const cabs=a=>Math.hypot(a.re,a.im),cinv=a=>cdiv(cx(1),a),cpar=(a,b)=>cdiv(cmul(a,b),cadd(a,b));
+const cexp=a=>{const e=Math.exp(a.re);return cx(e*Math.cos(a.im),e*Math.sin(a.im))};
+const csqrt=a=>{const r=cabs(a),t=Math.atan2(a.im,a.re)/2;return cx(Math.sqrt(r)*Math.cos(t),Math.sqrt(r)*Math.sin(t))};
+const cscale=(a,k)=>cx(a.re*k,a.im*k);
+// ---------- SVG plotting
+function svgsize(s){return[s.clientWidth||600,s.clientHeight||300]}
+/* axes(svg, {x:[lo,hi], y:[lo,hi], xlog, ylog, xt:[[v,'lab']], yt:[[v,'lab']], xlab, ylab, ml, mr, mt, mb}) */
+function axes(s,o){const[W,H]=svgsize(s);const ml=o.ml??58,mr=o.mr??12,mt=o.mt??10,mb=o.mb??34,w=W-ml-mr,h=H-mt-mb;
+  const tx=v=>o.xlog?L10(v):v,ty=v=>o.ylog?L10(v):v;
+  const x0=tx(o.x[0]),x1=tx(o.x[1]),y0=ty(o.y[0]),y1=ty(o.y[1]);
+  const X=v=>ml+(tx(v)-x0)/(x1-x0)*w,Y=v=>mt+(y1-ty(v))/(y1-y0)*h;
+  const id='c'+s.id;
+  let g=`<defs><clipPath id="${id}"><rect x="${ml}" y="${mt}" width="${w}" height="${h}"/></clipPath></defs>`;
+  g+=`<rect x="${ml}" y="${mt}" width="${w}" height="${h}" fill="none" stroke="var(--rule)"/>`;
+  (o.xt||[]).forEach(([v,t])=>{const x=X(v);if(x<ml-1||x>ml+w+1)return;g+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+h}" stroke="var(--grid)"/><text x="${x}" y="${mt+h+16}" text-anchor="middle">${t}</text>`});
+  (o.yt||[]).forEach(([v,t])=>{const y=Y(v);if(y<mt-1||y>mt+h+1)return;g+=`<line x1="${ml}" x2="${ml+w}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${ml-6}" y="${y+4}" text-anchor="end">${t}</text>`});
+  if(o.xlab)g+=`<text x="${ml+w}" y="${mt+h+30}" text-anchor="end" class="lab">${o.xlab}</text>`;
+  if(o.ylab)g+=`<text x="${ml+6}" y="${mt+14}" class="lab">${o.ylab}</text>`;
+  return{g,X,Y,ml,mt,w,h,W,H,clip:`clip-path="url(#${id})"`}}
+function path(pts,X,Y){let p='',pen=false;for(const[a,b]of pts){if(!isFinite(b)||!isFinite(a)){pen=false;continue}p+=(pen?'L':'M')+X(a).toFixed(1)+' '+Y(b).toFixed(1);pen=true}return p}
+function logspace(a,b,n){const r=[];for(let k=0;k<n;k++)r.push(10**(L10(a)+(L10(b)-L10(a))*k/(n-1)));return r}
+function decadeTicks(lo,hi,unit){const r=[];for(let e=Math.floor(L10(lo));e<=Math.ceil(L10(hi));e++){const v=10**e;if(v>=lo*0.999&&v<=hi*1.001)r.push([v,eng(v,unit,1).replace(' ',' ')])}return r}
+function linTicks(lo,hi,step,fmt=v=>v){const r=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)r.push([v,fmt(+v.toFixed(10))]);return r}
+function narrow(s){return (s.clientWidth||600)<480}
+// ---------- log slider helpers
+const logSlider=(lo,hi)=>({toV:s=>10**(L10(lo)+(L10(hi)-L10(lo))*s/1000),toS:v=>Math.round((L10(v)-L10(lo))/(L10(hi)-L10(lo))*1000)});
+let _rz;function onResize(fn){addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(fn,80)})}
+
+// ---------- 1-D FDTD of a plane wave on a conducting plate, normalized units:
+// c0 = 1, lambda0 = 1 (period 1, omega = 2 pi), eps0 = mu0 = eta0 = 1.
+// s = gamma/(omega eps0), dn = d/lambda0.
+const W0=2*Math.PI,FPP=48;           // frames per period
+function plateConst(s){               // eta_S/eta0, m_S*lambda0 (complex), exact (17.2.9)
+  const y={re:s*W0,im:W0},z={re:0,im:W0};
+  const eta=csqrt(cdiv(z,y)),m=csqrt(cmul(z,y));return{eta,m}}
+function analytic(s,dn){const{eta,m}=plateConst(s),md=cscale(m,dn);
+  const e1=cexp(md),e2=cexp(cscale(md,-1));
+  const ch=cscale(cadd(e1,e2),.5),sh=cscale(csub(e1,e2),.5);
+  const one=cx(1),ie=cinv(eta);
+  const den=cadd(ch,cscale(cmul(cadd(eta,ie),sh),.5));          // E_i/E_t
+  const R=dB(cabs(cdiv(cmul(cadd(eta,one),cadd(eta,one)),cscale(eta,4))));
+  const A=20*L10(Math.E)*m.re*dn;
+  const g=cdiv(csub(eta,one),cadd(eta,one));
+  const B=dB(cabs(csub(one,cmul(cmul(g,g),cexp(cscale(md,-2))))));
+  const Et=cinv(den);
+  // input impedance at the first face and reflection coefficient
+  const xi=cmul(eta,cdiv(cadd(ch,cmul(eta,sh)),cadd(cmul(eta,ch),sh)));
+  const G=cdiv(csub(xi,one),cadd(xi,one));
+  return{eta,m,R,A,B,SE:dB(cabs(den)),Et,G,xi,
+    // phasors (E_i = 1 at x = 0): x in units of lambda0
+    field(x){if(x<0){const a=cexp(cx(0,-W0*x)),b=cmul(G,cexp(cx(0,W0*x)));return{E:cadd(a,b),H:csub(a,b)}}
+      if(x>dn){const a=cmul(Et,cexp(cx(0,-W0*(x-dn))));return{E:a,H:a}}
+      const u=cscale(m,dn-x),p=cexp(u),q=cexp(cscale(u,-1)),c=cscale(cadd(p,q),.5),h=cscale(csub(p,q),.5);
+      return{E:cmul(Et,cadd(c,cmul(eta,h))),H:cmul(Et,cadd(c,cmul(ie,h)))}}}}
+function makeGrid(s,dn){const{m}=plateConst(s);
+  const dlt=1/m.re,lin=W0/m.im,da=1/50,XL=-3.5,XR=2.5;
+  let ds=Math.min(dlt/12,lin/40,dn/20,da);ds=Math.max(ds,1/60000);
+  const ns=Math.min(4000,Math.max(20,Math.ceil(dn/ds)));ds=dn/ns;
+  const grade=[];let h=ds*1.12;while(h<da){grade.push(h);h*=1.12}
+  const gl=grade.reduce((a,b)=>a+b,0);
+  const x=[];let p=0;const left=[];           // build leftwards from 0
+  for(const g of grade){p-=g;left.push(p)}
+  while(p>XL){p-=da;left.push(p)}
+  left.reverse().forEach(v=>x.push(v));const i0=x.length;x.push(0);
+  for(let k=1;k<=ns;k++)x.push(dn*k/ns);const i1=x.length-1;
+  p=dn;for(const g of grade){p+=g;x.push(p)}
+  while(p<XR){p+=da;x.push(p)}
+  return{x:Float64Array.from(x),i0,i1,ns,ds,da,dlt,gl}}
+const srcCW=t=>t<=0?0:(t<2?0.5*(1-Math.cos(Math.PI*t/2)):1)*Math.sin(W0*t);
+const TAU=0.9,T0P=2.6;
+const srcPulse=t=>Math.exp(-(((t-T0P)/TAU)**2))*Math.sin(W0*(t-T0P));
+/* simGen: generator, yields progress in [0,1]; returns frames of E and eta0 H normalized to the incident amplitude */
+function* simGen(s,dn,mode){const G=makeGrid(s,dn),x=G.x,N=x.length,sg=s*W0;
+  const h=new Float64Array(N-1),xh=new Float64Array(N-1);for(let i=0;i<N-1;i++){h[i]=x[i+1]-x[i];xh[i]=.5*(x[i]+x[i+1])}
+  let hmin=Infinity;for(let i=0;i<N-1;i++)hmin=Math.min(hmin,h[i]);
+  const nper=FPP*Math.ceil(1/(0.98*hmin*FPP)),dt=1/nper,every=nper/FPP;
+  const ca=new Float64Array(N),cb=new Float64Array(N),cbr=new Float64Array(N),ch=new Float64Array(N-1);
+  for(let i=0;i<N-1;i++)ch[i]=dt/h[i];
+  for(let i=1;i<N-1;i++){const hd=.5*(h[i-1]+h[i]);
+    const sl=(i-1>=G.i0&&i-1<G.i1)?sg:0,sr=(i>=G.i0&&i<G.i1)?sg:0,si=(sl*h[i-1]+sr*h[i])/(h[i-1]+h[i]);
+    const a=si*dt/2;ca[i]=(1-a)/(1+a);cb[i]=dt/hd/(1+a);cbr[i]=dt/hd}
+  let is=0;for(let i=0;i<N;i++)if(Math.abs(x[i]+3)<Math.abs(x[is]+3))is=i;
+  let ip=G.i1;for(let i=G.i1;i<N;i++)if(Math.abs(x[i]-dn-0.5)<Math.abs(x[ip]-dn-0.5))ip=i;
+  const pulse=mode==='pulse',src=pulse?srcPulse:srcCW,periods=pulse?11:12,nsteps=periods*nper,nfr=periods*FPP;
+  const E=new Float64Array(N),H=new Float64Array(N-1),Er=new Float64Array(N),Hr=new Float64Array(N-1);
+  const FE=new Float32Array(nfr*N),FH=new Float32Array(nfr*(N-1));
+  const envE=new Float64Array(N),envH=new Float64Array(N-1);
+  let aRef=0,aTr=0,aRef0=0;const mL=(dt-h[0])/(dt+h[0]),mR=(dt-h[N-2])/(dt+h[N-2]);
+  const ks=dt/(.5*(h[is-1]+h[is]));               // current sheet at the source node
+  const lastStart=pulse?0:nsteps-nper;let work=0;
+  for(let n=0;n<nsteps;n++){
+    for(let i=0;i<N-1;i++){H[i]-=ch[i]*(E[i+1]-E[i]);Hr[i]-=ch[i]*(Er[i+1]-Er[i])}
+    const e1=E[1],eN=E[N-2],r1=Er[1],rN=Er[N-2];
+    for(let i=1;i<N-1;i++){E[i]=ca[i]*E[i]-cb[i]*(H[i]-H[i-1]);Er[i]-=cbr[i]*(Hr[i]-Hr[i-1])}
+    const g=ks*src((n+.5)*dt);E[is]+=g;Er[is]+=g;
+    E[0]=e1+mL*(E[1]-E[0]);E[N-1]=eN+mR*(E[N-2]-E[N-1]);
+    Er[0]=r1+mL*(Er[1]-Er[0]);Er[N-1]=rN+mR*(Er[N-2]-Er[N-1]);
+    if(n>=lastStart){let v=Math.abs(Er[ip]);if(v>aRef)aRef=v;v=Math.abs(E[ip]);if(v>aTr)aTr=v;v=Math.abs(Er[G.i0]);if(v>aRef0)aRef0=v;
+      for(let i=0;i<N;i++){v=Math.abs(E[i]);if(v>envE[i])envE[i]=v}
+      for(let i=0;i<N-1;i++){v=Math.abs(H[i]);if(v>envH[i])envH[i]=v}}
+    if((n+1)%every===0){const k=(n+1)/every-1;FE.set(E,k*N);FH.set(H,k*(N-1))}
+    work+=N;if(work>4e6){work=0;yield n/nsteps}}
+  const sc=1/aRef0;for(let i=0;i<FE.length;i++)FE[i]*=sc;for(let i=0;i<FH.length;i++)FH[i]*=sc;
+  for(let i=0;i<N;i++)envE[i]*=sc;for(let i=0;i<N-1;i++)envH[i]*=sc;
+  return{G,x,xh,N,nfr,FE,FH,envE,envH,SEsim:dB(aRef/aTr),xs:x[is],xp:x[ip],nper,nsteps,periods,mode,dt,s,dn}}
+function simulate(s,dn,mode){const g=simGen(s,dn,mode);let r=g.next();while(!r.done)r=g.next();return r.value}
+if(typeof module!=='undefined')module.exports={simulate,simGen,analytic,makeGrid,plateConst,FPP,srcCW,srcPulse,TAU,T0P};
+// ---------- page
+const F0=1e9,LAM=C0/F0,WE=2*PI*F0*EPS0,GCU=5.8e7;
+const sG=logSlider(0.05,2000),sD=logSlider(0.2e-3,50e-3);
+const PRE={base:{g:50,d:3e-3,mode:'cw'},thin:{g:1000,d:0.3e-3,mode:'cw'},thick:{g:50,d:10e-3,mode:'cw'},one:{g:20,d:3.56e-3,mode:'cw'},poor:{g:0.2,d:50e-3,mode:'cw'},pulse:{g:50,d:3e-3,mode:'pulse'}};
+let S={...PRE.base},R=null,A=null,fr=0,playing=false,job=0,lastT=null,acc=0;
+const X0=-2.6,X1=2.3,sub=t=>`<tspan font-size="9" baseline-shift="sub">${t}</tspan>`;
+function mag(){if(!$('cmg').checked||!A)return 1;const se=R&&R.mode==='pulse'?R.SEsim:A.SE,a=10**(-se/20);if(a>0.4)return 1;let best=1;
+  for(let k=0;k<=6;k++)for(const b of[1,2,5]){const m=b*10**k;if(m*a<=1.25)best=m}return best}
+function frameT(k){return(k+1)/FPP}
+function inc(t,x){const src=R.mode==='pulse'?srcPulse:srcCW;return x<R.xs?0:src(t-(x-R.xs))}
+let P1=null,P2=null;
+function build1(){const s=$('s1'),m=mag();
+  const a=axes(s,{x:[X0,X1],y:[-2.25,2.25],xt:linTicks(-2,2,1,v=>v),yt:linTicks(-2,2,1,v=>v),xlab:'x / λ'+sub('0'),ylab:'field / E'+sub('i'),ml:40});
+  const xa=a.X(0),xb=Math.max(a.X(R.dn),xa+2.5);let g=a.g;
+  if(m>1)g+=`<rect x="${xb}" y="${a.mt}" width="${a.ml+a.w-xb}" height="${a.h}" fill="var(--band)"/><text x="${a.ml+a.w-8}" y="${a.mt+16}" text-anchor="end" class="lab">transmitted side × ${m.toLocaleString('en')}</text>`;
+  g+=`<line x1="${a.ml}" x2="${a.ml+a.w}" y1="${a.Y(0)}" y2="${a.Y(0)}" stroke="var(--mut)"/>`;
+  g+=`<rect x="${xa}" y="${a.mt}" width="${xb-xa}" height="${a.h}" fill="var(--ink)" opacity=".55"/><text x="${xa-6}" y="${a.mt+a.h-8}" text-anchor="end">plate</text>`;
+  g+=`<g ${a.clip}><path id="p1i" fill="none" stroke="var(--mut)" stroke-dasharray="5 4" stroke-width="1.3"/><path id="p1h" fill="none" stroke="var(--cap)" stroke-width="2"/><path id="p1e" fill="none" stroke="var(--ac)" stroke-width="2"/></g>`;
+  s.innerHTML=g;P1={a,m,pi:$('p1i'),ph:$('p1h'),pe:$('p1e')}}
+function build2(){const s=$('s2'),d=R.dn;
+  const a=axes(s,{x:[-0.25,1.25],y:[-1.15,1.15],xt:linTicks(0,1,0.25,v=>v),yt:linTicks(-1,1,0.5,v=>v),xlab:'x / d',ylab:'field / amplitude at x = 0',ml:44});let g=a.g;
+  g+=`<rect x="${a.X(0)}" y="${a.mt}" width="${a.X(1)-a.X(0)}" height="${a.h}" fill="var(--band)"/><line x1="${a.ml}" x2="${a.ml+a.w}" y1="${a.Y(0)}" y2="${a.Y(0)}" stroke="var(--mut)"/>`;
+  const al=A.m.re*d,ex=[],exn=[];for(let i=0;i<=80;i++){const u=i/80;ex.push([u,Math.exp(-al*u)]);exn.push([u,-Math.exp(-al*u)])}
+  g+=`<g ${a.clip}><path d="${path(ex,a.X,a.Y)}" fill="none" stroke="var(--ink)" stroke-dasharray="6 4" stroke-width="1.2"/><path d="${path(exn,a.X,a.Y)}" fill="none" stroke="var(--ink)" stroke-dasharray="6 4" stroke-width="1.2"/>`;
+  g+=`<path id="p2h" fill="none" stroke="var(--cap)" stroke-width="2"/><path id="p2e" fill="none" stroke="var(--ac)" stroke-width="2"/></g>`;
+  s.innerHTML=g;
+  let ia=0,ib=R.N-1;for(let i=0;i<R.N;i++){if(R.x[i]<-0.25*d)ia=i;if(R.x[i]<=1.25*d)ib=i}
+  P2={a,ia,ib:Math.min(R.N-2,ib+1),pe:$('p2e'),ph:$('p2h'),e0:R.envE[R.G.i0]||1,h0:.5*(R.envH[R.G.i0]+R.envH[R.G.i0-1])||1}}
+function build3(){const s=$('s3'),d=R.dn,cw=R.mode==='cw';
+  const se=Math.max(cw?A.SE:R.SEsim,3),lo=-Math.min(140,Math.ceil((se+12)/20)*20),step=lo<-80?40:20;
+  const a=axes(s,{x:[-0.5,1.5],y:[lo,20],xt:linTicks(-0.5,1.5,0.5,v=>v),yt:linTicks(lo,0,step,v=>v),xlab:'x / d',ylab:'dB re E'+sub('i'),ml:44});let g=a.g;
+  g+=`<rect x="${a.X(0)}" y="${a.mt}" width="${a.X(1)-a.X(0)}" height="${a.h}" fill="var(--band)"/><g ${a.clip}>`;
+  const pe=[],ph=[];for(let i=0;i<R.N-1;i++){const u=R.x[i]/d;if(u<-0.6||u>1.6)continue;pe.push([u,Math.max(dB(R.envE[i]),lo-20)]);ph.push([R.xh[i]/d,Math.max(dB(R.envH[i]),lo-20)])}
+  g+=`<path d="${path(ph,a.X,a.Y)}" fill="none" stroke="var(--cap)" stroke-width="2.4"/><path d="${path(pe,a.X,a.Y)}" fill="none" stroke="var(--ac)" stroke-width="2.4"/>`;
+  if(cw){const ae=[],ah=[];for(let i=0;i<=200;i++){const u=-0.5+2*i/200,f=A.field(u*d);ae.push([u,Math.max(dB(cabs(f.E)),lo-20)]);ah.push([u,Math.max(dB(cabs(f.H)),lo-20)])}
+    g+=`<path d="${path(ae,a.X,a.Y)}" fill="none" stroke="var(--ink)" stroke-dasharray="2 4" stroke-width="1.3"/><path d="${path(ah,a.X,a.Y)}" fill="none" stroke="var(--ink)" stroke-dasharray="2 4" stroke-width="1.3"/>`;
+    const y=a.Y(-A.SE);g+=`<line x1="${a.X(1)}" x2="${a.ml+a.w}" y1="${y}" y2="${y}" stroke="var(--ref)" stroke-width="1"/><text x="${a.ml+a.w-4}" y="${y-5}" text-anchor="end" fill="var(--ref)">−SE</text>`}
+  s.innerHTML=g+'</g>';
+  $('c3').innerHTML=(cw?'Amplitudes at regime, in decibels with respect to the incident wave: ':'Peak values reached at each point, in decibels with respect to the peak of the incident pulse: ')+
+   '<span class="key" style="border-color:var(--ac)"></span><i>E</i> <span class="key" style="border-color:var(--cap)"></span><i>η</i><sub>0</sub><i>H</i>'+
+   (cw?' <span class="key" style="border-top-style:dotted;border-color:var(--ink);border-top-width:2px"></span>the solution of the chapter. Inside the plate the slope is 8.69 dB for each <i>δ<sub>s</sub></i>; behind it both curves sit at −<i>SE</i>.':'.')}
+function pstr(arr,off,xs,i0,i1,X,Y,gain,dn,m,xscale){let p='',pen=false;
+  for(let i=i0;i<=i1;i++){const x=xs[i];let v=arr[off+i]*gain;if(m!==1&&x>dn)v*=m;const xx=X(xscale?x/xscale:x);p+=(pen?'L':'M')+xx.toFixed(1)+' '+Y(v).toFixed(1);pen=true}return p}
+function draw(){if(!R||!P1)return;const k=fr,N=R.N,t=frameT(k);
+  let i0=0,i1=N-2;while(R.x[i0]<X0-0.05)i0++;while(R.x[i1]>X1+0.05)i1--;
+  P1.pe.setAttribute('d',pstr(R.FE,k*N,R.x,i0,i1,P1.a.X,P1.a.Y,1,R.dn,P1.m));
+  P1.ph.setAttribute('d',pstr(R.FH,k*(N-1),R.xh,i0,i1,P1.a.X,P1.a.Y,1,R.dn,P1.m));
+  const pts=[];for(let j=0;j<=500;j++){const x=X0+(X1-X0)*j/500;pts.push([x,inc(t,x)])}
+  P1.pi.setAttribute('d',path(pts,P1.a.X,P1.a.Y));
+  P2.pe.setAttribute('d',pstr(R.FE,k*N,R.x,P2.ia,P2.ib,P2.a.X,P2.a.Y,1/P2.e0,Infinity,1,R.dn));
+  P2.ph.setAttribute('d',pstr(R.FH,k*(N-1),R.xh,P2.ia,P2.ib,P2.a.X,P2.a.Y,1/P2.h0,Infinity,1,R.dn));
+  $('it').value=k;$('ot').textContent='t = '+t.toFixed(2)+' T'}
+const fdB=v=>(Math.abs(v)<0.05?'0.0':v.toFixed(1))+' dB';
+function readouts(){const cw=S.mode==='cw',dl=1/A.m.re*LAM,q=1/cabs(A.eta);
+  $('oSE').textContent=A.SE.toFixed(2)+' dB';$('oR').textContent=fdB(A.R);$('oA').textContent=fdB(A.A);$('oB').textContent=fdB(A.B);
+  $('oSim').textContent=R?(cw&&A.SE>100?'> 100 dB':R.SEsim.toFixed(2)+' dB'+(cw?'':' (peak)')):'…';
+  $('oT').textContent=A.SE>60?(10**(-A.SE/20)).toExponential(1).replace('e-','·10⁻').replace(/(\d)$/,m=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+m]).replace(/⁻(\d)(?=.)/,'⁻$1'):sig(10**(-A.SE/20),2);
+  $('oD').textContent=eng(dl,'m');$('odd').textContent=sig(S.d/dl,3);$('oEta').textContent=sig(q,3);$('oS').textContent=sig(S.g/WE,3);
+  // copper, same thickness, same frequency
+  const dcu=1/Math.sqrt(PI*F0*MU0*GCU),ecu=Math.sqrt(2*PI*F0*MU0/GCU),Rcu=dB(376.73/(4*ecu)),Acu=8.686*S.d/dcu;
+  $('oCu').innerHTML=`<i>δ<sub>s</sub></i> = ${eng(dcu,'m')}, <i>R</i> = ${Rcu.toFixed(0)} dB, <i>A</i> = ${Acu>=1000?sig(Acu,2).replace(/(\d)(?=(\d{3})+$)/g,'$1 '):Acu.toFixed(0)} dB`;
+  const r=S.d/dl,sl=S.g/WE;let t;
+  if(sl<10)t=`Here <i>γ</i> is only ${sig(sl,2)} times <i>ωε</i><sub>0</sub>: the plate is a lossy dielectric more than a conductor. It reflects little and what it does is mostly absorption.`;
+  else if(r<0.8)t=`The plate is thinner than the penetration depth (<i>d</i>/<i>δ<sub>s</sub></i> = ${sig(r,2)}): the wave is not absorbed, it is reflected. The current induced in the plate, almost uniform over the thickness, short-circuits the electric field.`;
+  else if(A.A>A.R+6)t=`Absorption decides: ${sig(r,2)} penetration depths are worth ${A.A.toFixed(0)} dB, against ${A.R.toFixed(0)} dB of reflection. Multiple reflections no longer count.`;
+  else t=`Reflection and absorption are comparable: ${A.R.toFixed(0)} dB and ${A.A.toFixed(0)} dB. The first depends on <i>η</i><sub>0</sub>/|<i>η<sub>S</sub></i>| = ${sig(q,2)}, the second on <i>d</i>/<i>δ<sub>s</sub></i> = ${sig(r,2)}.`;
+  if(!cw)t+=' With the pulse the simulated value is a ratio of peaks: it differs from <i>SE</i> at 1 GHz because the plate attenuates the upper part of the spectrum more than the lower.';
+  $('oVer').innerHTML=t;
+  const m=mag();$('cmag').innerHTML=m>1?`On the right of the plate the two fields are multiplied by ${m.toLocaleString('en')}, otherwise they could not be seen.`:''}
+function compute(){const my=++job;playing=false;$('bplay').textContent='Play';
+  const s=S.g/WE,dn=S.d/LAM;A=analytic(s,dn);A.m=A.m;const hadR=R;R=null;readouts();R=hadR;
+  $('busy').classList.add('on');const gen=simGen(s,dn,S.mode);
+  (function chunk(){if(my!==job)return;const t0=performance.now();let r;
+    do{r=gen.next()}while(!r.done&&performance.now()-t0<30);
+    if(!r.done){$('busy').textContent='computing… '+Math.round(r.value*100)+' %';setTimeout(chunk,0);return}
+    R=r.value;$('busy').classList.remove('on');$('busy').textContent='computing…';$('it').max=R.nfr-1;
+    fr=S.mode==='cw'?R.nfr-FPP:0;rebuild();if(autoplay){autoplay=false;fr=0;play(true)}})()}
+let autoplay=false;
+function rebuild(){if(!R)return;build1();build2();build3();readouts();draw()}
+function play(on){playing=on;$('bplay').textContent=on?'Pause':'Play';if(on){lastT=null;acc=0;requestAnimationFrame(tick)}}
+function tick(ts){if(!playing||!R)return;if(lastT!==null){acc+=(ts-lastT)*0.026;const n=Math.floor(acc);if(n>0){acc-=n;fr+=n;
+      if(fr>=R.nfr){if(R.mode==='cw')fr=R.nfr-FPP+((fr-R.nfr)%FPP);else fr=0}draw()}}
+  lastT=ts;requestAnimationFrame(tick)}
+function sync(){$('ig').value=sG.toS(S.g);$('id').value=sD.toS(S.d);$('og').textContent=sig(S.g,3)+' S/m';$('od').textContent=eng(S.d,'m');
+  $('mcw').classList.toggle('on',S.mode==='cw');$('mpu').classList.toggle('on',S.mode==='pulse')}
+let deb;function changed(now){sync();clearTimeout(deb);deb=setTimeout(compute,now?0:140)}
+const custom=()=>{$('spre').value='custom'};
+$('spre').addEventListener('change',e=>{if(e.target.value!=='custom'){S={...PRE[e.target.value]};autoplay=true;changed(true)}});
+$('ig').addEventListener('input',e=>{S.g=+sG.toV(+e.target.value).toPrecision(3);custom();changed()});
+$('id').addEventListener('input',e=>{S.d=+sD.toV(+e.target.value).toPrecision(3);custom();changed()});
+$('mcw').addEventListener('click',()=>{S.mode='cw';custom();autoplay=true;changed(true)});
+$('mpu').addEventListener('click',()=>{S.mode='pulse';custom();autoplay=true;changed(true)});
+$('cmg').addEventListener('change',rebuild);
+$('bplay').addEventListener('click',()=>play(!playing));
+$('brst').addEventListener('click',()=>{fr=0;draw();play(true)});
+$('it').addEventListener('input',e=>{play(false);fr=+e.target.value;draw()});
+onResize(rebuild);
+autoplay=true;sync();compute();
+
+</script>
+</body>
+</html>

@@ -20,6 +20,7 @@ Each folder holds one page, a single self-contained HTML file that also works of
 | 15 | The height scan on a test site | `scansione-altezza/` |
 | 16 | One end, both ends, and how the shield ends | `schermo-terminazioni/` |
 | 17 | Shielding effectiveness of a plate | `schermatura/` |
+| 17 | A plane wave through a shield, in time | `schermo-nel-tempo/` |
 | 18 | Electrostatic discharge | `scarica-esd/` |
 | 19 | The inverter and its common-mode voltage | `inverter-modo-comune/` |
 | 20 | The rectifier with a capacitor and its harmonics | `raddrizzatore-armoniche/` |
