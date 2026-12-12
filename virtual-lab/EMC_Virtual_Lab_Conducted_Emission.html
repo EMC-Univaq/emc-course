@@ -217,7 +217,7 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
           <label>Switched voltage V<sub>sw</sub> [V]<input type="number" id="Vsw" value="400" step="any" min="1"></label>
           <label>Switching frequency f<sub>0</sub> [kHz]<input type="number" id="f0" value="100" step="any" min="10" max="1000"></label>
           <label>Duty cycle D<input type="number" id="D" value="0.38" step="0.01" min="0.05" max="0.95"></label>
-          <label>Transition time t<sub>r</sub> [ns]<input type="number" id="tr" value="50" step="any" min="5"></label>
+          <label>Transition time τ<sub>r</sub> [ns]<input type="number" id="tr" value="50" step="any" min="5"></label>
           <label>Peak current I<sub>pk</sub> [A]<input type="number" id="Ipk" value="2" step="any" min="0"></label>
           <label>Stray capacitance C<sub>p</sub> [pF]<input type="number" id="Cp" value="30" step="any" min="1"></label>
           <label>Bulk capacitor C<sub>b</sub> [&mu;F]<input type="number" id="Cb" value="100" step="any" min="0.1"></label>
@@ -1406,7 +1406,7 @@ if (typeof module !== 'undefined') module.exports = CECore;
         if (!st.stu) info.textContent = 'Type your student number: the bench will hold a converter of your own, whose parasitic elements are not given.';
         else {
           var q = st.stu, t = 'Converter no. ' + n.replace(/[<>&]/g, '') + '. From its data sheet: V<sub>sw</sub> = <b>' + q.Vsw + ' V</b>, I<sub>pk</sub> = <b>' + q.Ipk + ' A</b>, bulk capacitor <b>' + (q.Cb * 1e6).toFixed(0) + ' &mu;F</b>. The switching frequency, the duty cycle, the transition time, the stray capacitance and the ESR and ESL of the capacitor are to be found from the measurements.';
-          if (false) t += ' <br>Key: f<sub>0</sub> = <b>' + q.f0 / 1e3 + ' kHz</b>, D = <b>' + q.D + '</b>, t<sub>r</sub> = <b>' + (q.tr * 1e9).toFixed(0) + ' ns</b>, C<sub>p</sub> = <b>' + (q.Cp * 1e12).toFixed(0) + ' pF</b>, ESR = <b>' + q.esr + ' &Omega;</b>, ESL = <b>' + (q.esl * 1e9).toFixed(0) + ' nH</b>.';
+          if (false) t += ' <br>Key: f<sub>0</sub> = <b>' + q.f0 / 1e3 + ' kHz</b>, D = <b>' + q.D + '</b>, τ<sub>r</sub> = <b>' + (q.tr * 1e9).toFixed(0) + ' ns</b>, C<sub>p</sub> = <b>' + (q.Cp * 1e12).toFixed(0) + ' pF</b>, ESR = <b>' + q.esr + ' &Omega;</b>, ESL = <b>' + (q.esl * 1e9).toFixed(0) + ' nH</b>.';
           info.innerHTML = t;
         }
       }

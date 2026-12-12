@@ -2137,7 +2137,7 @@ function VLPanel(cfg) {
     } else li.hidden = !teacher;
     if (teacher && !(b.line === 'stu' && !b.stu)) {
       var q = last.pr.st.info, lf = X.lowFreq(p), add = (b.line === 'stu' ? '<br>' : '') + 'Key: l<sub>G</sub> = <b>' + eng(q.lG, 'H/m') + '</b>, l<sub>R</sub> = <b>' + eng(q.lR, 'H/m') + '</b>, l<sub>m</sub> = <b>' + eng(q.lm, 'H/m') + '</b>';
-      if (q.cm !== undefined) add += ', c<sub>m</sub> = <b>' + eng(q.cm, 'F/m') + '</b>, Z<sub>CG</sub> = <b>' + Math.sqrt(q.lG / (q.cG + q.cm)).toFixed(0) + ' &Omega;</b>';
+      if (q.cm !== undefined) add += ', c<sub>m</sub> = <b>' + eng(q.cm, 'F/m') + '</b>, Z<sub>cG</sub> = <b>' + Math.sqrt(q.lG / (q.cG + q.cm)).toFixed(0) + ' &Omega;</b>';
       if (q.lS !== undefined) add += ', l<sub>S</sub> = <b>' + eng(q.lS, 'H/m') + '</b>, c<sub>RS</sub> = <b>' + eng(q.cRS, 'F/m') + '</b>, shield cutoff <b>' + (q.fSh / 1e3).toFixed(2) + ' kHz</b>';
       add += ', R<sub>0</sub> = <b>' + eng(lf.R0, '&Omega;') + '</b>. Low-frequency coefficients for the terminations above: M<sub>NE</sub><sup>IND</sup> = <b>' + eng(lf.NEind, 's') + '</b>, M<sub>NE</sub><sup>CAP</sup> = <b>' + eng(lf.NEcap, 's') +
         '</b>, M<sub>NE</sub><sup>CI</sup> = <b>' + (isFinite(lf.NEci) ? lf.NEci.toExponential(2) : '&mdash;') + '</b>; M<sub>FE</sub><sup>IND</sup> = <b>' + eng(lf.FEind, 's') + '</b>, M<sub>FE</sub><sup>CAP</sup> = <b>' + eng(lf.FEcap, 's') + '</b>, M<sub>FE</sub><sup>CI</sup> = <b>' + (isFinite(lf.FEci) ? lf.FEci.toExponential(2) : '&mdash;') + '</b>.';

@@ -2073,7 +2073,7 @@ function VLPanel(cfg) {
       if (!b.stu) info.textContent = 'Type your student number: the table will hold an apparatus of your own, a digital board with one interface cable, whose clock, layout and cable are not given.';
       else {
         var q = b.stu, t = 'Apparatus no. ' + n.replace(/[<>&]/g, '') + ': a digital board with one interface cable, whose clock, layout and cable are not given. Find its clock frequency, whether it complies and by how much, which of its parts radiates, and what makes it comply. You may disconnect the cable, switch the apparatus off and apply the remedies below.';
-        if (false) t += '<br>Key: f<sub>0</sub> = <b>' + q.f0 / 1e6 + ' MHz</b>, I = <b>' + (q.Id * 1e3).toFixed(0) + ' mA</b>, D = <b>' + q.D + '</b>, t<sub>r</sub> = <b>' + (q.tr * 1e9).toFixed(1) + ' ns</b>, loop <b>' +
+        if (false) t += '<br>Key: f<sub>0</sub> = <b>' + q.f0 / 1e6 + ' MHz</b>, I = <b>' + (q.Id * 1e3).toFixed(0) + ' mA</b>, D = <b>' + q.D + '</b>, τ<sub>r</sub> = <b>' + (q.tr * 1e9).toFixed(1) + ' ns</b>, loop <b>' +
           (q.loopL * 1e3).toFixed(0) + ' &times; ' + (q.loopD * 1e3).toFixed(1) + ' mm</b>, L<sub>p</sub>&minus;M = <b>' + (q.Lsh * 1e9).toFixed(1) + ' nH</b>, cable <b>' + q.cableLen + ' m</b>, ' + (q.cableOr === 'v' ? 'vertical' : 'horizontal') + ', standing-wave model.';
         info.innerHTML = t;
       }

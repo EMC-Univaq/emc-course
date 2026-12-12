@@ -71,9 +71,9 @@ svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);fon
   <span class="key" style="border-top-style:dashed;border-color:var(--ink)"></span>with the other device, for comparison (Fig. 19.2). The shaded band is the conducted band, 150 kHz – 30 MHz.</p>
   <div class="fig" id="fcm"><svg id="scm" aria-label="Common-mode current against cable length"></svg></div>
   <p class="cap">The common-mode current at an edge against the length of the cable:
-  <span class="key" style="border-top-style:dashed;border-color:var(--ink)"></span>the lumped estimate (<i>C</i>′<sub><i>cm</i></sub><i>ℓ</i> + <i>C<sub>wf</sub></i>) d<i>v<sub>cm</sub></i>/d<i>t</i>, eq. (19.4.1)
+  <span class="key" style="border-top-style:dashed;border-color:var(--ink)"></span>the lumped estimate (<i>C</i>′<sub><i>cm</i></sub><i>𝓛</i> + <i>C<sub>wf</sub></i>) d<i>v<sub>cm</sub></i>/d<i>t</i>, eq. (19.4.1)
   <span class="key" style="border-top-style:dotted;border-color:var(--ink);border-top-width:2px"></span>the surge Δ<i>v<sub>cm</sub></i>/<i>Z<sub>cm</sub></i>, eq. (19.4.2)
-  <span class="key" style="border-color:var(--ref)"></span>the one that applies, the smaller as long as the edge is shorter than the round trip 2<i>ℓ</i>/<i>v</i>.</p>
+  <span class="key" style="border-color:var(--ref)"></span>the one that applies, the smaller as long as the edge is shorter than the round trip 2<i>𝓛</i>/<i>v</i>.</p>
 </div>
 
 <aside>
@@ -100,7 +100,7 @@ svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);fon
     <label for="im"><span>Modulation index <i>m</i></span><output id="om"></output></label><input type="range" id="im" min="0" max="100">
     <label for="itr"><span>Rise time <i>τ<sub>r</sub></i></span><output id="otr"></output></label><input type="range" id="itr" min="0" max="1000"></div>
   <div><h2>Cable and motor</h2>
-    <div class="grid2"><label><span>Length <i>ℓ</i> [m]</span><input type="number" id="il" step="1" min="0.1"></label>
+    <div class="grid2"><label><span>Length <i>𝓛</i> [m]</span><input type="number" id="il" step="1" min="0.1"></label>
     <label><span><i>C</i>′<sub><i>cm</i></sub> [pF/m]</span><input type="number" id="icp" step="10" min="1"></label>
     <label><span>Winding <i>C<sub>wf</sub></i> [nF]</span><input type="number" id="icw" step="0.5" min="0"></label>
     <label><span><i>Z<sub>cm</sub></i> [Ω]</span><input type="number" id="iz" step="1" min="1"></label>
@@ -110,7 +110,7 @@ svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);fon
 
 <div class="note">
 <p><b>What to try.</b> With <i>V<sub>dc</sub></i> = 560 V each step of the staircase is 187 V: the motor, fed by a balanced three-phase system, is moved with respect to earth by a 187 V staircase some 24 000 times a second. Go from the IGBT, 100 ns, to silicon carbide, 20 ns. Below 3 MHz the envelope does not change at all, because the amplitude of the step and the repetition rate are the same; above, the faster device gains 10 dB at 10 MHz and 14 dB at 30 MHz. For the current at an edge the lumped estimate gives 26 A on 30 m of cable, and 131 A with silicon carbide. Both are wrong: the edge is shorter than the time the cable takes to respond, the converter sees the common-mode impedance of the line, and the current is 187/19 = 9.8 A for either device. Shorten the cable to a few meters and the lumped estimate becomes the right one.</p>
-<p><b>The model.</b> Sine-triangle modulation of a two-level bridge with three references displaced by 120°, as in Fig. 19.1; the edges are drawn vertical in the time plot. The spectrum is the straight-line bound of a trapezoidal train with amplitude <i>V<sub>dc</sub></i>/3, repetition frequency 3<i>f<sub>sw</sub></i>, duty cycle 0.5 and rise time <i>τ<sub>r</sub></i>, Section 19.2.1. The current takes the smaller of the lumped and the surge values when <i>τ<sub>r</sub></i> &lt; 2<i>ℓ</i>/<i>v</i> and the lumped one otherwise, which is the rule of the chapter; the transition between the two is in reality gradual. The cable data are those of the shielded four-core cable of Section 19.3: <i>C</i>′<sub><i>cm</i></sub> = 302 pF/m, <i>Z<sub>cm</sub></i> = 19 Ω, <i>v</i> = 1.73·10<sup>8</sup> m/s.</p>
+<p><b>The model.</b> Sine-triangle modulation of a two-level bridge with three references displaced by 120°, as in Fig. 19.1; the edges are drawn vertical in the time plot. The spectrum is the straight-line bound of a trapezoidal train with amplitude <i>V<sub>dc</sub></i>/3, repetition frequency 3<i>f<sub>sw</sub></i>, duty cycle 0.5 and rise time <i>τ<sub>r</sub></i>, Section 19.2.1. The current takes the smaller of the lumped and the surge values when <i>τ<sub>r</sub></i> &lt; 2<i>𝓛</i>/<i>v</i> and the lumped one otherwise, which is the rule of the chapter; the transition between the two is in reality gradual. The cable data are those of the shielded four-core cable of Section 19.3: <i>C</i>′<sub><i>cm</i></sub> = 302 pF/m, <i>Z<sub>cm</sub></i> = 19 Ω, <i>v</i> = 1.73·10<sup>8</sup> m/s.</p>
 </div>
 </div>
 <script>
@@ -180,7 +180,7 @@ function drawCm(){
   const a=axes(s,L10(0.3),L10(300),ylo,yhi,xt,yt,'i<tspan font-size="9" baseline-shift="sub">cm</tspan>');let g=a.g+`<g clip-path="url(#cscm)">`;
   const P=fn=>'M'+pts.map(([l,q])=>a.X(l).toFixed(1)+' '+a.Y(L10(Math.max(fn(q),1e-6))).toFixed(1)).join('L');
   g+=`<path d="${P(q=>q.lump)}" fill="none" stroke="var(--ink)" stroke-dasharray="6 4" stroke-width="1.4"/><path d="${P(q=>q.surge)}" fill="none" stroke="var(--ink)" stroke-dasharray="1.5 3" stroke-width="2"/><path d="${P(q=>q.use)}" fill="none" stroke="var(--ref)" stroke-width="2.6"/></g>`;
-  const lc=S.tr*S.v*C0/2;if(lc>0.3&&lc<300)g+=`<line x1="${a.X(lc)}" x2="${a.X(lc)}" y1="${a.mt}" y2="${a.mt+a.h}" stroke="var(--mut)" stroke-dasharray="1.5 3"/><text x="${a.X(lc)+4}" y="${a.mt+a.h-6}">2ℓ/v = τr</text>`;
+  const lc=S.tr*S.v*C0/2;if(lc>0.3&&lc<300)g+=`<line x1="${a.X(lc)}" x2="${a.X(lc)}" y1="${a.mt}" y2="${a.mt+a.h}" stroke="var(--mut)" stroke-dasharray="1.5 3"/><text x="${a.X(lc)+4}" y="${a.mt+a.h-6}">2𝓛/v = τr</text>`;
   const q=icm(S.ell);g+=`<circle cx="${a.X(S.ell)}" cy="${a.Y(L10(q.use))}" r="5" fill="var(--ref)"/>`;
   s.innerHTML=g;
 }
