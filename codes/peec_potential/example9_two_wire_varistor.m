@@ -60,10 +60,10 @@ fprintf('varistor S14K275: alpha = %.2f\n', alpha);
 fprintf('mains peak 230*sqrt(2)*1.1 = %.0f V, below V(1 mA) = %.0f V\n', ...
         230*sqrt(2)*1.1, V1);
 
-cases(1) = struct('name', 'slow', 'tau1', 68.22e-6, 'tau2', 0.4050e-6, ...
+cases(1) = struct('name', 'slow', 'tau1', 0.4050e-6, 'tau2', 68.22e-6, ...
                   'T', 4e-4, 'N', 2^18, 'tu', 1e-6, 'tlab', '$t$ [$\mu$s]', ...
                   'tshow', 100e-6, 'tchk', 20e-6, 'nx', 10);
-cases(2) = struct('name', 'fast', 'tau1', 60e-9, 'tau2', 0.4e-9, ...
+cases(2) = struct('name', 'fast', 'tau1', 0.4e-9, 'tau2', 60e-9, ...
                   'T', 2e-6, 'N', 2^16, 'tu', 1e-9, 'tlab', '$t$ [ns]', ...
                   'tshow', 300e-9, 'tchk', 300e-9, 'nx', 34);
 
@@ -73,9 +73,9 @@ for c = 1:numel(cases)
 
     dt = cs.T/cs.N;
     t  = (0:cs.N-1)*dt;
-    tp = log(cs.tau1/cs.tau2)*cs.tau1*cs.tau2/(cs.tau1 - cs.tau2);
-    pk = exp(-tp/cs.tau1) - exp(-tp/cs.tau2);
-    vsf = @(tt) V0*(exp(-tt/cs.tau1) - exp(-tt/cs.tau2))/pk;
+    tp = log(cs.tau2/cs.tau1)*cs.tau2*cs.tau1/(cs.tau2 - cs.tau1);
+    pk = exp(-tp/cs.tau2) - exp(-tp/cs.tau1);
+    vsf = @(tt) V0*(exp(-tt/cs.tau2) - exp(-tt/cs.tau1))/pk;
     vs  = vsf(t);
 
     % static partial elements (as in Example 8)

@@ -31,8 +31,8 @@ clear;
 close all
 fig_style;
 
-tau1_eft = 52.97e-9;  tau2_eft = 3.333e-9;     % 5/50 ns
-tau1_sv  = 68.5e-6;   tau2_sv  = 0.4e-6;       % 1.2/50 us
+tau1_eft = 3.333e-9;  tau2_eft = 52.97e-9;     % 5/50 ns
+tau1_sv  = 0.4e-6;    tau2_sv  = 68.5e-6;      % 1.2/50 us
 tau1_si  = 11.80e-6;  tau2_si  = 8.422e-6;     % 8/20 us, Heidler n = 3
 
 % ------------------------------------------------- the fast transient pulse
@@ -51,10 +51,10 @@ save_fig(1, 'eft_pulse', 16, 6);
 % ------------------------------------------------------- and its spectrum
 fs = logspace(4, 8.7, 600)';
 ws = 2*pi*fs;
-S = abs(1./(1/tau1_eft + 1j*ws) - 1./(1/tau2_eft + 1j*ws));
+S = abs(1./(1/tau2_eft + 1j*ws) - 1./(1/tau1_eft + 1j*ws));
 S = S/S(1);
 fprintf('corners of the spectrum: %.2f MHz and %.1f MHz\n', ...
-        1/(2*pi*tau1_eft)/1e6, 1/(2*pi*tau2_eft)/1e6);
+        1/(2*pi*tau2_eft)/1e6, 1/(2*pi*tau1_eft)/1e6);
 
 figure(2)
 semilogx(fs, 20*log10(S), 'k-'); grid on

@@ -130,7 +130,7 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
 <div class="wrap">
   <div class="head">
     <h1>Conducted Emission Bench</h1>
-    <p>A switching converter behind a LISN, measured with an emulated spectrum analyzer. Set the instrument as you would on a real bench, read the spectrum, compare it with the limits and design the mains filter.</p>
+    <p>A switching converter behind a LISN, measured with an emulated spectrum analyzer. Set the instrument as you would on a real bench, read the spectrum, compare it with the limits and design the line filter.</p>
   </div>
 
   <div class="grid">
@@ -180,8 +180,8 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
 
     <section class="bench" aria-label="Test bench">
       <h2>Bench</h2>
-      <svg class="chain" viewBox="0 0 440 150" role="img" aria-label="Mains, LISN, filter and converter; the LISN output goes to the analyzer through a limiter and a cable">
-        <rect class="box" x="4" y="30" width="56" height="40"/><text x="32" y="48" text-anchor="middle">Mains</text><text class="sm" x="32" y="61" text-anchor="middle">P, N, PE</text>
+      <svg class="chain" viewBox="0 0 440 150" role="img" aria-label="AC line, LISN, filter and converter; the LISN output goes to the analyzer through a limiter and a cable">
+        <rect class="box" x="4" y="30" width="56" height="40"/><text x="32" y="48" text-anchor="middle">AC line</text><text class="sm" x="32" y="61" text-anchor="middle">P, N, PE</text>
         <rect class="box" x="86" y="30" width="78" height="40"/><text x="125" y="48" text-anchor="middle">LISN</text><text class="sm" x="125" y="61" text-anchor="middle">50 &mu;H / 50 &Omega;</text>
         <g id="svgFilter"><rect class="box" x="190" y="30" width="88" height="40"/><text x="234" y="48" text-anchor="middle">Filter</text><text class="sm" x="234" y="61" text-anchor="middle">C<tspan baseline-shift="sub" font-size="8">X</tspan>, L<tspan baseline-shift="sub" font-size="8">cm</tspan>, C<tspan baseline-shift="sub" font-size="8">Y</tspan>, L<tspan baseline-shift="sub" font-size="8">dm</tspan></text></g>
         <rect class="box" x="304" y="30" width="132" height="40"/><text x="370" y="48" text-anchor="middle">Converter</text><text class="sm" x="370" y="61" text-anchor="middle" id="svgConvTxt">400 V, 100 kHz</text>
@@ -233,7 +233,7 @@ textarea.copybuf { width: 100%; height: 90px; font-family: var(--f-mono); font-s
       </details>
 
       <details open>
-        <summary>Mains filter</summary>
+        <summary>Line filter</summary>
         <label class="check"><input type="checkbox" id="filter"> Filter inserted between the LISN and the converter</label>
         <div class="params">
           <label>X capacitors C<sub>X</sub> [nF], two<input type="number" id="Cx" value="470" step="any" min="0"></label>

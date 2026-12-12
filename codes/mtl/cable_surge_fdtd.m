@@ -31,8 +31,8 @@ R = rac*eye(3) + r0*ones(3);  G = zeros(3);
 Zc0 = v*mu0*epsd*(Pii + 2*Pij);  Zc1 = v*mu0*epsd*(Pii - Pij);
 
 % ---------------- surge 1.2/50 us
-V0p = 1e3;  tau1 = 68.22e-6;  tau2 = 0.4049e-6;  ks = 1.037;
-vs  = @(t) ks*V0p*(exp(-t/tau1) - exp(-t/tau2)).*(t >= 0);
+V0p = 1e3;  tau1 = 0.4049e-6;  tau2 = 68.22e-6;  ks = 1.037;
+vs  = @(t) ks*V0p*(exp(-t/tau2) - exp(-t/tau1)).*(t >= 0);
 vS  = @(t) [vs(t); 0; 0];
 vL  = @(t) zeros(3, 1);
 

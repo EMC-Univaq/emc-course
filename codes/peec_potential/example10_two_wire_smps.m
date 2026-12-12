@@ -39,7 +39,7 @@ paperStyle();
 l = 1;  r = 0.5e-3;  d = 5e-3;  sigma = 5.8e7;  nx = 10;
 % source
 Rs = 2;  Vm = 230*sqrt(2);  V0 = 1e3;  t0 = 20e-6;
-tau1 = 68.22e-6;  tau2 = 0.4050e-6;
+tau1 = 0.4050e-6;  tau2 = 68.22e-6;
 % power supply input
 par.CX  = 2e-9;   par.Cj = 50e-12;  par.Rdc = 680;
 par.Isd = 1e-9;   par.nd = 1.7;     par.Vt  = 0.025852;
@@ -62,10 +62,10 @@ par.Rf = 0.2;                         % resistance of the filter inductor
 
 % time axis and source
 T  = 1e-3;  N = 2^18;  dt = T/N;  t = (0:N-1)*dt;
-tp = log(tau1/tau2)*tau1*tau2/(tau1 - tau2);
-pk = exp(-tp/tau1) - exp(-tp/tau2);
+tp = log(tau2/tau1)*tau2*tau1/(tau2 - tau1);
+pk = exp(-tp/tau2) - exp(-tp/tau1);
 ts = max(t - t0, 0);
-surge = V0*(exp(-ts/tau1) - exp(-ts/tau2))/pk;
+surge = V0*(exp(-ts/tau2) - exp(-ts/tau1))/pk;
 u  = Vm*cos(2*pi*50*t) + surge;
 
 % PEEC model of the line, static

@@ -88,14 +88,14 @@ for k = 1:size(mat,1)
   fprintf('%-20s', mat{k,1});  fprintf('%10.0f', mud);  fprintf('\n');
 end
 mur = mat{2,2}; Js = mat{2,3};
-fprintf('mumetal at H = 10 A/m: mu_d/mu0 = %.0f, i.e. mu_max divided by %.1f\n', ...
+fprintf('mu-metal at H = 10 A/m: mu_d/mu0 = %.0f, i.e. mu_max divided by %.1f\n', ...
         1+(mur-1)/(1+(mur-1)*mu0*10/Js)^2, mur/(1+(mur-1)/(1+(mur-1)*mu0*10/Js)^2));
-% the 47 dB of 1 mm of mumetal at 50 Hz are computed
+% the 47 dB of 1 mm of mu-metal at 50 Hz are computed
 % with the mu_r = 1e5 of the table of materials, so
 % they scale as sqrt(mu_d/1e5), not as sqrt(mu_d/mu_max)
 mud10 = 1+(mur-1)/(1+(mur-1)*mu0*10/Js)^2;
 fprintf('A_dB grows as sqrt(mu): the 47 dB of 1 mm\n');
-fprintf('of mumetal at 50 Hz (mu_r = 1e5) become\n');
+fprintf('of mu-metal at 50 Hz (mu_r = 1e5) become\n');
 fprintf('%.1f dB in a field of 10 A/m\n', ...
         47.26*sqrt(mud10/1e5));
 

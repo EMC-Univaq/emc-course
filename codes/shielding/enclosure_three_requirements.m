@@ -11,7 +11,7 @@
 %
 % with single sheets of at most 1 mm and a total wall of at most 1.5 mm.
 % The candidates are the four materials of Table "Physical properties of
-% materials commonly used for shields": copper, aluminium, steel, mumetal.
+% materials commonly used for shields": copper, aluminum, steel, mu-metal.
 %
 % THE MODEL.  The shield is treated as the chapter treats it, as a cascade of
 % transmission-line sections: for a single layer
@@ -60,9 +60,9 @@ Hsrc  = Bsrc/mu0;
 
 %  name          sigma [S/m]   mu_r    B_s [T]   (B_s from the alloy table)
 mat = { 'Copper',    5.8e7,    1,      NaN ;
-        'Aluminium', 2.8e7,    1,      NaN ;
+        'Aluminum',  2.8e7,    1,      NaN ;
         'Steel',     2.2e6,    5e3,    2.15 ;
-        'Mumetal',   1.5e6,    1e5,    0.65 };
+        'Mu-metal',  1.5e6,    1e5,    0.65 };
 
 etaS = @(f,sg,mu) sqrt(1i*2*pi*f*mu/sg);
 mS   = @(f,sg,mu) sqrt(1i*2*pi*f*mu*sg);
@@ -131,7 +131,7 @@ for k = 3:4
 end
 
 % ================= 4. the two-layer wall ================================
-fprintf('\n--- wall of 1 mm steel outside + 0.5 mm mumetal inside ---\n');
+fprintf('\n--- wall of 1 mm steel outside + 0.5 mm mu-metal inside ---\n');
 mud_st = FKmud(Hsrc, mat{3,3}, mat{3,4});
 [~,~,~,SEout] = se1(50, mat{3,2}, mu0*mud_st, 1e-3, ZW50);
 Hin = Hsrc/10^(SEout/20);
@@ -220,7 +220,7 @@ for k = 1:size(SEa,1)
   loglog(fa, SEa(k,:), sty{k}, 'Color', [0 0 0]); hold on;
 end
 grid on; xlabel('$f\ [\mathrm{Hz}]$'); ylabel('$SE_{dB}$');
-legend([mat(:,1)', {'steel+mumetal'}], 'Location', 'northwest');
+legend([mat(:,1)', {'steel+mu-metal'}], 'Location', 'northwest');
 subplot(2,1,2);
 for k = 1:size(Rb,1)
   semilogx(fb, Rb(k,:), sty{k}, 'Color', [0 0 0]); hold on;
@@ -228,7 +228,7 @@ end
 grid on; xlabel('$f\ [\mathrm{Hz}]$'); ylabel('$R_{dB}$');
 try, save_fig('enclosure_three_requirements'); catch, end
 
-nm = [mat(:,1)', {'steel + mumetal'}];
+nm = [mat(:,1)', {'steel + mu-metal'}];
 fid = fopen('enclosure_three_requirements.pgf','w');
 fprintf(fid,'%%%% panel (a): SE against a magnetic near-field source at r = %g m\n', r);
 for k = 1:size(SEa,1)

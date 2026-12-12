@@ -33,13 +33,13 @@ sigma = 5.8e7;  rc = 3e-3;  l = 1;  d = 0.02;
 Rs = 10;  RL = 30;  CL = 2e-9;  c0 = 3e8;
 Vpk = 4000;                     % peak of the pulse
 % choose one of the two pulses:
-tau1 = 52.97e-9;  tau2 = 3.333e-9;   % EFT, 5/50 ns
-% tau1 = 60e-9;     tau2 = 0.4e-9;   % 0.4/60 ns
+tau1 = 3.333e-9;  tau2 = 52.97e-9;   % EFT, 5/50 ns
+% tau1 = 0.4e-9;    tau2 = 60e-9;    % 0.4/60 ns
 V0 = 430;  I0 = 1e-3;  alpha = 21.6; % varistor
 
-tp = log(tau1/tau2)*tau1*tau2/(tau1 - tau2);
-eta = exp(-tp/tau1) - exp(-tp/tau2);
-vsf = @(t) Vpk/eta*(exp(-t/tau1) - exp(-t/tau2));
+tp = log(tau2/tau1)*tau2*tau1/(tau2 - tau1);
+eta = exp(-tp/tau2) - exp(-tp/tau1);
+vsf = @(t) Vpk/eta*(exp(-t/tau2) - exp(-t/tau1));
 tmax = 2e-6;  nt = 2^16;
 t = linspace(0, tmax, nt);  dt = t(2) - t(1);
 vs = vsf(t);

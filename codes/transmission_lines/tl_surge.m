@@ -5,8 +5,8 @@
 %
 % A conductor of radius 1 cm runs 5 m above a perfectly conducting ground
 % for 30 km. A generator with an internal resistance of 2 ohm applies the
-% double exponential vs(t) = V0*(exp(-t/tau1) - exp(-t/tau2)), V0 = 1 kV,
-% tau1 = 70 us, tau2 = 2 us; the far end is closed on 100 ohm.
+% double exponential vs(t) = V0*(exp(-t/tau2) - exp(-t/tau1)), V0 = 1 kV,
+% tau1 = 2 us, tau2 = 70 us; the far end is closed on 100 ohm.
 %
 % 1. Lattice diagram (lossless line, exact): TL_BOUNCE.
 % 2. Frequency domain and inverse FFT, with the chain parameters
@@ -30,8 +30,8 @@ fig_style;
 mu0 = 4*pi*1e-7;  eps0 = 8.854187817e-12;
 h = 5;  rw = 1e-2;  len = 30e3;  sigma = 1e6;
 RS = 2;  RL = 100;
-V0 = 1e3;  tau1 = 70e-6;  tau2 = 2e-6;
-vs = @(t) V0*(exp(-max(t, 0)/tau1) - exp(-max(t, 0)/tau2)).*(t >= 0);
+V0 = 1e3;  tau1 = 2e-6;  tau2 = 70e-6;
+vs = @(t) V0*(exp(-max(t, 0)/tau2) - exp(-max(t, 0)/tau1)).*(t >= 0);
 
 l  = mu0/(2*pi)*log(2*h/rw);
 c  = mu0*eps0/l;
@@ -41,7 +41,7 @@ TD = len/v;
 r  = 1/(sigma*pi*rw^2);
 gS = (RS - Zc)/(RS + Zc);
 gL = (RL - Zc)/(RL + Zc);
-tpk = tau1*tau2/(tau1 - tau2)*log(tau1/tau2);
+tpk = tau2*tau1/(tau2 - tau1)*log(tau2/tau1);
 
 fprintf('\nline: l = %.3f uH/m, c = %.3f pF/m, Zc = %.1f ohm, TD = %.1f us\n', ...
         l*1e6, c*1e12, Zc, TD*1e6);

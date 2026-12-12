@@ -9,8 +9,8 @@
 %  wire 2 on the line y = d (nodes nx+2 ... 2nx+2); the + terminal of the
 %  source is on wire 2. vs(t) is a double exponential of 1 kV peak:
 %
-%    slow pulse  1.2/50 us (tau1 = 68.22 us, tau2 = 0.405 us), ~200 us long
-%    fast pulse  tau1 = 60 ns, tau2 = 0.4 ns: rise ~1 ns, ~200 ns long
+%    slow pulse  1.2/50 us (tau1 = 0.405 us, tau2 = 68.22 us), ~200 us long
+%    fast pulse  tau1 = 0.4 ns, tau2 = 60 ns: rise ~1 ns, ~200 ns long
 %
 %  For each pulse the number of cells per wire follows from the spectrum
 %  of vs (cells of at most a tenth of the shortest significant wavelength)
@@ -50,10 +50,10 @@ Rs = 20;  RL = 30;  CL = 2e-9;
 % source
 V0 = 1e3;
 
-cases(1) = struct('name', 'slow', 'tau1', 68.22e-6, 'tau2', 0.4050e-6, ...
+cases(1) = struct('name', 'slow', 'tau1', 0.4050e-6, 'tau2', 68.22e-6, ...
                   'T', 1e-3, 'N', 2^19, 'tu', 1e-6, 'tlab', '$t$ [$\mu$s]', ...
                   'tshow', 300e-6);
-cases(2) = struct('name', 'fast', 'tau1', 60e-9, 'tau2', 0.4e-9, ...
+cases(2) = struct('name', 'fast', 'tau1', 0.4e-9, 'tau2', 60e-9, ...
                   'T', 2e-6, 'N', 2^16, 'tu', 1e-9, 'tlab', '$t$ [ns]', ...
                   'tshow', 300e-9);
 
@@ -73,9 +73,9 @@ for c = 1:numel(cases)
     %  ---------------------------------------------------------------
     dt = cs.T/cs.N;
     t  = (0:cs.N-1)*dt;                   % row vector, as FFT_UAq wants
-    tp = log(cs.tau1/cs.tau2)*cs.tau1*cs.tau2/(cs.tau1 - cs.tau2);
-    pk = exp(-tp/cs.tau1) - exp(-tp/cs.tau2);
-    vs = V0*(exp(-t/cs.tau1) - exp(-t/cs.tau2))/pk;
+    tp = log(cs.tau2/cs.tau1)*cs.tau2*cs.tau1/(cs.tau2 - cs.tau1);
+    pk = exp(-tp/cs.tau2) - exp(-tp/cs.tau1);
+    vs = V0*(exp(-t/cs.tau2) - exp(-t/cs.tau1))/pk;
 
     Tr = fft_UAq(t, vs);
     f  = Tr(1,:);
