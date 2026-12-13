@@ -1,8 +1,8 @@
 % twisted_pair_pickup.m
 % Differential-mode pick-up of a twisted two-wire line illuminated by a plane
-% wave travelling along the line (worst case, end-fire incidence).
+% wave traveling along the line (worst case, end-fire incidence).
 %
-% The line is modelled, as in the planar model of Chapter "Radiated
+% The line is modeled, as in the planar model of Chapter "Radiated
 % susceptibility of lines", as a cascade of N loops of length ls = p/2 and area
 % s*ls, whose orientation is reversed from one loop to the next.  The
 % open-circuit differential electromotive force is the alternating sum of the
@@ -55,13 +55,13 @@ fprintf('  common-mode e.m.f.                   %8.3f  V\n', Vc0);
 fprintf('  differential part of it (%.0f%% unbal.) %8.3f mV\n', 100*eps_u, 1e3*eps_u*Vc0);
 
 fprintf('\nfloors relative to the untwisted pair:\n');
-fprintf('  one uncancelled half twist  1/N     = %6.1f dB\n', 20*log10(1/N));
+fprintf('  one uncanceled half twist   1/N     = %6.1f dB\n', 20*log10(1/N));
 fprintf('  common mode, %.0f%% unbalance  eps h/s = %6.1f dB\n', 100*eps_u, 20*log10(eps_u*h/s));
 fx = c0/(pi*p)*2*atan(1/N);                 % where tan curve meets the 1/N floor
 fy = c0/(pi*p)*2*atan(eps_u*h/s);           % where it meets the common-mode floor
 fprintf('  tan curve crosses 1/N at            %6.1f MHz\n', fx/1e6);
 fprintf('  tan curve crosses the c.m. floor at %6.2f GHz\n', fy/1e9);
-fprintf('  twisting is lost (p = lambda) at    %6.2f GHz\n', c0/p/1e9);
+fprintf('  twisting is lost (p = lambda/2) at  %6.2f GHz; tan infinite (p = lambda) at %6.2f GHz\n', c0/(2*p)/1e9, c0/p/1e9);
 
 % ----- figure -------------------------------------------------------------
 f  = logspace(6, log10(1.4e10), 400);
@@ -75,6 +75,6 @@ xlabel('$f$ [Hz]', 'Interpreter', 'latex');
 ylabel('differential pick-up relative to the untwisted pair [dB]', ...
        'Interpreter', 'latex');
 legend({'twisted pair, even number of half twists', 'untwisted pair', ...
-        'one uncancelled half twist, $1/N$', 'common mode, 1 \% unbalance'}, ...
+        'one uncanceled half twist, $1/N$', 'common mode, 1 \% unbalance'}, ...
        'Interpreter', 'latex', 'Location', 'northwest');
 set(gca, 'TickLabelInterpreter', 'latex');

@@ -8,8 +8,8 @@ function drive_emc
 %   four-core motor cable, the overvoltage at the motor terminals, the
 %   common-mode current in both the surge and the capacitive regime, the
 %   bearing voltage ratio and the shaft voltage, the inductance of a pigtail
-%   termination, and the mains terminal disturbance voltage compared with the
-%   limits of IEC 61800-3.
+%   termination, and the disturbance voltage at the line terminals compared
+%   with the limits of IEC 61800-3.
 %
 %   The case is an 11 kW, four-pole, 400 V machine (rated current 21 A) fed
 %   through 30 m of screened 4 mm^2 four-core cable by a two-level converter
@@ -120,8 +120,8 @@ function drive_emc
     fprintf('  BVR = %.2f %% with one bearing insulated -> v_shaft = %.1f V (worse)\n',...
             100*Cwr/(Cwr+Crf+Cb), Cwr/(Cwr+Crf+Cb)*Vdc/2);
     fprintf('  breakdown of a 0.5 um film at 15 V/um = %.1f V\n', 7.5);
-    fprintf('  1 mH choke at 3f_sw = %.0f kHz: %.0f ohm against %.0f ohm of C_wf\n',...
-            3*fsw/1e3, 2*pi*3*fsw*1e-3, 1/(2*pi*3*fsw*Cwf));
+    fprintf('  1 mH choke at f_sw = %.0f kHz: %.0f ohm against %.0f ohm of C_wf\n',...
+            fsw/1e3, 2*pi*fsw*1e-3, 1/(2*pi*fsw*Cwf));
 
     % ------------------------------------------------------ termination
     Lp  = @(lp,ap) mu0*lp/(2*pi)*(log(2*lp/ap)-1);
@@ -151,7 +151,7 @@ function drive_emc
                 f(i)/1e6, db(VamnS(i)), db(VamnS(i))-limit_C3(f(i)),...
                 db(VamnS(i))-limit_C1(f(i)));
     end
-    fprintf('  first common-mode resonance of the cable: v/4l = %.2f MHz\n', v/(4*ell)/1e6);
+    fprintf('  cable closed on C_wf: resonances spaced by v/2l = %.2f MHz (v/4l = %.2f MHz if open)\n', v/(2*ell)/1e6, v/(4*ell)/1e6);
     Z150 = Zamn + cm_zin(0.15e6, Zcm, v, ell, Cwf);   % complex, not its modulus
     for L = [1e-3 2e-3 5e-3]
         fprintf('  choke %.0f mH at 150 kHz: IL = %.1f dB\n', 1e3*L,...

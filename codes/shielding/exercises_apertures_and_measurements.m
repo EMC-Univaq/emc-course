@@ -32,7 +32,7 @@ eps0  = 8.8541878128e-12;
 c0    = 1/sqrt(mu0*eps0);
 eta0  = sqrt(mu0/eps0);
 
-gam   = 2.8e7;          % aluminium, Table of the physical properties
+gam   = 2.8e7;          % aluminum, Table of the physical properties
 mu    = mu0;
 
 dep   = @(f)     1./sqrt(pi*f*mu*gam);
@@ -45,7 +45,7 @@ SEslot= @(l,d,lam) 20*log10(lam./(2*l)) + 27.3*d./l;
 
 fprintf('\n=============== ENCLOSURE WITH APERTURES ===============\n');
 d = 1.0e-3;  f0 = 100e6;  lam0 = c0/f0;
-fprintf('wall: aluminium d = %.1f mm, f0 = %.0f MHz, lambda = %.3f m\n', d*1e3, f0/1e6, lam0);
+fprintf('wall: aluminum d = %.1f mm, f0 = %.0f MHz, lambda = %.3f m\n', d*1e3, f0/1e6, lam0);
 fprintf('  delta_s  = %.3f um,  d/delta_s = %.1f\n', dep(f0)*1e6, d/dep(f0));
 fprintf('  A_dB = %.1f dB   R_dB = %.2f dB (approx %.2f)   B_dB = %.3g dB\n', ...
         AdB(f0,d), RdB(eta0,f0), 31.50-10*log10(mu*f0/gam), BdB(eta0,f0,d));
@@ -58,18 +58,19 @@ fprintf('  lid seam         l = %.0f mm : %.2f + %.3f = %.2f dB\n', l2*1e3, 20*l
 fprintf('  both, powers added     : %.2f dB\n', -10*log10(10^(-S1/10)+10^(-S2/10)));
 fprintf('  both, amplitudes added : %.2f dB\n', -20*log10(10^(-S1/20)+10^(-S2/20)));
 
-fmax = 1e9;  lmin = c0/fmax;  g = 4e-3;  ell = 10e-3;  ncell = 46;
+fmax = 1e9;  lmin = c0/fmax;  g = 4e-3;  ell = 15e-3;  ncell = 46;
 fprintf('honeycomb: g = %.0f mm, f_c = %.2f GHz, f/f_c = %.4f\n', g*1e3, c0/(2*g)/1e9, fmax/(c0/(2*g)));
 fprintf('  alpha_10 = pi/g = %.1f 1/m (exact %.1f 1/m)\n', pi/g, ...
         2*pi*fmax/c0*sqrt((c0/(2*g)/fmax)^2-1));
-fprintf('  depth for 60 dB: %.2f mm; with ell = %.0f mm one cell gives %.1f dB\n', ...
-        60*g/27.3*1e3, ell*1e3, 27.3*ell/g);
-fprintf('  %d cells in parallel cost 10log10(n) = %.1f dB -> %.1f dB\n', ...
-        ncell, 10*log10(ncell), 27.3*ell/g-10*log10(ncell));
+fprintf('  %d cells within a third of a wavelength: in phase 20log10(n) = %.1f dB (powers: %.1f dB)\n', ...
+        ncell, 20*log10(ncell), 10*log10(ncell));
+fprintf('  depth for 60 dB of panel: %.1f mm (powers: %.1f mm); ell = %.0f mm: %.1f dB per cell, %.1f dB panel\n', ...
+        (60+20*log10(ncell))*g/27.3*1e3, (60+10*log10(ncell))*g/27.3*1e3, ell*1e3, 27.3*ell/g, 27.3*ell/g-20*log10(ncell));
 a = 2e-3;  n = 80;
 fprintf('perforated plate: n = %d holes of a = %.0f mm, same open area\n', n, a*1e3);
-fprintf('  SE = %.2f + %.2f = %.2f dB at 1 GHz\n', ...
-        20*log10(n^-0.5*lmin/(2*pi*a)), 32*d/(2*a), 20*log10(n^-0.5*lmin/(2*pi*a))+32*d/(2*a));
+fprintf('  one hole %.2f + %.2f dB; in phase -20log10(n) = %.2f dB -> %.2f dB (powers: %.2f dB)\n', ...
+        20*log10(lmin/(2*pi*a)), 32*d/(2*a), 20*log10(n), 20*log10(lmin/(2*pi*a))+32*d/(2*a)-20*log10(n), ...
+        20*log10(n^-0.5*lmin/(2*pi*a))+32*d/(2*a));
 
 lp = lmin/20;
 fprintf('seam broken by fasteners at 1 GHz (lambda = %.0f mm)\n', lmin*1e3);

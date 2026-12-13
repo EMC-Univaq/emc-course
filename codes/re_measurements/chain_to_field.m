@@ -85,7 +85,7 @@ end
 
 % ---------------- (e) uncertainty budget
 fprintf('\n--- (e) uncertainty budget\n');
-%        half-width   distribution: 'r' rectangular, 'u' U-shaped, 'k' k=2
+%        half-width   distribution: 'r' rectangular, 't' triangular, 'u' U-shaped, 'k' k=2
 bud = {'receiver sine-wave voltage accuracy', 1.5, 'r'
        'receiver pulse amplitude response',   1.5, 'r'
        'receiver noise-floor proximity',      0.1, 'r'
@@ -96,7 +96,7 @@ bud = {'receiver sine-wave voltage accuracy', 1.5, 'r'
        'cable attenuation',                   0.3, 'r'
        'preamplifier gain',                   0.5, 'r'
        'mismatch, antenna to receiver',       0.6, 'u'
-       'site imperfections',                  2.0, 'r'
+       'site imperfections',                  4.0, 't'
        'antenna directivity difference',      2.0, 'r'
        'measurement distance',                0.3, 'r'
        'set-up reproducibility',              0.9, 'r'};
@@ -105,6 +105,7 @@ for k = 1:size(bud,1)
   a = bud{k,2};
   switch bud{k,3}
     case 'r', u = a/sqrt(3);
+    case 't', u = a/sqrt(6);
     case 'u', u = a/sqrt(2);
     case 'k', u = a/2;
   end
