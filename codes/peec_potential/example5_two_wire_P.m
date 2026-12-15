@@ -85,7 +85,7 @@ function two_wire_report(r, d, l, eps0, mu0, c0, eta0, with_internal)
     fprintf('Lp11 = %.1f nH, Lp12 = %.1f nH, L = %.1f nH\n', ...
             Lp11*1e9, Lp12*1e9, L*1e9);
     fprintf('L C/(mu0 eps0 l^2) = %.15f\n', L*C/(mu0*eps0*l^2));
-    fprintf('v = l/sqrt(LC) = %.6e m/s (c0 = %.6e m/s)\n', l/sqrt(L*C), c0);
+    fprintf('v = l/sqrt(LC) = %.6e m/s (v0 = %.6e m/s)\n', l/sqrt(L*C), c0);
     fprintf('Zc = sqrt(L/C) = %.1f ohm (line: %.1f ohm)\n', ...
             sqrt(L/C), eta0/pi*acosh(d/(2*r)));
 
@@ -95,7 +95,7 @@ function two_wire_report(r, d, l, eps0, mu0, c0, eta0, with_internal)
         Lt = L + Li;
         k  = Lt*C/(mu0*eps0*l^2);
         fprintf(['with the internal inductance (%.0f nH): L = %.0f nH, ' ...
-                 'LC/(mu0 eps0 l^2) = %.3f, v/c0 = %.3f\n'], ...
+                 'LC/(mu0 eps0 l^2) = %.3f, v/v0 = %.3f\n'], ...
                 Li*1e9, Lt*1e9, k, 1/sqrt(k));
     end
     fprintf('\n');

@@ -40,7 +40,7 @@ Zc  = sqrt(L/C);
 Zline = @(f) -1i*Zc*cot(2*pi*f*l/c0);
 fq  = c0/(4*l);                           % quarter-wave resonance
 fprintf(['reference line: C = %.2f pF, L = %.1f nH, Zc = %.1f ohm, ' ...
-         'c0/(4l) = %.2f MHz\n\n'], C*1e12, L*1e9, Zc, fq/1e6);
+         'v0/(4l) = %.2f MHz\n\n'], C*1e12, L*1e9, Zc, fq/1e6);
 
 %% ---------------------------------------------------------------------
 %  PEEC model with one cell per wire
