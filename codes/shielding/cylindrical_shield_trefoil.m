@@ -1,6 +1,6 @@
 % cylindrical_shield_trefoil.m
 % Lateral profile of the magnetic flux density produced by a trefoil
-% three-phase line enclosed in a cylindrical aluminium or iron shield.
+% three-phase line enclosed in a cylindrical aluminum or iron shield.
 %
 % MODEL.  The line is three filamentary currents of 400 A rms at 50 Hz,
 % positive sequence, at the vertices of an equilateral triangle of side
@@ -18,7 +18,7 @@
 % gamma = sqrt(j*omega*mu*sigma), and the four constants are fixed by the
 % continuity of A_z and H_th at the two surfaces.  Nothing is assumed about
 % the ratio between the wall thickness and the skin depth, which matters here
-% because the iron wall is 8.4 skin depths thick at 50 Hz while the aluminium
+% because the iron wall is 8.4 skin depths thick at 50 Hz while the aluminum
 % one is only 0.22.
 %
 % The plotted quantity is the rms resultant B = sqrt(|Bx|^2+|By|^2), the same
@@ -90,12 +90,12 @@ fprintf('   (the value of the figure "B at 1 m versus spacing" of this section)\
 a = 0.30;  a1 = a-d/2;  a2 = a+d/2;
 fprintf('3. sigma = 0, mur = 1 (no shield at all)     |S_1| = %.6f  (1)\n', ...
         abs(shell_factor(1,a1,a2,1,0,f)));
-fprintf('4. wall thickness -> 0, aluminium            |S_1| = %.6f  (1)\n', ...
+fprintf('4. wall thickness -> 0, aluminum             |S_1| = %.6f  (1)\n', ...
         abs(shell_factor(1,a-1e-12,a+1e-12,1,sigAl,f)));
 fprintf('5. iron, f -> 0 (magnetostatic shielding)    |S_1| = %.3f\n', ...
         abs(shell_factor(1,a1,a2,murFe,sigFe,1e-9)));
 fprintf('   thin-shell formula 1 + mur*d/(2a)               = %.3f\n', 1+murFe*d/(2*a));
-fprintf('6. aluminium at 50 Hz                        |S_1| = %.3f\n', ...
+fprintf('6. aluminum at 50 Hz                         |S_1| = %.3f\n', ...
         abs(shell_factor(1,a1,a2,murAl,sigAl,f)));
 fprintf('   thin-shell formula |1 + j*w*sigma*d*mu0*a/2|    = %.3f\n', ...
         abs(1+1i*2*pi*f*sigAl*d*mu0*a/2));
@@ -109,7 +109,8 @@ fprintf('------------------------------------------------------------------\n\n'
 cases = { 'Al', murAl, sigAl, 0.15;  'Al', murAl, sigAl, 0.30;  'Al', murAl, sigAl, 1.00;
           'Fe', murFe, sigFe, 0.15;  'Fe', murFe, sigFe, 0.30;  'Fe', murFe, sigFe, 1.00 };
 
-fprintf('%-6s %6s %10s %10s %12s %12s\n','shield','a [m]','|S_1|','|S_2|','B(0) [uT]','B(0)unsh/B(0)');
+fprintf('%-6s %6s %10s %10s %10s %10s %14s %12s %12s\n','shield','a [m]','|S_1|','|S_1| dB', ...
+        '|S_2| dB','thin dB','B(0) [uT]','B(0)unsh/B(0)','SE(0) dB');
 prof = zeros(size(cases,1), numel(xobs));
 for c = 1:size(cases,1)
   mur = cases{c,2};  sig = cases{c,3};  a = cases{c,4};
@@ -117,8 +118,12 @@ for c = 1:size(cases,1)
   for n = 1:Nh, S(n) = shell_factor(n, a-d/2, a+d/2, mur, sig, f); end
   prof(c,:) = Bseries(xobs, yobs*ones(size(xobs)), an, bn, S);
   [~,i0] = min(abs(xobs));
-  fprintf('%-6s %6.2f %10.4g %10.4g %12.4g %12.4g\n', ...
-      cases{c,1}, a, abs(S(1)), abs(S(2)), 1e6*prof(c,i0), B0s(i0)/prof(c,i0));
+  % thin-wall limit of the first harmonic: induced currents (non-magnetic
+  % wall) or magnetostatic flux sheet (magnetic wall)
+  if mur == 1, Sthin = abs(1 + 1i*2*pi*f*mu0*sig*d*a/2); else, Sthin = abs(1 + mur*d/(2*a)); end
+  fprintf('%-6s %6.2f %10.4g %10.1f %10.1f %10.1f %14.4g %12.4g %12.1f\n', ...
+      cases{c,1}, a, abs(S(1)), 20*log10(abs(S(1))), 20*log10(abs(S(2))), 20*log10(Sthin), ...
+      1e6*prof(c,i0), B0s(i0)/prof(c,i0), 20*log10(B0s(i0)/prof(c,i0)));
 end
 [~,i0] = min(abs(xobs));
 fprintf('\nunshielded B at x = 0, y = %.1f m : %.4g uT ; at x = 2 m : %.4g uT\n', ...

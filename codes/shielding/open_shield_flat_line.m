@@ -8,43 +8,46 @@
 % circuit as in the two preceding figures of the section.  The plate is
 % w = 2 m wide, t = 3 mm thick, of infinite length, and lies at y = 10 cm.
 %
-% A closed shell is described by its circular harmonics; an open plate is not,
-% and the induced current distribution has to be found.  Since the plate is
-% thin compared with its width, the unknown is reduced to the current per unit
-% width J(x) flowing along z, and the tangential electric field on the plate,
-% E_z = -j*omega*A_z, is related to it by the surface impedance of a slab of
-% thickness t excited from both sides,
+% ONE UNKNOWN (plate_currents.m).  Since the plate is thin compared with its
+% width, the unknown is reduced to the current per unit width J(x), related to
+% the tangential electric field E_z = -j*omega*A_z by the surface impedance of
+% a slab of thickness t excited from both sides,
 %
 %     Zs = gamma / ( 2*sigma*tanh(gamma*t/2) ),   gamma = sqrt(j*w*mu*sigma),
 %
-% which tends to the d.c. sheet resistance 1/(sigma*t) when t << delta and to
-% the impedance of two parallel skin layers, gamma/(2*sigma), when t >> delta.
-% Writing A_z as the sum of the source term and of the two-dimensional
-% logarithmic potential of the induced currents gives the integral equation
+% and A_z is the sum of the source term and of the logarithmic potential of
+% the induced currents:
 %
 %     Zs*J(x) + j*w*[ A_src(x) - mu0/(2*pi) Int J(x') ln|x-x'| dx' + C ] = 0 ,
-%     Int J(x') dx' = 0   (the plate is isolated),
+%     Int J(x') dx' = 0   (the plate is isolated).
 %
-% which is discretised into N strips of equal width; the constant C, the gauge
-% of the two-dimensional potential, is the extra unknown that goes with the
-% zero-net-current constraint, and the self term of the logarithmic kernel is
-% the mean of ln|x-x'| over a strip, ln(dx) - 3/2.  This is the same partial
-% element idea used in the chapter on equivalent circuit models.
+% The model assumes that the plate carries current but no flux along itself,
+% so that A_z is the same on its two faces.  This is true for aluminum, a
+% fifth of a skin depth thick, and FALSE for iron: with mur = 4000 the flux
+% enters the lower face and runs along the plate inside a skin of 0.36 mm,
+% and the one-unknown model underestimates the shielding of the iron plate
+% by more than 10 dB.
 %
-% What the model leaves out is the deviation of the flux by the magnetisation
-% of the iron plate.  The omission is legitimate here because at 50 Hz the
-% skin depth in iron with mur = 4000 is 0.36 mm against a thickness of 3 mm:
-% the field reaches only a thin skin of the plate, the bulk is not magnetised,
-% and the response of the material is entirely described by its surface
-% impedance.
+% TWO UNKNOWNS (plate_two_unknowns.m, plate_field.m).  On each strip the
+% unknowns are the current K (a single layer, which makes H_x jump) and the
+% jump D of A_z across the plate (a double layer, the flux carried); the two
+% faces are linked through the thickness by the cosh/sinh matrix of a uniform
+% line of propagation constant gamma.  For aluminum the two models agree; for
+% iron only the second is right, as the comparison with the exact solution
+% of the infinite slab (slab_infinite_B.m) and with a full two-dimensional
+% finite-difference solution (iron 2.03 uT, aluminum 1.22 uT at the point
+% above the middle conductor, computed separately) shows.
 %
 % The plotted quantity is the rms resultant B = sqrt(|Bx|^2+|By|^2).
 %
-% The script prints the numbers quoted in the text, runs the checks on the
-% limiting cases, and redraws the figure "Lateral profiles of magnetic flux
-% density for the flat line with an open shield".
+% The script prints the numbers quoted in the text and in the tables "the
+% open plate ... computed in different ways" and "the two mechanisms in the
+% iron plate", runs the checks on the limiting cases, and redraws the figure
+% "Lateral profile of the flux density 1 m above the flat three-phase circuit
+% ... open shield" with the two-unknown model.
 %
-% Requires: Bfilaments.m, Bfilc.m, plate_currents.m
+% Requires: Bfilaments.m, Bfilc.m, plate_currents.m, plate_two_unknowns.m,
+%           plate_field.m, slab_infinite_B.m
 %
 % Runs under Octave and Matlab.
 
@@ -116,38 +119,72 @@ for Nt = [100 200 400 800]
   fprintf('5. mesh convergence: N = %4d  ->  B(0) = %.6f uT\n', Nt, 1e6*Bt);
 end
 Ia = plate_currents(ZAl,N,wp,ys,xk,yk,Ik,f);
-fprintf('6. power dissipated in the aluminium plate %.4g W/m (must be > 0)\n', ...
+fprintf('6. power dissipated in the aluminum plate %.4g W/m (must be > 0)\n', ...
         sum(real(ZAl/dxs)*abs(Ia).^2));
 fprintf('------------------------------------------------------------------\n\n');
 
-% ================= the two shielded cases =================================
-prof = zeros(2, numel(xobs));  lab = {'iron','aluminium'};
-Zl   = {ZFe, ZAl};
+% ================= one unknown against two unknowns ======================
+N2 = 800;  dx2 = wp/N2;
+fprintf('--- B at x = 0, y = 1 m [uT] ------------------------------------\n');
+fprintf('%-34s %10s %10s\n', '', 'aluminum', 'iron');
+B1 = zeros(1,2);  B2 = zeros(1,2);  mats = [murAl sigAl; murFe sigFe];
 for c = 1:2
-  Ic = plate_currents(Zl{c}, N, wp, ys, xk, yk, Ik, f);
-  prof(c,:) = Bfilaments(xobs, yobs*ones(size(xobs)), [xk xc], [yk ys*ones(1,N)], [Ik(:).' Ic(:).']);
-  fprintf('%-10s : total induced current per unit length %.3g A (rms), max |J| = %.4g A/m\n', ...
-          lab{c}, sum(abs(Ic)), max(abs(Ic))/dxs);
-  fprintf('%-10s : B(0) = %.4f uT, shielding factor at x = 0 : %.2f (%.1f dB)\n', ...
-          lab{c}, 1e6*prof(c,81), B0(81)/prof(c,81), 20*log10(B0(81)/prof(c,81)));
-  fprintf('%-10s : B(+-1 m) = %.4f uT, shielding factor %.2f\n\n', ...
-          lab{c}, 1e6*prof(c,1), B0(1)/prof(c,1));
+    Ic = plate_currents(Zsf(mats(c,1),mats(c,2)), N, wp, ys, xk, yk, Ik, f);
+    B1(c) = Bfilaments(0, yobs, [xk xc], [yk ys*ones(1,N)], [Ik(:).' Ic(:).']);
+    [Is2, Dj2, xc2] = plate_two_unknowns(mats(c,1), mats(c,2), N2, wp, t, ys, xk, yk, Ik, f);
+    B2(c) = plate_field(0, yobs, xk, yk, Ik, xc2, ys, dx2, Is2, Dj2);
+end
+fprintf('%-34s %10.3f %10.3f\n', 'no plate', 1e6*B0(81), 1e6*B0(81));
+fprintf('%-34s %10.3f %10.3f\n', 'w = 2 m, one unknown', 1e6*B1);
+fprintf('%-34s %10.3f %10.3f\n', 'w = 2 m, two unknowns', 1e6*B2);
+for ww = [5 20]
+    Nw = 1000*(ww == 5) + 2000*(ww == 20);  Bw = zeros(1,2);
+    for c = 1:2
+        [Isw, Djw, xcw, dxw] = plate_two_unknowns(mats(c,1), mats(c,2), Nw, ww, t, ys, xk, yk, Ik, f);
+        Bw(c) = plate_field(0, yobs, xk, yk, Ik, xcw, ys, dxw, Isw, Djw);
+    end
+    fprintf('%-34s %10.3f %10.4f\n', sprintf('w = %d m, two unknowns', ww), 1e6*Bw);
+end
+fprintf('%-34s %10.3f %10.4f\n', 'infinite slab, exact', ...
+        1e6*slab_infinite_B(murAl, sigAl, t, ys, xk, Ik, f, 0, yobs), ...
+        1e6*slab_infinite_B(murFe, sigFe, t, ys, xk, Ik, f, 0, yobs));
+fprintf('\n--- the two mechanisms in the iron plate (w = 2 m, two unknowns) -\n');
+cases = {'conductivity only (mur = 1)', 1, sigFe; 'permeability only (sigma -> 0)', murFe, 1e-3; ...
+         'both', murFe, sigFe};
+for c = 1:3
+    [Isc, Djc, xcc] = plate_two_unknowns(cases{c,2}, cases{c,3}, N2, wp, t, ys, xk, yk, Ik, f);
+    Bc = plate_field(0, yobs, xk, yk, Ik, xcc, ys, dx2, Isc, Djc);
+    fprintf('%-32s B = %.3f uT, SE = %.1f dB\n', cases{c,1}, 1e6*Bc, 20*log10(B0(81)/Bc));
+end
+fprintf('%-32s B = %.3f uT, SE = %.1f dB\n\n', 'one-unknown model', 1e6*B1(2), 20*log10(B0(81)/B1(2)));
+
+% ================= profiles with the two-unknown model ======================
+prof = zeros(2, numel(xobs));  lab = {'iron','aluminum'};  ord = [2 1];
+for c = 1:2
+    q = ord(c);
+    [Isc, Djc, xcc] = plate_two_unknowns(mats(q,1), mats(q,2), N2, wp, t, ys, xk, yk, Ik, f);
+    prof(c,:) = plate_field(xobs, yobs*ones(size(xobs)), xk, yk, Ik, xcc, ys, dx2, Isc, Djc);
+    [Bm, im] = max(prof(c,:));
+    fprintf('%-10s : worst value of the profile %.3f uT at x = %.3f m, %.1f dB below the unshielded maximum\n', ...
+            lab{c}, 1e6*Bm, xobs(im), 20*log10(max(B0)/Bm));
+    fprintf('%-10s : B(-1 m) = %.3f uT, B(+1 m) = %.3f uT\n', lab{c}, 1e6*prof(c,1), 1e6*prof(c,end));
 end
 fprintf('unshielded: B(0) = %.3f uT, B(+-1 m) = %.3f uT\n', 1e6*B0(81), 1e6*B0(1));
 
 % --- figure --------------------------------------------------------------
 try, fig_style(); catch, end
 figure(1); clf;
-plot(xobs, 1e6*B0, 'k-', 'LineWidth', 1.6); hold on;
-plot(xobs, 1e6*prof(1,:), 'k--');
-plot(xobs, 1e6*prof(2,:), 'k-.');
-grid on; xlabel('$x\ [\mathrm{m}]$'); ylabel('$B\ [\mu\mathrm{T}]$');
-legend({'no shield','iron','aluminium'}, 'Location','southwest');
+semilogy(xobs, 1e6*B0, 'k-', 'LineWidth', 1.6); hold on;
+semilogy(xobs, 1e6*prof(1,:), 'k--');
+semilogy(xobs, 1e6*prof(2,:), 'k:');
+grid on; xlim([-1 1]); ylim([0.3 20]);
+xlabel('$x\ [\mathrm{m}]$'); ylabel('$B\ [\mu\mathrm{T}]$');
+legend({'no shield','iron plate','aluminum plate'}, 'Location','south', 'Orientation','horizontal');
 try, save_fig('open_shield_flat_line'); catch, end
 
 % --- pgfplots coordinates ------------------------------------------------
 fid = fopen('open_shield_flat_line.pgf','w');
-nm = {'no shield','iron plate','aluminium plate'};
+nm = {'no shield','iron plate','aluminum plate'};
 dat = [1e6*B0; 1e6*prof];
 for c = 1:3
   fprintf(fid,'%% %s\n\\addplot coordinates {', nm{c});
