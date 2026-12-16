@@ -16,7 +16,7 @@ function Lm = Lmat(x, h, r, mu0)
 %   R     radii of the wires [m]
 %   MU0   permeability of the medium [H/m]
 %
-%   Used by crosstalk_remedies.m.
+%   Used by crosstalk_remedies.m and motor_cable_4_20mA.m.
 
   n = numel(x); Lm = zeros(n,n);
   for i = 1:n
