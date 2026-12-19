@@ -15,15 +15,15 @@
 %    wavelength, and the table of the figure of the chapter.
 % 2. Non-uniform field.  The loop reads the mean of the normal component over
 %    its area.  For a straight wire lying in the plane of the loop, at the
-%    distance d from its centre, the flux is mu0*I*(d - sqrt(d^2 - a^2)): the
-%    ratio between the mean and the value at the centre depends on a/d only.
+%    distance d from its center, the flux is mu0*I*(d - sqrt(d^2 - a^2)): the
+%    ratio between the mean and the value at the center depends on a/d only.
 % 3. A 1 cm loop held against a cable: mutual inductance, transfer impedance,
 %    reading that corresponds to the common-mode current at the class B limit.
 % 4. A coil at 50 Hz: sensitivity, and weight given to the harmonics when the
 %    induced voltage is not integrated.
 % 5. Short-dipole electric probe: capacitance, divider with the load, corner.
 % 6. Free-body and ground-reference meters at 50 Hz: induced current.
-% 7. Helmholtz coils: field at the centre and uniformity.
+% 7. Helmholtz coils: field at the center and uniformity.
 %
 % Runs under Octave and Matlab.
 
@@ -50,7 +50,7 @@ for k = 1:numel(D)
 end
 
 % ---------------- 2. non-uniform field
-fprintf('\nmean over the loop / value at the centre, wire in the plane of the loop\n');
+fprintf('\nmean over the loop / value at the center, wire in the plane of the loop\n');
 for u = [0.2 0.3 0.5 0.7 0.8 0.9]
   q = 2*(1 - sqrt(1 - u^2))/u^2;
   fprintf(' a/d = %.1f: %.3f (%.2f dB)\n', u, q, 20*log10(q));
@@ -62,10 +62,10 @@ rc = 3e-3;                    % radius of the cable [m]
 f  = 100e6; w = 2*pi*f;
 fprintf('\n1 cm loop against a cable of %.0f mm diameter\n', 2*rc*1e3);
 for gap = [0 2e-3]
-  d  = a + b + rc + gap;                   % wire axis to centre of the loop
+  d  = a + b + rc + gap;                   % wire axis to center of the loop
   M  = mu0*(d - sqrt(d^2 - a^2));
   Zt = abs(1i*w*M*R/(R + 1i*w*L));
-  fprintf(' d = %4.1f mm: M = %.3f nH, Zt(100 MHz) = %.3f ohm (%.1f dBohm); with the field at the centre M = %.3f nH\n', ...
+  fprintf(' d = %4.1f mm: M = %.3f nH, Zt(100 MHz) = %.3f ohm (%.1f dBohm); with the field at the center M = %.3f nH\n', ...
           d*1e3, M*1e9, Zt, 20*log10(Zt), mu0*a^2/(2*d)*1e9);
   if gap == 0, Zt0 = Zt; end
 end
@@ -108,12 +108,12 @@ fprintf('\nplate of 0.1 m^2 on the ground, 1 kV/m: I = %.0f nA\n', 2*pi*50*eps0*
 % ---------------- 7. Helmholtz coils
 Rh = 0.5; Nh = 50;            % radius = spacing [m], turns of each coil
 B0 = 0.8^1.5*mu0*Nh/Rh;
-fprintf('\nHelmholtz coils, R = %.1f m, %d turns each: %.2f uT/A at the centre\n', Rh, Nh, B0*1e6);
+fprintf('\nHelmholtz coils, R = %.1f m, %d turns each: %.2f uT/A at the center\n', Rh, Nh, B0*1e6);
 phi = linspace(0, 2*pi, 2001);            % Biot-Savart law, integrated along the turn
 bz  = @(z, rho) mu0*Rh/(4*pi)*trapz(phi, (Rh - rho*cos(phi))./ ...
                 (Rh^2 + rho^2 + z^2 - 2*Rh*rho*cos(phi)).^1.5);
 for fr = [0.1 0.2 0.3 0.4 0.5]
-  fprintf(' at %.1f R from the centre: %.4f on the axis, %.4f in the mid-plane\n', fr, ...
+  fprintf(' at %.1f R from the center: %.4f on the axis, %.4f in the mid-plane\n', fr, ...
           (bz(fr*Rh - Rh/2, 0) + bz(fr*Rh + Rh/2, 0))*Nh/B0, 2*bz(Rh/2, fr*Rh)*Nh/B0);
 end
 

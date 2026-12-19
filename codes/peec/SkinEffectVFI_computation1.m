@@ -3,7 +3,7 @@ function [Rt,Lt]=SkinEffectVFI_computation1(barra,rcc,dycc,dzcc,freq,Length,Widt
 %   discretized into parallel elementary filaments (volume-filament PEEC).
 %
 %   barra   vertices of the elementary parallelepipeds, one row per cell
-%   rcc     centres of the cells
+%   rcc     centers of the cells
 %   dycc, dzcc   cell sizes across the current
 %   freq    frequency vector; sigma(k) conductivity at each frequency
 %   Length  length of the cells (all cells carry current along x)

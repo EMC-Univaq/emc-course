@@ -7,8 +7,8 @@ function P = p_rect(Wi, Li, Wj, Lj, dW, dL, c, epsr)
 %
 %       P_ij = 1/(4*pi*eps) * 1/(Ai*Aj) * int_Si int_Sj 1/|r-r'| dS' dS
 %
-%   between rectangle i (sides Wi along x, Li along y, centre at the
-%   origin of the plane z = 0) and rectangle j (sides Wj, Lj, centre at
+%   between rectangle i (sides Wi along x, Li along y, center at the
+%   origin of the plane z = 0) and rectangle j (sides Wj, Lj, center at
 %   (dW,dL) of the plane z = C), both embedded in a homogeneous medium
 %   of relative permittivity EPSR (default 1).
 %

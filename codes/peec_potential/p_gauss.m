@@ -7,8 +7,8 @@ function P = p_gauss(Wi, Li, Wj, Lj, dW, dL, c, n)
 %   N x N Gauss-Legendre nodes on each panel the same
 %   double surface integral that P_RECT computes in
 %   closed form, for the same arguments (rectangle i:
-%   sides Wi, Li, centre at the origin of z = 0;
-%   rectangle j: sides Wj, Lj, centre at (dW,dL) of the
+%   sides Wi, Li, center at the origin of z = 0;
+%   rectangle j: sides Wj, Lj, center at (dW,dL) of the
 %   plane z = C; vacuum). It returns P in [1/F]. It is
 %   accurate only when the two panels do not touch,
 %   which is why the validation table of

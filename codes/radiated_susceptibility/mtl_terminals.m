@@ -14,7 +14,7 @@ function [V1, V2, I1, I2, X] = mtl_terminals(f, th, ps, E0, h, z, ell, Lp, Cp, Z
 %   The incident field is a TM (vertical polarization) plane wave of
 %   amplitude E0 at the frequency F, from the elevation TH and the azimuth
 %   PS (radians; TH = 0, PS = 0 is the wave grazing the ground and
-%   travelling along the line), plus the wave reflected by the ground.
+%   traveling along the line), plus the wave reflected by the ground.
 %   GT is the ground conductivity: GT = Inf is a perfectly conducting
 %   ground (reflection coefficient 1); for a finite GT the reflection
 %   coefficient is that of a good conductor and, if ZG is true (default),

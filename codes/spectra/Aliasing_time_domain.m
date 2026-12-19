@@ -13,7 +13,7 @@ clc
 close all
 fig_style;
 
-fs  = 1;             % sampling frequency (normalised)
+fs  = 1;             % sampling frequency (normalized)
 f1  = 1/8*fs;        % frequency read back (inside the baseband)
 f2  = 7/8*fs;        % true frequency of the signal (above f_s/2)
 phi = pi/3;

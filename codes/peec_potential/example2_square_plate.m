@@ -25,7 +25,7 @@
 %  constant potential is singular at the edges (it
 %  behaves as 1/sqrt(distance from the edge)), so a
 %  uniform mesh converges slowly, whereas a mesh refined
-%  towards the edges reaches the same accuracy with far
+%  toward the edges reaches the same accuracy with far
 %  fewer unknowns. This is the electric-field counterpart
 %  of the graded cross-sectional mesh used for skin
 %  effect in the companion paper on partial inductances.
@@ -165,7 +165,7 @@ save_fig(f1, 'plate_convergence');
 
 % charge density of the finest graded mesh: q_j/A_j,
 % normalized to the mean density Q/a^2 and shown on a
-% logarithmic colour scale (the corner panels carry a
+% logarithmic color scale (the corner panels carry a
 % density one order of magnitude above the mean, which
 % a linear scale would flatten)
 f2 = figure('Units','centimeters', ...
@@ -181,7 +181,7 @@ cb.Label.String = ...
     '$\log_{10}(\sigma/\sigma_{\rm mean})$';
 save_fig(f2, 'plate_charge_density');
 
-% cut of the charge density along the centre line
+% cut of the charge density along the center line
 % y = 0, against the edge singularity
 % sigma ~ 1/sqrt(a/2 - |x|)
 f4 = figure('Units','centimeters', ...
@@ -191,7 +191,7 @@ sel = abs(yg) == min(abs(yg));
 ss = ss(is);
 semilogy(xs/a, ss/sigma0, 'o-');
 grid on; box on;
-xlabel('$x/a$ (centre line $y=0$)');
+xlabel('$x/a$ (center line $y=0$)');
 ylabel('$\sigma/\sigma_{\rm mean}$');
 save_fig(f4, 'plate_charge_cut');
 

@@ -1,7 +1,7 @@
 % three_phase_cable.m
 %
 % Three-phase medium-voltage cable, three conductors in trefoil inside a common
-% earthed screen (chapter on multiconductor transmission lines, worked
+% grounded screen (chapter on multiconductor transmission lines, worked
 % exercises of the sections "Per-unit-length
 % parameters of cylindrical conductors" and "General solution of MTLs").
 % The script
@@ -45,7 +45,7 @@ epsd  = epsr*eps0;
 v     = 1/sqrt(mu0*epsd);
 Llen  = 500;            % length of the cable [m]
 
-s     = d*sqrt(3);      % centre-to-centre distance of two phases
+s     = d*sqrt(3);      % center-to-center distance of two phases
 
 % ================= 1. potential coefficients (images) =================
 % A line charge at the distance d from the axis of a grounded cylinder of
@@ -60,7 +60,7 @@ L = mu0*epsd*P;
 
 fprintf('\n--- geometry ---\n');
 fprintf('conductor section     %8.1f mm^2\n', pi*rc^2*1e6);
-fprintf('centre distance s     %8.3f mm\n', s*1e3);
+fprintf('center distance s     %8.3f mm\n', s*1e3);
 fprintf('image distance Rs^2/d %8.3f mm\n', Rs^2/d*1e3);
 fprintf('v = c0/sqrt(epsr)     %8.4e m/s\n', v);
 

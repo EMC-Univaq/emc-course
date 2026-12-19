@@ -1,11 +1,12 @@
 % amn_impedance.m
 %
-% Impedance that the artificial mains network really presents to the
-% equipment under test, and the error made by replacing it with a resistor
+% Impedance that the line impedance stabilization network (LISN) really
+% presents to the equipment under test, and the error made by replacing
+% it with a resistor
 % (Chapter on conducted emission and susceptibility measurements).
 %
 % The network places a 50 ohm resistor between each conductor and the
-% reference and separates the mains with a 50 uH inductor, so that the
+% reference and separates the ac line with a 50 uH inductor, so that the
 % equipment sees the two in parallel:
 %
 %     Z = jwL*R/(R + jwL)

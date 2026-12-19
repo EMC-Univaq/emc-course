@@ -7,7 +7,7 @@
 % In a TN-C system one conductor is both neutral and
 % protective earth, so it carries the load return current,
 % and it is bonded to the structure at every point at
-% which exposed conductive parts are earthed. The return
+% which exposed conductive parts are grounded. The return
 % current therefore divides between the PEN conductor and
 % every parallel metallic path. The script evaluates the
 % division for an ordinary case and the magnetic field

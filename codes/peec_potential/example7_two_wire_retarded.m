@@ -9,7 +9,7 @@
 %  The two wires of Examples 5 and 6 (r = 0.5 mm, d = 5 mm, l = 1 m). The
 %  origin of the x-y reference is the left end of wire 1, which lies on
 %  the x axis; wire 2 lies on the line y = d. Each wire is cut into nx
-%  inductive cells; the capacitive cells are centred on the nodes and
+%  inductive cells; the capacitive cells are centered on the nodes and
 %  staggered by half a cell. The script
 %
 %   1. builds the node coordinates and the matrices xl1, yl1, xl2, yl2

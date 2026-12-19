@@ -40,7 +40,7 @@ dBuV = @(x) 20*log10(x/1e-6);
 
 fprintf('free space would give 20*log10(10/3) = %.2f dB\n\n', 20*log10(10/3));
 
-fprintf('--- maxima of the height scan, horizontal polarisation\n');
+fprintf('--- maxima of the height scan, horizontal polarization\n');
 for f = [30e6 100e6 300e6 1000e6]
   [m3 , h3 ] = scanmax(f,  3, 'H', hr, ht, ell, I, c0, eta0);
   [m10, h10] = scanmax(f, 10, 'H', hr, ht, ell, I, c0, eta0);
@@ -99,9 +99,9 @@ for tol = [4 -4]
 end
 
 s = 1:4:400;
-fprintf('\nratio, horizontal polarisation:\n');
+fprintf('\nratio, horizontal polarization:\n');
 fprintf('(%.4g,%.3f) ', [fs(s)/1e6; rH(s)]); fprintf('\n');
-fprintf('\nratio, vertical polarisation:\n');
+fprintf('\nratio, vertical polarization:\n');
 fprintf('(%.4g,%.3f) ', [fs(s)/1e6; rV(s)]); fprintf('\n');
 
 % ---------------- figure

@@ -7,7 +7,7 @@
 % The single number that governs the design is the maximum rate of rise of the
 % standard discharge, 36 A/ns at 8 kV. Multiplied by the inductance of anything
 % the discharge current is asked to flow through, it gives the voltage that
-% appears across it; multiplied by the mutual inductance towards a loop, it
+% appears across it; multiplied by the mutual inductance toward a loop, it
 % gives the voltage induced in a circuit that the current never enters.
 %
 %     v = L di/dt                bonding straps, pigtails, component leads

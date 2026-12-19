@@ -9,7 +9,7 @@ function [xl, yl, cl, xc, yc, cc] = two_wire_geometry(nx, l, d)
 %   XL, YL  (2NX x 2) x and y of the left and right ends of each inductive
 %           cell, one cell per row, the cells of wire 1 first;
 %   CL      (2NX x 1) wire to which each inductive cell belongs;
-%   XC, YC  (2(NX+1) x 2) the same for the capacitive cells, centred on
+%   XC, YC  (2(NX+1) x 2) the same for the capacitive cells, centered on
 %           the nodes (half cells at the two ends);
 %   CC      (2(NX+1) x 1) wire of each capacitive cell.
 %

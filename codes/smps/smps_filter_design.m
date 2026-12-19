@@ -1,11 +1,11 @@
 % smps_filter_design.m
 %
-% Design and verification of the mains filter of the converter of the
+% Design and verification of the power-line filter of the converter of the
 % chapter, common mode and differential mode (Chapter on the conducted
 % emissions of switching power supplies).
 %
 % The Y capacitors are fixed first, by the leakage current that the safety
-% standard allows at mains frequency; the script then reproduces the four
+% standard allows at line frequency; the script then reproduces the four
 % candidate common-mode designs discussed in the text:
 %
 %   (a) one choke of 33 mH with an ideal parallel capacitance of 5 pF;
@@ -57,7 +57,7 @@ Adm  = 20*log10(Vd/1e-6) - lim + margin;
 
 % ------------------------------------------- leakage current of the Y capacitors
 % IEC 60335-1, 16.2: test voltage 1.06 times the rated one, applied between
-% the live parts and the earthed metal, so that all the capacitors to earth
+% the live parts and the grounded metal, so that all the capacitors to earth
 % carry current together; 0.75 mA for a portable class I appliance, doubled
 % when the appliance contains a radio interference filter.
 Vt = 1.06*230;  Ilim = 1.5e-3;
@@ -103,7 +103,7 @@ fprintf('loop: crossover and phase margin -> see smps_active_loop.m\n');
 
 % --------------------------------------------------- differential-mode section
 % LC section: the inductors face the source (the bulk capacitor, Zb, fed by
-% the switching current as a Norton source) and the X capacitor on the mains
+% the switching current as a Norton source) and the X capacitor on the line
 % side faces the 100 ohm of the LISN. The X capacitor on the converter side
 % is in parallel with Zb and is neglected (alone it would give ~16 dB).
 Zl  = 1j*w*2*Ldm./(1 - w.^2*2*Ldm*epcL);   % two inductors in series, with EPC

@@ -13,7 +13,7 @@ function [C, kappa, q, xc, yc, w, l] = ...
 %     C      capacitance to infinity [F],
 %     KAPPA  condition number of P,
 %     Q      panel charges at V = 1 V [C] (column),
-%     XC,YC  panel centres [m] (columns),
+%     XC,YC  panel centers [m] (columns),
 %     W,L    panel sides along x and y [m] (columns).
 %   Used by example2_square_plate.m.
 %

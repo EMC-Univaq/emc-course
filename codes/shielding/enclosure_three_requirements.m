@@ -32,9 +32,9 @@
 % mu_r(f) = mu_i/(1+j f/f_r) with mu_i*f_r = const (Snoek's law), is read off
 % that figure as mu_i*f_r = 1.5e8 Hz and is written here in the form
 % mu_r = 1 + (mu_i-1)/(1+j f/f_r), which tends to unity and not to zero at
-% high frequency.  Second, the permeability is the slope of the magnetisation
+% high frequency.  Second, the permeability is the slope of the magnetization
 % curve at the working point: the differential permeability of the
-% Frohlich-Kennelly law of the figure on magnetisation curves is used to
+% Frohlich-Kennelly law of the figure on magnetization curves is used to
 % check saturation and to correct mu_r at 50 Hz.
 %
 % The script prints every number quoted in the exercise, checks the limiting
@@ -165,7 +165,7 @@ for k = 1:size(mat,1)
           mat{k,1}, abs(mur_f(mat{k,3},3e8,SNOEK)), Rs, As);
   if mat{k,3} > 1
     [Rc,Ac] = se1(3e8, mat{k,2}, mu0*mat{k,3}, 1e-3, eta0);
-    fprintf('   | with the catalogue mu_r: R = %6.2f dB, A = %.3g dB', Rc, Ac);
+    fprintf('   | with the catalog mu_r: R = %6.2f dB, A = %.3g dB', Rc, Ac);
   end
   fprintf('\n');
 end
@@ -180,7 +180,7 @@ for k = 1:size(mat,1)
   fprintf('  %-11s |eta_S| = %9.4g ohm, R = %6.2f dB', mat{k,1}, abs(etaS(5e5,mat{k,2},muS)), Rs);
   if mat{k,3} > 1
     Rc = se1(5e5, mat{k,2}, mu0*mat{k,3}, 1e-3, ZWk);
-    fprintf('   | catalogue mu_r: |eta_S| = %.4g ohm, R = %6.2f dB', ...
+    fprintf('   | catalog mu_r: |eta_S| = %.4g ohm, R = %6.2f dB', ...
             abs(etaS(5e5,mat{k,2},mu0*mat{k,3})), Rc);
   end
   fprintf('\n');

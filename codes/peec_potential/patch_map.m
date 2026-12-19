@@ -1,10 +1,10 @@
 function patch_map(xc, yc, w, l, val)
-%PATCH_MAP  Draw rectangular panels coloured by a value.
+%PATCH_MAP  Draw rectangular panels colored by a value.
 %
 %   PATCH_MAP(XC,YC,W,L,VAL) draws in the current axes
-%   the panels of centres XC, YC and sides W (along x)
+%   the panels of centers XC, YC and sides W (along x)
 %   and L (along y), all column vectors of the same
-%   length, each filled with the colour of the
+%   length, each filled with the color of the
 %   corresponding entry of VAL (no edge lines). Used by
 %   example2_square_plate.m for the map of the charge
 %   density.

@@ -20,7 +20,7 @@
 %   - spread and standard deviation of the primary field over the area that
 %     the largest equipment admitted by the standard can occupy (0.6 w wide,
 %     from 0.05 h to 0.38 h above the floor), on the five points prescribed
-%     for the validation (corners and centre) and on every point of the area,
+%     for the validation (corners and center) and on every point of the area,
 %     to be compared with the 2.61 dB that the standard accepts;
 %   - the cut-off frequencies of the first TE modes, from the eigenvalues of
 %     the Laplacian with Neumann conditions on the walls and on the septum,

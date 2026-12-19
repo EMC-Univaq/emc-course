@@ -20,7 +20,7 @@ function fig_style()
 %
 %   See also SAVE_FIG.
 
-%   Under GNU Octave, the defaults that Octave does not recognise (for
+%   Under GNU Octave, the defaults that Octave does not recognize (for
 %   instance defaultLegendInterpreter) are skipped instead of stopping the
 %   script: each one is set inside TRY.
 

@@ -56,17 +56,17 @@ dzcc=T/Nsz;
 % total number of cells of the square grid
 Ns=Nsy*Nsz;
 
-% centres of the cells over the cross section
+% centers of the cells over the cross section
 yc=[dycc/2:dycc:W-dycc/2];
 zc=[dzcc/2:dzcc:T-dzcc/2];
 xc=0*L/2*ones(size(yc));
 
 [Yc,Zc]=meshgrid(yc,zc);
 Xc=0*L/2*ones(size(Yc));
-rcc=[];                           % centres of the cells inside the circle
+rcc=[];                           % centers of the cells inside the circle
 barra=[];                         % vertices of the elementary parallelepipeds (8 x 3 per cell)
 
-% keep only the cells whose centre lies inside the circle of radius rw
+% keep only the cells whose center lies inside the circle of radius rw
 for m=1:length(zc)
     for n=1:length(yc)
         d(m,n)=sqrt((Yc(m,n)-W/2)^2+(Zc(m,n)-T/2)^2);

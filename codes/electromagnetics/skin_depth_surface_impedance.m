@@ -34,7 +34,7 @@
 % The script prints the numbers of the exercise that follow from these
 % one-dimensional expressions and the coordinates of the black curves of the
 % pgfplots figure.  The resistance of the isolated strip of part (d), in which
-% the current also moves towards the edges, comes from a two-dimensional
+% the current also moves toward the edges, comes from a two-dimensional
 % solution of the field over the cross-section: it is not computed here, and
 % its three values for the copper trace enter below as data.
 %
@@ -45,7 +45,7 @@ clear; close all;
 mu0 = 4*pi*1e-7;              % permeability of vacuum [H/m]
 
 % ---- materials, as in the table of the chapter on shielding ----
-name  = {'copper', 'aluminium', 'steel'};
+name  = {'copper', 'aluminum', 'steel'};
 gam   = [5.8e7   2.8e7   2.2e6];      % conductivity [S/m]
 mur   = [1       1       5e3];        % relative permeability
 thk   = [35e-6   1e-3    1e-3];       % thickness of the conductor [m]

@@ -14,13 +14,13 @@
 %
 % Dipole parallel to the plane and transverse to the direction of observation:
 % both rays leave it broadside and their fields are parallel to the dipole,
-% hence to a horizontally polarised antenna,
+% hence to a horizontally polarized antenna,
 %
 %   E_H = K*( exp(-j*b*r1)/r1 - exp(-j*b*r2)/r2 )
 %
 % Dipole normal to the plane: each ray leaves it at the angle theta_i from its
 % axis, with sin(theta_i) = Dh/r_i, and its field E_theta is normal to the ray,
-% not to the plane. A vertically polarised antenna reads the vertical component
+% not to the plane. A vertically polarized antenna reads the vertical component
 % E_theta*sin(theta_i), so that the factor Dh/r_i enters twice,
 %
 %   E_V = K*Dh^2*( exp(-j*b*r1)/r1^3 + exp(-j*b*r2)/r2^3 )
@@ -109,7 +109,7 @@ for q = 1:2
     fprintf('  -> %.1f dB (V) and %.1f dB (H) below the maximum of the scan\n', ...
             dBuV(mV)-dBuV(EV(k)), dBuV(mH)-dBuV(EH(k)));
   end
-  fprintf('largest difference between the two polarisations over the scan: %.1f dB\n', ...
+  fprintf('largest difference between the two polarizations over the scan: %.1f dB\n', ...
           max(abs(dBuV(EV)-dBuV(EH))));
   fprintf('maximum of the scan: V %.1f dBuV/m, H %.1f dBuV/m, difference %.1f dB\n', ...
           dBuV(mV), dBuV(mH), dBuV(mV)-dBuV(mH));

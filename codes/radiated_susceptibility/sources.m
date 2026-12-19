@@ -12,7 +12,7 @@ function [AE, AV, kx] = sources(f, th, ps, pol, E0, h, c0)
 %   The incident field is the sum of the primary wave and of the wave
 %   reflected by the plane. TH is the elevation and PS the azimuth of the
 %   direction of incidence, in radians (TH = 0, PS = 0 is the wave grazing
-%   the plane and travelling along the line); POL is 'V' for the vertical
+%   the plane and traveling along the line); POL is 'V' for the vertical
 %   polarization (TM) and 'H' for the horizontal one (TE); C0 is the speed
 %   of light. KX is the wavenumber of the sources along the line.
 %

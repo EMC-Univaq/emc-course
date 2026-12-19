@@ -131,7 +131,7 @@ th = w*TD;
 A = cos(th);  B = 1j*Zc*sin(th);  C = 1j*sin(th)/Zc;  D = A;
 Z15 = 1./(1e-6 + 1j*w*15e-12);
 Z47 = 1./(1e-6 + 1j*w*47e-12);
-Ha = 1./(A + B/50   + 50*(C + D/50));        % analyser, 50 ohm
+Ha = 1./(A + B/50   + 50*(C + D/50));        % analyzer, 50 ohm
 Hb = 1./(A + B./Z15 + 50*(C + D./Z15));      % oscilloscope, 15 pF
 Hc = 1./(A + B./Z47 + 50*(C + D./Z47));      % oscilloscope, 47 pF
 Hd = 1./(A + B./Z15 + 1000*(C + D./Z15));    % source of 1 kohm

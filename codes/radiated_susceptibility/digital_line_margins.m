@@ -4,7 +4,7 @@
 %
 % The line is a single-ended LVTTL link, of length l, at a height h above the
 % return plane; the disturbance is estimated as the electromotive force induced
-% in the loop conductor-plane by a plane wave travelling along the line, shared
+% in the loop conductor-plane by a plane wave traveling along the line, shared
 % between the two terminations.  The script prints the numbers quoted in the
 % section "Digital line".
 %

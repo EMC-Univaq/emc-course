@@ -12,7 +12,7 @@
 %     |Zout(filter)| << |Zin(converter)|    at every frequency
 %
 % The damping branch is a resistance Rd in series with a capacitance
-% Cd = n*Cf: the capacitance blocks the mains frequency, so that Rd
+% Cd = n*Cf: the capacitance blocks the line frequency, so that Rd
 % dissipates nothing, and is negligible at the resonance, where Rd loads the
 % filter. The optimal value of Rd for a given n is
 %

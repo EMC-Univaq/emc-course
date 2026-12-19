@@ -10,7 +10,7 @@
 %  graded mesh: the cell size is minimum at the four
 %  edges/corners (where the current crowds at high
 %  frequency because of the skin effect) and grows
-%  geometrically towards the center of the cross
+%  geometrically toward the center of the cross
 %  section. This captures the skin effect accurately
 %  while using far fewer cells than a uniform mesh with
 %  the same minimum cell size.
@@ -60,7 +60,7 @@ f      = logspace(log10(fmin), log10(fmax), Nf);
 
 % edge cell size = kdelta*delta(fmax), kdelta < 1
 kdelta = 0.5;
-% geometric grading ratio (>1) towards the center
+% geometric grading ratio (>1) toward the center
 rg     = 1.4;
 
 % Skin depth at the maximum frequency -> minimum (edge)

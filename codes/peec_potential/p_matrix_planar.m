@@ -6,7 +6,7 @@ function P = p_matrix_planar(xc, yc, zc, w, l, epsr, ground)
 %   P = P_MATRIX_PLANAR(XC,YC,ZC,W,L) returns the dense, symmetric
 %   N-by-N matrix P [1/F] such that v = P*q, where q collects the total
 %   panel charges and v the average panel potentials. XC, YC, ZC are the
-%   panel centres and W, L the panel sides along x and y (column vectors
+%   panel centers and W, L the panel sides along x and y (column vectors
 %   of length N, or scalars if all panels are equal).
 %
 %   P = P_MATRIX_PLANAR(...,EPSR) uses a homogeneous medium of relative

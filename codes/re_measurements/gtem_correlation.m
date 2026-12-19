@@ -40,7 +40,7 @@ a  = 1.00;                  % width of the outer conductor [m]
 h  = 0.50;                  % septum to floor [m]
 w  = 0.65;                  % width of the septum [m]
 Zc = 50;                    % characteristic impedance [ohm]
-y  = h/4;                   % height of the centre of the equipment [m]
+y  = h/4;                   % height of the center of the equipment [m]
 g  = (a - w)/2;
 
 n   = (1:2:399)'; M = n*pi/a;                 % series (A.5), on the axis x = 0

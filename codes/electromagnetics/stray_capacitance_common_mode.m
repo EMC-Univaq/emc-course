@@ -16,7 +16,7 @@
 % missing.  The capacitance used in the exercise is therefore computed with
 % the method of moments: the plate is cut into rectangles of uniform charge
 % density, the plane is replaced by the image of the plate, and the potential
-% is imposed at the centre of every rectangle.
+% is imposed at the center of every rectangle.
 %
 % The Ampere-Maxwell law applied to a contour encircling the lead that feeds
 % the plate gives the same circulation of H whichever surface is used: the
@@ -65,7 +65,7 @@ fprintf('    equal-area disc radius a_eq = %.2f mm, isolated-plate C = %.3f pF\n
        aeq*1e3, Ciso*1e12);
 fprintf('    h/a_eq = %.3f\n', h/aeq);
 
-% method of moments: nx*ny rectangles, finer towards the edges, and the image
+% method of moments: nx*ny rectangles, finer toward the edges, and the image
 nx = 40;  ny = 48;
 xe = a/2*(1 - cos(pi*(0:nx)/nx));
 ye = b/2*(1 - cos(pi*(0:ny)/ny));
@@ -99,7 +99,7 @@ fprintf('    capacitances used: %.2f, %.0f, %.0f pF\n', Cset*1e12);
 
 % ---------------- (b) the two surfaces, at one frequency ----------------
 fx   = 100e6;
-Vx   = 1.0;                   % 1 V of common mode, as a normalisation
+Vx   = 1.0;                   % 1 V of common mode, as a normalization
 w    = 2*pi*fx;
 Egap = Vx/h;                  % electric field in the gap [V/m]
 Dgap = eps0*Egap;             % electric displacement [C/m^2]

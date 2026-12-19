@@ -133,7 +133,7 @@ legend({'$\mathcal{L}=10$ m', '$\mathcal{L}=30$ m', '$\mathcal{L}=100$ m'}, ...
        'Interpreter', 'latex', 'Location', 'southeast');
 save_fig(3, 'tl_step_skin', 16, 9);
 
-% ------------------------------------------------ 4. thirty metres of cable
+% ------------------------------------------------ 4. thirty meters of cable
 L = 30;
 fprintf('\n4. 30 m of cable between an antenna (VSWR 2) and a receiver (VSWR 1.5)\n');
 for f = [30e6 100e6 1e9]

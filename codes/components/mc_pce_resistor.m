@@ -10,7 +10,7 @@
 % The same problem is solved twice:
 %
 %   - by a Monte Carlo analysis with N = 3000 samples;
-%   - by a polynomial chaos expansion of order p = 5 in the normalised
+%   - by a polynomial chaos expansion of order p = 5 in the normalized
 %     Gaussian variable xi, whose 6 coefficients are obtained by least
 %     squares from N_coll = 48 evaluations of the circuit.
 %
@@ -139,7 +139,7 @@ Phi_s = hermite_basis_norm(xi_s, p_order);
 Y_low  = Phi_s*Cpce(:, i_low);
 Y_mid  = Phi_s*Cpce(:, i_mid);
 Y_high = Phi_s*Cpce(:, i_high);
-fprintf('\nsurrogate: %d samples synthesised from the %d coefficients\n', ...
+fprintf('\nsurrogate: %d samples synthesized from the %d coefficients\n', ...
        Ns_pce, p_order+1);
 
 % ================= output ===============================================

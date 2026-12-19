@@ -11,7 +11,7 @@ function [t, v0, vL] = tl_fdtd(vs, l, c, r, len, RS, RL, nz, cfl, tmax)
 %   instants T and the voltages V0 at the source end and VL at the load end.
 %
 %   Voltages are computed at the NZ+1 ends of the cells and at the whole
-%   steps, currents at the NZ centres of the cells and at the half steps
+%   steps, currents at the NZ centers of the cells and at the half steps
 %   (leapfrog scheme). The terminal equations average the current of the
 %   termination over the step.
 %

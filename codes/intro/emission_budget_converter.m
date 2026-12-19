@@ -7,11 +7,11 @@
 % Source:        switching node of an off-line converter, trapezoidal voltage of
 %                A = 325 V, f_s = 100 kHz, duty D = 0.45, t_r = t_f = 50 ns.
 % Coupling path: the capacitance C_p = 20 pF between the switching node and the
-%                earthed enclosure; the displacement current it carries is a
+%                grounded enclosure; the displacement current it carries is a
 %                common-mode current, which returns through the protective earth
 %                and closes on the 50 ohm that the measuring network presents
-%                from each mains conductor to earth, that is on 25 ohm.
-% Victim:        the limit itself, CISPR 32 class B at the mains port.
+%                from each line conductor to earth, that is on 25 ohm.
+% Victim:        the limit itself, CISPR 32 class B at the ac power port.
 %
 % The script prints every number quoted in the exercise and draws the measured
 % voltage against the two limits, which is the figure of the result.

@@ -1,10 +1,10 @@
 function V = emf(f, sgn, nloop, ls, area, H0, c0, mu0)
-%EMF  Open-circuit e.m.f. of a chain of loops in a wave travelling along it.
+%EMF  Open-circuit e.m.f. of a chain of loops in a wave traveling along it.
 %
 %   V = EMF(F,SGN,NLOOP,LS,AREA,H0,C0,MU0) returns the magnitude, in volts,
 %   of the open-circuit electromotive force induced at the frequency F in a
 %   cascade of NLOOP loops of length LS by a plane wave of magnetic field
-%   H0 travelling along the cascade (end-fire incidence). The contribution
+%   H0 traveling along the cascade (end-fire incidence). The contribution
 %   of the k-th loop, k = 0, 1, ..., is taken with the sign SGN^k: SGN = +1
 %   gives the untwisted pair, all the loops being in the same sense, and
 %   SGN = -1 the twisted pair, whose loops alternate.

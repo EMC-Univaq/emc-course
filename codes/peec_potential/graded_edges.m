@@ -1,6 +1,6 @@
 function e = graded_edges(a, n)
 %GRADED_EDGES  Panel edges of a mesh of [-a/2, a/2]
-%              refined towards both ends.
+%              refined toward both ends.
 %
 %   E = GRADED_EDGES(A,N) returns the row vector of the
 %   N+1 panel edges x_k = -(A/2) cos(pi k/N), k = 0..N

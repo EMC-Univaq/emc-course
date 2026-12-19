@@ -12,7 +12,7 @@ function [Vx, Ix] = external_line(f, xs, Z1, Z2, E0, h, L, Lpe, Cpe, b1, D, gcu,
 %   on Z2 at x = L.
 %
 %   The excitation is a plane wave of amplitude E0 and frequency F, with
-%   vertical polarization, grazing the plane and travelling along the cable
+%   vertical polarization, grazing the plane and traveling along the cable
 %   (end-fire incidence, theta = 0, psi = 0). C0 is the speed of light.
 %
 %   Used by shield_transfer_impedance.m.

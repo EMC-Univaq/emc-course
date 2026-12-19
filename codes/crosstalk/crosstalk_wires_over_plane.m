@@ -118,7 +118,7 @@ fprintf('tauR = %.2f ns -> 1/(2*pi*tauR) = %.3f MHz\n', tauR*1e9, 1/(2*pi*tauR)/
 
 % ---- common-impedance contribution: ESTIMATE for a solid metal floor.
 % The return current spreads in the plane; taking it as uniform over an
-% effective width we = 6*h in a t = 1 mm aluminium sheet gives an upper
+% effective width we = 6*h in a t = 1 mm aluminum sheet gives an upper
 % bound on R0 of the order of
 rho_al = 2.65e-8; t_pl = 1e-3; we = 6*hG;
 R0 = rho_al*Lc/(we*t_pl);

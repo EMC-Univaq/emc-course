@@ -6,7 +6,7 @@
 %
 % When a shield is bonded at both ends the return current
 % divides between the shield and the loop the shield forms
-% with the earthing network, exactly as in
+% with the grounding network, exactly as in
 % gnd_return_split.m. The shield takes the fraction
 %
 %     jwLsh/(Rsh + jwLsh)

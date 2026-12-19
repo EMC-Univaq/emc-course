@@ -35,7 +35,7 @@ fprintf('population std (N)           = %.4f  (difference %.2g %%)\n', ...
 fprintf('fraction of the sample within mu_hat +- std_hat: %.3f (0.683 expected)\n', ...
        mean(abs(data-mu_hat) <= std_hat));
 
-% ---- histogram, 20 bins, normalised as a density ------------------------
+% ---- histogram, 20 bins, normalized as a density ------------------------
 nb    = 20;
 edges = linspace(min(data), max(data), nb+1);
 cnt   = zeros(1, nb);

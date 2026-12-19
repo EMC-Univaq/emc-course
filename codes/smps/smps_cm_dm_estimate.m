@@ -5,14 +5,14 @@
 % filter has to provide (Chapter on the conducted emissions of switching
 % power supplies).
 %
-% Common mode: the switching node drives the stray capacitance Cp towards
+% Common mode: the switching node drives the stray capacitance Cp toward
 % the reference plane, and the current returns through the two 50 ohm
 % resistors of the LISN in parallel, so that Vc = 25*w*Cp*Venv. Note that
 % the product is flat between the two corners of the envelope, because the
 % differentiation of the capacitance cancels the 20 dB/decade fall.
 %
 % Differential mode: the switching current is absorbed by the bulk
-% capacitor, and the fraction that escapes towards the mains is measured
+% capacitor, and the fraction that escapes toward the ac line is measured
 % across the two 50 ohm resistors in series, Vd = 50*Ienv*|Zb|/|Zb+100|.
 %
 % Two conventions matter when the estimate is compared with a limit.

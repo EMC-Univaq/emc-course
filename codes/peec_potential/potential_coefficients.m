@@ -31,7 +31,7 @@ function P = potential_coefficients(xs, ys, cs, r, f, ng)
 %   taken as a separate node.
 %
 %   Example: two parallel wires 1 m long, 5 mm apart, 10 cells each,
-%   capacitive cells centred on the nodes (half cells at the ends)
+%   capacitive cells centered on the nodes (half cells at the ends)
 %     x  = linspace(0, 1, 11).';   h = 0.1;
 %     xc = [max(x - h/2, 0) min(x + h/2, 1)];
 %     xs = [xc; xc];

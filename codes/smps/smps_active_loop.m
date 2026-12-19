@@ -4,7 +4,7 @@
 % adds to the passive filter (Chapter on the conducted emissions of
 % switching power supplies).
 %
-% The loop is modelled by a low-frequency gain A0, a dominant pole fp and a
+% The loop is modeled by a low-frequency gain A0, a dominant pole fp and a
 % propagation delay td:
 %
 %     T(jw) = A0 / (1 + j f/fp) * exp(-j w td)

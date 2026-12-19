@@ -9,8 +9,8 @@
 %      differentiation and by numerical integration of the definition, and
 %      checks them against Parseval's theorem;
 %   2) computes the coefficients of the trapezoidal clock;
-%   3) evaluates the transfer functions of the series RLC towards the
-%      capacitor (second-order low pass) and towards the resistor (band pass);
+%   3) evaluates the transfer functions of the series RLC toward the
+%      capacitor (second-order low pass) and toward the resistor (band pass);
 %   4) prints the two harmonic tables quoted in the notes and reconstructs the
 %      waveforms in the time domain.
 %

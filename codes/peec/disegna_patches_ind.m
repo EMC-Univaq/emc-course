@@ -1,7 +1,7 @@
 function disegna_patches_ind(Patches,intens)
 %DISEGNA_PATCHES_IND  3D view of the elementary parallelepipeds.
 %   PATCHES has one row per cell with the 8 vertices (x y z of each);
-%   INTENS (optional) is a colour intensity per cell.
+%   INTENS (optional) is a color intensity per cell.
 
 for k=1:size(Patches,1)
     Vertices(k,1,1:3)=Patches(k,1:3);
@@ -38,7 +38,7 @@ colormap(gray)
 hold off
 
 if nargin>=2
-    % faces coloured with the intensity of each cell
+    % faces colored with the intensity of each cell
     for k=1:size(Patches,1)
         patch([Patches(k,1) Patches(k,4) Patches(k,10) Patches(k,7)],[Patches(k,2) Patches(k,5) Patches(k,11) Patches(k,8)],[Patches(k,3) Patches(k,6) Patches(k,12) Patches(k,9)],ones(1,4)*intens(k))
         patch([Patches(k,1) Patches(k,4) Patches(k,10) Patches(k,7)],[Patches(k,2) Patches(k,5) Patches(k,11) Patches(k,8)],[Patches(k,15) Patches(k,18) Patches(k,24) Patches(k,21)],ones(1,4)*intens(k))

@@ -25,13 +25,13 @@
 %       -> the exact self coefficient of a square panel
 %          is compared with the two shortcuts students
 %          spontaneously propose (a point charge at the
-%          centre, and a disk of equal area);
+%          center, and a disk of equal area);
 %
 %   (c) when may the double integral be replaced by the
 %       potential of a point charge sitting at the panel
-%       centre?
+%       center?
 %       -> the error of that approximation is mapped
-%          versus the normalized centre-to-centre
+%          versus the normalized center-to-center
 %          distance, which produces a quantitative
 %          meshing rule of thumb.
 %
@@ -117,12 +117,12 @@ fprintf('relative deviation : %.1e\n\n', ...
 %  For a square panel of side a the exact self
 %  coefficient is
 %      P_self = kappa/(4 pi eps a),   kappa = 2.9732...
-%  A point charge at the centre gives a divergent
+%  A point charge at the center gives a divergent
 %  result. The usual shortcut replaces the panel by a
 %  uniformly charged disk of the same area A = a^2, i.e.
 %  of radius r_eq = a/sqrt(pi), but the outcome depends
 %  on WHICH potential of the disk is used:
-%    - potential at the centre of the disk:
+%    - potential at the center of the disk:
 %        V = 2 q/(4 pi eps r_eq)
 %    - potential averaged over the disk:
 %        V = (16/(3 pi)) q/(4 pi eps r_eq)
@@ -130,7 +130,7 @@ fprintf('relative deviation : %.1e\n\n', ...
 %  because the Galerkin testing averages the potential
 %  over the observation panel.
 kappa_exact   = 4*pi*eps0*p_rect(1,1,1,1,0,0,0);
-% centre value  -> 2/r_eq
+% center value  -> 2/r_eq
 kappa_disk_c  = 2*sqrt(pi);
 % averaged      -> (16/(3 pi))/r_eq
 kappa_disk_a  = 16/(3*sqrt(pi));
@@ -143,11 +143,11 @@ fprintf(['equal-area disk, averaged      : ', ...
          '4 pi eps a P = %.7f  (%+.2f %%)\n'], ...
         kappa_disk_a, ...
         100*(kappa_disk_a-kappa_exact)/kappa_exact);
-fprintf(['equal-area disk, centre value  : ', ...
+fprintf(['equal-area disk, center value  : ', ...
          '4 pi eps a P = %.7f  (%+.1f %%)\n'], ...
         kappa_disk_c, ...
         100*(kappa_disk_c-kappa_exact)/kappa_exact);
-fprintf('point charge at the centre     : divergent\n');
+fprintf('point charge at the center     : divergent\n');
 fprintf(['one isolated 1 mm square panel : ', ...
          'P = %.4e 1/F, C = 1/P = %.1f fF\n\n'], ...
         P1mm, 1e15/P1mm);
@@ -156,7 +156,7 @@ fprintf(['one isolated 1 mm square panel : ', ...
 %  (c) When is a panel far enough to behave as a point
 %      charge?
 %  ------------------------------------------------------
-%  Two equal square panels of side a, centre-to-centre
+%  Two equal square panels of side a, center-to-center
 %  distance d, in three relative arrangements. The
 %  reference is the point-charge (monopole)
 %  approximation P_pt = 1/(4 pi eps d).
@@ -198,7 +198,7 @@ hold on;
 yline(1, ':', 'LineWidth', 1.2, ...
       'HandleVisibility','off');
 grid on; box on;
-xlabel('Centre distance $d/a$');
+xlabel('Center distance $d/a$');
 ylabel('Point-charge error [\%]');
 legend({'coplanar, along a side', ...
         'coplanar, diagonal', 'face to face'}, ...

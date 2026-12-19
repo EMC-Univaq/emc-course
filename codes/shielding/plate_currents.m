@@ -12,7 +12,7 @@ function Ii = plate_currents(Zs, N, wp, ys, xk, yk, Ik, f)
 %
 %       ZS*J(x) + j*w*[ A_src(x) - mu0/(2*pi) Int J(x') ln|x-x'| dx' + C ] = 0
 %
-%   is collocated at the centres of the strips, the self term of the
+%   is collocated at the centers of the strips, the self term of the
 %   logarithmic kernel being its mean over a strip, ln(dx) - 3/2. The
 %   constant C is the extra unknown that goes with the constraint of zero
 %   net current: the plate is isolated.

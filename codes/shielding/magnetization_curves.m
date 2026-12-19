@@ -9,7 +9,7 @@
 %
 %     B(H) = mu0*H + (mur-1)*mu0*H / ( 1 + (mur-1)*mu0*H/Js )
 %
-% built on the two catalogue numbers that a manufacturer publishes for every
+% built on the two catalog numbers that a manufacturer publishes for every
 % soft magnetic alloy, the permeability and the saturation polarization Js.
 % The law is the simplest one that is exact in both limits: its slope at the
 % origin is mur*mu0 and its polarization tends to Js when H grows, so the two

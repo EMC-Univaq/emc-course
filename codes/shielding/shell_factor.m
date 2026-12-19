@@ -38,7 +38,7 @@ function S = shell_factor(n, a1, a2, mur, sigma, f)
     gamma = sqrt(1i*omega*mu*sigma);
     z1 = gamma*a1;   z2 = gamma*a2;
 
-    % Bessel basis in the wall, normalised on the inner surface so that the
+    % Bessel basis in the wall, normalized on the inner surface so that the
     % large exponential factors exp(+-gamma*r) never appear on their own.
     % u(r) = I_n(gamma r)/I_n(gamma a1),  v(r) = K_n(gamma r)/K_n(gamma a1).
     ratI  = @(z) (besseli(n,z,1)/besseli(n,z1,1)) * exp(abs(real(z))-abs(real(z1)));

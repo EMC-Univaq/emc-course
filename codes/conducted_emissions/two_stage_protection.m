@@ -19,7 +19,7 @@
 % zinc-oxide varistor, i = I_0 (v/V_0)^alpha.
 % Second stage: the diode, V_CL in avalanche, 1 V in
 % the forward direction, open in between. The follow
-% current of the arrester is not modelled.
+% current of the arrester is not modeled.
 % Integration: Heun's method, fixed step of 1 ns.
 %
 % Prints the generator check, the estimate of L_d

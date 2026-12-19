@@ -3,7 +3,7 @@
 % Harmonic groups and subgroups of IEC 61000-4-7 (chapter on low-frequency
 % disturbances, Section on measurement). A current of 10 A at the
 % fundamental with a fifth harmonic of 2 A, and in some cases an
-% interharmonic of 0.3 A at 265 Hz, is analysed with the 200 ms rectangular
+% interharmonic of 0.3 A at 265 Hz, is analyzed with the 200 ms rectangular
 % window of the standard (ten cycles at 50 Hz, bins 5 Hz apart):
 %
 %   (a) the window synchronized with a 50 Hz fundamental;
@@ -11,7 +11,7 @@
 %       synchronization.
 %
 % For each case it prints the value of the 250 Hz bin, of the harmonic
-% subgroup (the bin and its two neighbours) and of the harmonic group (the
+% subgroup (the bin and its two neighbors) and of the harmonic group (the
 % bins from 225 to 275 Hz, the two outer ones with half weight), and draws
 % the bins between 200 and 300 Hz.
 

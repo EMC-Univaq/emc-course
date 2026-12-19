@@ -3,7 +3,7 @@
 % Reading of the peak, quasi-peak and average detectors on a train of
 % identical impulses, as a function of the repetition frequency (chapter on
 % measuring instruments).
-% The quasi-peak detector is modelled by the charge/discharge network
+% The quasi-peak detector is modeled by the charge/discharge network
 % prescribed by CISPR 16-1-1 for band B: the envelope at the output of the
 % intermediate-frequency filter is a train of impulses of duration 1/B and
 % the detector charges with the time constant tau_c and discharges with

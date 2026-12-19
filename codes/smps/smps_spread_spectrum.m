@@ -16,7 +16,7 @@
 %
 % The receiver is the one of CISPR band B: a Gaussian filter 9 kHz wide at
 % -6 dB, followed by the three detectors. For each harmonic the filter is
-% tuned every kilohertz over the interval f0 centred on it, and the highest
+% tuned every kilohertz over the interval f0 centered on it, and the highest
 % reading of each detector is kept, which is what a scan reports:
 %
 %   peak        largest value of the envelope;

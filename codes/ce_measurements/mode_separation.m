@@ -1,7 +1,7 @@
 % mode_separation.m
 %
-% Limits on the disturbance voltage at the mains port and separation of the
-% two modes from the readings on phase and neutral (Chapter on conducted
+% Limits on the disturbance voltage at the ac power port and separation of
+% the two modes from the readings on phase and neutral (Chapter on conducted
 % emission and susceptibility measurements).
 %
 % The readings on the two conductors are the sums

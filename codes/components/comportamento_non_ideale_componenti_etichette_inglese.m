@@ -1,6 +1,6 @@
 % comportamento_non_ideale_componenti_etichette_inglese.m
 %
-% Non-ideal behaviour of resistors, capacitors and inductors (Chapter 3).
+% Non-ideal behavior of resistors, capacitors and inductors (Chapter 3).
 % Produces the Bode plots of the impedance of the three components with
 % their parasitics (Magnitude_*.png, Phase_*.png), the Monte Carlo analysis
 % of the resistor with a 10% tolerance on C_p (MC_Resistor_*.png) and the
@@ -243,7 +243,7 @@ s = std_absZR(:);
 % would squeeze the axis over twenty decades.
 y_floor = min(m(m>0))/10;
 fill([x(:); flipud(x(:))], [max(m-s,y_floor); flipud(m+s)], [0.9 0.9 0.9], ...
-    'EdgeColor', 'none', 'HandleVisibility','off'); % light grey
+    'EdgeColor', 'none', 'HandleVisibility','off'); % light gray
 plot(freq, abs(Z_R), 'r--', 'LineWidth', 1.5)                  % nominal case
 plot(freq, m, 'k-', 'LineWidth', 1.5)                          % MC mean
 set(gca,'XScale','log','YScale','log')

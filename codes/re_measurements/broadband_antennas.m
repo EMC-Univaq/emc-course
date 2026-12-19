@@ -1,7 +1,7 @@
 % broadband_antennas.m
 % Numbers of the section on broadband antennas: the antenna factor from the
 % effective aperture, the biconical antenna, the design of a log-periodic
-% dipole array and the error made by ignoring the movement of its phase centre,
+% dipole array and the error made by ignoring the movement of its phase center,
 % the pyramidal horn, and the noise floor of a measurement above 1 GHz.
 %
 % Antenna factor of an antenna of gain G on a matched load ZL:

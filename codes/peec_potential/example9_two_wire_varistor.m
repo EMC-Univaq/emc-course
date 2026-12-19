@@ -4,7 +4,7 @@
 %  Chapter 8 of the notes, section "Protection of the load with a
 %  varistor". The circuit of Example 8 (vs in series with Rs at the near
 %  end, RL = 30 ohm in parallel with CL = 2 nF at the far end, 1 kV
-%  double-exponential pulses). The load works on the 230 V a.c. mains
+%  double-exponential pulses). The load works on the 230 V ac line
 %  (EN 50160: 230 V +-10 %), and a metal-oxide varistor of the 275 V
 %  class is put in parallel with it:
 %
@@ -16,7 +16,7 @@
 %  impedance of the combination-wave generator of IEC 61000-4-5 for
 %  line-to-line surges, and Rs = 20 ohm, the value of Example 8.
 %
-%  The varistor is modelled as i = I1 (|v|/V1)^alpha sign(v) through the
+%  The varistor is modeled as i = I1 (|v|/V1)^alpha sign(v) through the
 %  two datasheet points (1 mA, 430 V) and (50 A, 710 V), with its
 %  capacitance added to CL. The circuit is no longer linear: LSIM and the
 %  FFT cannot be used. The MNA equations
@@ -33,8 +33,8 @@
 %  Checks: the same integrator without varistor against LSIM, and the
 %  varistor case against ODE15S with mass matrix on part of the window.
 %
-%  The 50 Hz mains voltage is not included: the surge is applied at the
-%  zero crossing of the mains voltage.
+%  The 50 Hz line voltage is not included: the surge is applied at the
+%  zero crossing of the line voltage.
 %
 %  Uses TWO_WIRE_GEOMETRY, PARTIAL_INDUCTANCES, POTENTIAL_COEFFICIENTS,
 %  MNA_TWO_WIRE, PAPERSTYLE, SAVE_FIG and the Control System Toolbox
@@ -57,7 +57,7 @@ imax = 4.5e3;  Wmax = 71;       % ratings: 8/20 us current, 2 ms energy
 ivar  = @(v) sign(v).*I1.*(abs(v)/V1).^alpha;
 divar = @(v) alpha*I1/V1*(abs(v)/V1).^(alpha - 1);
 fprintf('varistor S14K275: alpha = %.2f\n', alpha);
-fprintf('mains peak 230*sqrt(2)*1.1 = %.0f V, below V(1 mA) = %.0f V\n', ...
+fprintf('line peak 230*sqrt(2)*1.1 = %.0f V, below V(1 mA) = %.0f V\n', ...
         230*sqrt(2)*1.1, V1);
 
 cases(1) = struct('name', 'slow', 'tau1', 0.4050e-6, 'tau2', 68.22e-6, ...

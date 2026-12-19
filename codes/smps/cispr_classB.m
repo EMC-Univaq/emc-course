@@ -1,5 +1,5 @@
 function L = cispr_classB(f, det)
-%CISPR_CLASSB  Class B limits for the voltage at the mains terminals.
+%CISPR_CLASSB  Class B limits for the voltage at the line terminals.
 %
 %   L = CISPR_CLASSB(F) returns, in dB above one microvolt, the quasi-peak
 %   limit of class B: 66 dBuV falling linearly with the logarithm of the

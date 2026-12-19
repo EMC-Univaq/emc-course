@@ -3,7 +3,7 @@
 % The discharge of a charged object as a series RLC circuit, and the effect of
 % the resistance of the return path (Chapter on electrostatic discharges).
 %
-% The charge sits on the capacitance C of the object towards its surroundings
+% The charge sits on the capacitance C of the object toward its surroundings
 % and returns through the resistance R and the inductance L of the path. The
 % damping ratio
 %

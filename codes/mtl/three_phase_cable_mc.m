@@ -106,8 +106,8 @@ for k = 1:numel(ft)
            ft(k), qp, 20*log10(qp(3)/qp(1)), qz, 20*log10(qz(3)/qz(1)));
 end
 
-% ---- first order (linearised) propagation, for comparison ----
-fprintf('\n--- linearised estimate against Monte Carlo (zero sequence) ---\n');
+% ---- first order (linearized) propagation, for comparison ----
+fprintf('\n--- linearized estimate against Monte Carlo (zero sequence) ---\n');
 h = 1e-6;
 for k = [4 7 8 9]
     dH = (Hm(ft(k), (c0/sqrt(epsrb+h))*l0, c0/sqrt(epsrb+h)) ...

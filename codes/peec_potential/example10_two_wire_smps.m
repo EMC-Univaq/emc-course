@@ -5,7 +5,7 @@
 %  Chapter 8 of the notes, section "An electronic load: the input of a
 %  switch-mode power supply". The two-wire line of Examples 5-9 (PEEC
 %  model, nx = 10, static partial elements) feeds the input stage of a
-%  switch-mode power supply on the 230 V mains:
+%  switch-mode power supply on the 230 V ac line:
 %
 %    X capacitor CX = 2 nF across the input;
 %    bridge rectifier, four diodes i = Is (exp(v/(n Vt)) - 1), Is = 1 nA,
@@ -17,7 +17,7 @@
 %    bulk capacitor Cb = 100 uF (rated 450 V), and the converter as a
 %    resistance Rdc = 680 ohm (about 150 W).
 %
-%  Source: the mains, 230 V rms at its positive peak at t = 0, plus a
+%  Source: the ac line, 230 V rms at its positive peak at t = 0, plus a
 %  1.2/50 us, 1 kV surge starting at t0 = 20 us, through Rs = 2 ohm (the
 %  combination-wave generator of IEC 61000-4-5, line to line).
 %  Optional: the varistor S14K275 of Example 9 across the input.
@@ -26,7 +26,7 @@
 %      x = q - Y i(v),   v + Z i(v) = w,   Z = D.' M^(-1) D  (k x k)
 %  the multiport Thevenin equivalent seen by the non-linear elements,
 %  solved by Newton's method with junction-voltage limiting. The initial
-%  state (bulk capacitor charged at the peak of the mains) is the steady
+%  state (bulk capacitor charged at the peak of the line voltage) is the steady
 %  state reached by backward Euler with long steps.
 %
 %  Uses TWO_WIRE_GEOMETRY, PARTIAL_INDUCTANCES, POTENTIAL_COEFFICIENTS,
