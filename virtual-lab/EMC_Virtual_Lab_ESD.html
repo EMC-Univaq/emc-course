@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMC Virtual Lab 7 — Electrostatic discharge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same voice and type as the other pages of the notes: Spectral + Inter. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f2);--mut:light-dark(#5d5b66,#a3a3b6);
+--ac:light-dark(#1d2bd8,#8f9bff);--ind:light-dark(#0f7a6c,#5fd3c2);--cap:light-dark(#b4560a,#f0a35e);--ci:light-dark(#7a2c86,#d79be0);--ref:light-dark(#c8283f,#ff7a8a);
+--rule:light-dark(#e2e2e8,#262838);--grid:light-dark(#eeeef3,#1b1d2b);--panel:light-dark(#f6f6f9,#141625);--band:light-dark(rgba(29,43,216,.08),rgba(143,155,255,.14))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font:500 clamp(28px,4vw,42px)/1.05 Spectral,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0;color:var(--mut);max-width:78ch}
+.lede i,.note i,.ro i,.cap i,label i,h2 i,.verdict i{font-family:Spectral,Georgia,serif;font-size:1.06em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;margin-top:22px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tabs{display:flex;gap:6px}.tabs button{flex:1}.tabs button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cap{font-size:13px;color:var(--mut);margin:4px 0 16px}
+.key{display:inline-block;width:22px;height:0;border-top:2.4px solid;vertical-align:middle;margin:0 4px 0 8px}
+aside{display:flex;flex-direction:column;gap:14px}
+.ro{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;background:var(--panel);padding:14px;border-radius:6px}
+.ro div{display:flex;flex-direction:column}
+.ro span{font-size:13px;color:var(--mut)}
+.ro b{font:500 20px/1.2 Spectral,Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ro .wide{grid-column:1/-1}
+.verdict{font-size:14px;padding:10px 12px;border-radius:6px;background:var(--band)}
+.verdict.bad{background:light-dark(rgba(200,40,63,.10),rgba(255,122,138,.16))}
+label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+label output{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;accent-color:var(--ac);margin:0}
+input[type=number]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid2 label{flex-direction:column;gap:3px;font-weight:500;font-size:13px}
+.chk{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-weight:400}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:500 14px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);min-width:92px}
+h2{font:500 15px/1.2 Inter,sans-serif;margin:6px 0 2px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);max-width:90ch;border-top:1px solid var(--rule);padding-top:14px;margin-top:8px}
+.note p{margin:0 0 8px}
+svg text{font:12px Inter,sans-serif;fill:var(--mut)}svg .lab{fill:var(--ink);font-weight:500}
+
+.learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:26px;border-top:1px solid var(--rule);padding-top:18px}
+.learn h3{font:500 22px/1.2 Spectral,Georgia,serif;margin:0 0 8px}
+.learn p,.learn li{font-size:15px;max-width:72ch}
+.learn ol{padding-left:20px;margin:0}.learn li{margin-bottom:8px}
+.learn li b{font-weight:600}
+.eq{font-family:Spectral,Georgia,serif;font-size:17px;background:var(--panel);padding:8px 12px;border-radius:6px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+details{border:1px solid var(--rule);border-radius:6px;padding:8px 12px;margin:0 0 8px;background:var(--bg)}
+details summary{cursor:pointer;font-weight:500;font-size:15px}
+details[open] summary{margin-bottom:6px}
+details p{margin:4px 0;font-size:14.5px}
+button.mini{min-height:34px;padding:0 10px;font-size:13px}
+.sch{height:150px}
+@media(max-width:900px){.learn{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.duo{grid-template-columns:minmax(0,1fr)}.ro b{font-size:18px}}
+#trec{border-collapse:collapse;font-size:13px;width:100%}#trec th,#trec td{border-bottom:1px solid var(--rule);padding:4px 6px;text-align:right;white-space:nowrap}#trec th{color:var(--mut);font-weight:500}
+input[type=text]{width:100%;font:15px Inter,sans-serif;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+
+label.col{flex-direction:column;gap:3px;justify-content:flex-start}
+label.col select{width:100%}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Virtual laboratory 7 — Electrostatic discharge</h1>
+<p class="lede">An emulated test bench for IEC 61000-4-2, to be used with Worksheet 7 and the chapter on electrostatic discharges of the course notes. First you verify the generator on the current target, as a laboratory does before every test campaign. Then you test the operator panel of a charging column, the product of the worked example of the chapter: a metal bezel on a steel door, a board screwed to the door and a flat cable to the controller in the body of the column. You choose the points, the levels and the kind of discharge, find why the panel fails, and change the product until it passes. Nothing is pre-drawn: every reading is computed from the circuit.</p>
+
+<div class="main">
+<div>
+  <div style="overflow-x:auto"><div class="fig" style="height:250px;min-width:720px"><svg id="ssch" viewBox="0 0 900 250" preserveAspectRatio="xMidYMid meet" aria-label="The test set-up"></svg></div></div>
+  <p class="cap" id="csch">–</p>
+  <div class="btns" style="margin:0 0 4px"><span style="font-size:14px;color:var(--mut)">Oscilloscope:</span><select id="sch" style="width:auto"></select><button id="bzoom" class="mini">0–10 ns</button></div>
+  <div class="fig" style="height:330px"><svg id="sosc" aria-label="Oscilloscope record"></svg></div>
+  <p class="cap" id="cosc">No discharge yet.</p>
+  <h2>Measurement record</h2>
+  <div style="overflow-x:auto"><table id="trec"><thead><tr id="hrec"></tr></thead><tbody></tbody></table></div>
+  <div class="btns" style="margin-top:8px"><button id="bcopy" class="mini">Copy table</button><button id="bclr" class="mini">Clear</button></div>
+</div>
+
+<aside>
+  <div><h2>Student number</h2><input type="text" id="imat" inputmode="numeric" placeholder="e.g. 285431"></div>
+  <div class="tabs"><button id="tver">1 · Generator verification</button><button id="tpan">2 · Test of the panel</button></div>
+
+  <div id="pver">
+    <div><h2>Generator</h2>
+      <div class="grid2"><label><span>Generator</span><select id="sgen"><option value="G1">Generator G1</option><option value="G2">Generator G2</option><option value="me">My generator</option></select></label>
+      <label><span>Level</span><select id="svlev"><option value="2">2 kV</option><option value="4">4 kV</option><option value="6">6 kV</option><option value="8" selected>8 kV</option><option value="15">15 kV</option></select></label>
+      <label><span>Polarity</span><select id="svpol"><option value="1">positive</option><option value="-1">negative</option></select></label>
+      <label><span>Oscilloscope bandwidth</span><select id="sbw"><option value="250e6">250 MHz</option><option value="500e6">500 MHz</option><option value="1e9">1 GHz</option><option value="2e9" selected>2 GHz</option><option value="4e9">4 GHz</option></select></label></div>
+      <label class="col"><span>Return cable</span><select id="sret"><option value="ok">2 m, drawn away from the set-up</option><option value="bad">drawn back along the set-up</option></select></label></div>
+    <div class="btns"><button id="bver" class="pri">Discharge</button></div>
+    <div class="ro" id="rover">
+      <div><span>First peak</span><b id="v1">–</b></div><div><span>Rise time</span><b id="v2">–</b></div>
+      <div><span>Second peak</span><b id="v3">–</b></div><div><span>At 30 ns</span><b id="v4">–</b></div>
+      <div><span>At 60 ns</span><b id="v5">–</b></div><div><span>Nominal first peak</span><b id="v6">–</b></div>
+    </div>
+    <div class="verdict" id="lver">–</div>
+  </div>
+
+  <div id="ppan" style="display:none">
+    <div><h2>Equipment under test</h2>
+      <label class="col"><span>Panel</span><select id="spanel"><option value="ref">Reference panel</option><option value="me">My panel</option></select></label></div>
+    <div><h2>Discharge</h2>
+      <div class="grid2"><label><span>Point</span><select id="spt"><option value="bezel">bezel (metal)</option><option value="door">screw on the door</option><option value="window">display window (plastic)</option><option value="hcp">horizontal coupling plane</option><option value="vcp">vertical coupling plane</option></select></label>
+      <label><span>Kind</span><select id="smode"><option value="contact">contact</option><option value="air">air</option></select></label>
+      <label><span>Level</span><select id="splev"></select></label>
+      <label><span>Polarity</span><select id="sppol"><option value="1">positive</option><option value="-1">negative</option></select></label></div>
+      <div id="dair" class="grid2" style="margin-top:6px"><label><span>Approach of the gun</span><select id="sapp"><option value="fast">fast</option><option value="slow">slow</option></select></label>
+      <label><span>Relative humidity <output id="ohum">40 %</output></span><input type="range" id="ihum" min="10" max="70" step="1" value="40"></label></div>
+      <div id="dind" class="grid2" style="margin-top:6px"><label><span>VCP to the panel <output id="ovcp">0.10 m</output></span><input type="range" id="ivcp" min="0.10" max="0.50" step="0.01" value="0.10"></label>
+      <label><span>Bonding of the coupling plane</span><select id="sbleed"><option value="1">2 × 470 kΩ</option><option value="0">left floating</option></select></label></div>
+    </div>
+    <div class="btns"><button id="bone" class="pri">Single discharge</button><button id="bten" class="mini">10 per polarity, 1 s apart</button></div>
+    <div class="ro">
+      <div><span>Current in the cable, peak</span><b id="p1">–</b></div><div><span>Door to frame, peak</span><b id="p2">–</b></div>
+      <div><span>At the controller input</span><b id="p3">–</b></div><div><span>After the protection</span><b id="p4">–</b></div>
+      <div class="wide"><span>Result (performance criterion)</span><b id="p5">–</b></div>
+    </div>
+    <div class="verdict" id="lpan">–</div>
+    <div><h2>The product</h2>
+      <label class="col"><span>Bond door–frame</span><select id="sbond"><option value="A">green-yellow wire</option><option value="B">one short braid</option><option value="C">two braids, one per hinge</option></select></label>
+      <label class="col"><span>Cable to the controller</span><select id="scab"><option value="flat">flat cable</option><option value="shield">shielded flat cable</option></select></label>
+      <div class="grid2"><label><span>Shield termination</span><select id="sterm"><option value="0.03">pigtail 3 cm</option><option value="0.01">pigtail 1 cm</option><option value="0">360°, clamped</option></select></label>
+      <label><span>Signal on the cable</span><select id="ssig"><option value="far">far from ground</option><option value="adj">next to ground</option></select></label>
+      <label><span>Input filter</span><select id="sfil"><option value="2e-9">none (2 ns)</option><option value="10e-9">RC, 10 ns</option><option value="100e-9">RC, 100 ns</option></select></label>
+      <label><span>Gap door–frame [mm]</span><input type="number" id="igap" step="0.1" min="0.3" max="5" value="1"></label></div>
+      <label class="chk"><input type="checkbox" id="cchoke"> Common-mode choke on the cable, at the controller</label>
+      <label class="chk"><input type="checkbox" id="cclamp"> Clamp at the controller input, short loop to its ground</label>
+    </div>
+  </div>
+  <div id="teach" style="display:none" class="note"></div>
+</aside>
+</div>
+
+<div class="note">
+<p><b>What the page computes.</b> The generator delivers the contact-discharge current of the chapter, a sum of two terms that meets Table 3 of IEC 61000-4-2:2025; the faults of a generator change the speed of its front, its first peak, its second hump or its tail. The oscilloscope is a Gaussian low-pass of the chosen bandwidth, and the five numbers are read from its record as the standard reads them, the times counted from the instant of 10 % of the first peak. On the panel the current that strikes the door leaves by two inductive paths in parallel, the bond and the ground of the cable, and divides as their inductances, as in the worked example of the chapter: the share of the cable, the voltage of the door, the gap that a secondary arc needs and the voltage left in series with a signal are those of the worked example, with the inductances of its tables. An indirect discharge reaches the cable through the field of the current of the coupling plane, a filament at the distance of the plane, attenuated by the steel body of the column. The controller input sees that voltage, limited by the clamp if there is one and smoothed by its input filter; it changes state when the result exceeds its noise margin (criterion B) and is overstressed, and latches up, when an unprotected input sees more than a few tens of volts (criterion C). A secondary arc between door and frame is criterion C.</p>
+<p><b>What is not emulated.</b> The air discharge is a model, not a measurement: its rise time and first peak are drawn from a spread that grows with a slow approach and with dry air, as the standard warns. The panel is lumped: no transmission line, no resonance of the cable, no radiation from inside the door; the attenuation of the column body (20 dB) and the capacitance of a coupling plane (50 pF) are round numbers. The values of <i>My generator</i> and of <i>My panel</i> are hidden.</p>
+</div>
+</div>
+<script>
+
+"use strict";
+const $=id=>document.getElementById(id);
+const L10=Math.log10,PI=Math.PI,C0=299792458,MU0=4e-7*Math.PI,EPS0=8.8541878128e-12;
+// ---------- numbers
+const sig=(v,d=3)=>{if(!isFinite(v))return'∞';if(v===0)return'0';const s=Number(v.toPrecision(d));return s.toLocaleString('en',{maximumSignificantDigits:d,useGrouping:false})};
+function eng(v,unit,d=3){if(!isFinite(v))return'∞ '+unit;if(v===0)return'0 '+unit;const a=Math.abs(v);
+  const P=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p'],[1e-15,'f']];
+  for(const[k,p]of P){if(a>=k*0.9995)return sig(v/k,d)+' '+p+unit}return sig(v/1e-15,d)+' f'+unit}
+const fmtF=f=>eng(f,'Hz');
+const dB=x=>20*L10(x);
+// ---------- complex
+const cx=(re,im=0)=>({re,im});
+const cadd=(a,b)=>cx(a.re+b.re,a.im+b.im),csub=(a,b)=>cx(a.re-b.re,a.im-b.im);
+const cmul=(a,b)=>cx(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const cdiv=(a,b)=>{const d=b.re*b.re+b.im*b.im;return cx((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)};
+const cabs=a=>Math.hypot(a.re,a.im),cinv=a=>cdiv(cx(1),a),cpar=(a,b)=>cdiv(cmul(a,b),cadd(a,b));
+const cexp=a=>{const e=Math.exp(a.re);return cx(e*Math.cos(a.im),e*Math.sin(a.im))};
+const csqrt=a=>{const r=cabs(a),t=Math.atan2(a.im,a.re)/2;return cx(Math.sqrt(r)*Math.cos(t),Math.sqrt(r)*Math.sin(t))};
+const cscale=(a,k)=>cx(a.re*k,a.im*k);
+// ---------- SVG plotting
+function svgsize(s){return[s.clientWidth||600,s.clientHeight||300]}
+/* axes(svg, {x:[lo,hi], y:[lo,hi], xlog, ylog, xt:[[v,'lab']], yt:[[v,'lab']], xlab, ylab, ml, mr, mt, mb}) */
+function axes(s,o){const[W,H]=svgsize(s);const ml=o.ml??58,mr=o.mr??12,mt=o.mt??10,mb=o.mb??34,w=W-ml-mr,h=H-mt-mb;
+  const tx=v=>o.xlog?L10(v):v,ty=v=>o.ylog?L10(v):v;
+  const x0=tx(o.x[0]),x1=tx(o.x[1]),y0=ty(o.y[0]),y1=ty(o.y[1]);
+  const X=v=>ml+(tx(v)-x0)/(x1-x0)*w,Y=v=>mt+(y1-ty(v))/(y1-y0)*h;
+  const id='c'+s.id;
+  let g=`<defs><clipPath id="${id}"><rect x="${ml}" y="${mt}" width="${w}" height="${h}"/></clipPath></defs>`;
+  g+=`<rect x="${ml}" y="${mt}" width="${w}" height="${h}" fill="none" stroke="var(--rule)"/>`;
+  (o.xt||[]).forEach(([v,t])=>{const x=X(v);if(x<ml-1||x>ml+w+1)return;g+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt+h}" stroke="var(--grid)"/><text x="${x}" y="${mt+h+16}" text-anchor="middle">${t}</text>`});
+  (o.yt||[]).forEach(([v,t])=>{const y=Y(v);if(y<mt-1||y>mt+h+1)return;g+=`<line x1="${ml}" x2="${ml+w}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${ml-6}" y="${y+4}" text-anchor="end">${t}</text>`});
+  if(o.xlab)g+=`<text x="${ml+w}" y="${mt+h+30}" text-anchor="end" class="lab">${o.xlab}</text>`;
+  if(o.ylab)g+=`<text x="${ml+6}" y="${mt+14}" class="lab">${o.ylab}</text>`;
+  return{g,X,Y,ml,mt,w,h,W,H,clip:`clip-path="url(#${id})"`}}
+function path(pts,X,Y){let p='',pen=false;for(const[a,b]of pts){if(!isFinite(b)||!isFinite(a)){pen=false;continue}p+=(pen?'L':'M')+X(a).toFixed(1)+' '+Y(b).toFixed(1);pen=true}return p}
+function logspace(a,b,n){const r=[];for(let k=0;k<n;k++)r.push(10**(L10(a)+(L10(b)-L10(a))*k/(n-1)));return r}
+function decadeTicks(lo,hi,unit){const r=[];for(let e=Math.floor(L10(lo));e<=Math.ceil(L10(hi));e++){const v=10**e;if(v>=lo*0.999&&v<=hi*1.001)r.push([v,eng(v,unit,1).replace(' ',' ')])}return r}
+function linTicks(lo,hi,step,fmt=v=>v){const r=[];for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)r.push([v,fmt(+v.toFixed(10))]);return r}
+function narrow(s){return (s.clientWidth||600)<480}
+// ---------- log slider helpers
+const logSlider=(lo,hi)=>({toV:s=>10**(L10(lo)+(L10(hi)-L10(lo))*s/1000),toS:v=>Math.round((L10(v)-L10(lo))/(L10(hi)-L10(lo))*1000)});
+let _rz;function onResize(fn){addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(fn,80)})}
+
+
+// Virtual lab 7: electrostatic discharge (IEC 61000-4-2). Pure model, usable from Node.
+(function(root){
+const PI=Math.PI,L10=Math.log10,MU0=4e-7*Math.PI;
+// ---------- time grid
+const DT=10e-12,TMAX=125e-9,N=Math.round(TMAX/DT)+1,T0=3e-9;// T0: pre-trigger of the record
+const tgrid=()=>{const t=new Float64Array(N);for(let k=0;k<N;k++)t[k]=k*DT;return t};
+// ---------- the contact-discharge current: the waveform of the chapter (two Heidler-like terms)
+const W={AF:172.796,tA:1.345e-9,tB:1.224e-9,AS:32.482,tC:6e-9,tD:4.285e-8};
+// g: generator description {kpk: multiplier of the first term, srise: time scale of the first term,
+//    k2: multiplier of the second term, tD: tail constant [s], ring: {a,f,tau} oscillation added by the return cable}
+const GOOD={kpk:1,srise:1,k2:1,tD:W.tD,ring:null};
+function current(kv,g,t){if(t<=0)return 0;const tA=W.tA*g.srise,tB=W.tB*g.srise;
+  const a=Math.pow(t/tA,3),b=Math.pow(t/W.tC,3);
+  let i=(kv/8)*(g.kpk*W.AF*a/(1+a)*Math.exp(-t/tB)+g.k2*W.AS*b/(1+b)*Math.exp(-t/g.tD));
+  if(g.ring){const r=g.ring;const b2=Math.pow(t/2e-9,3);i+=(kv/8)*r.a*b2/(1+b2)*Math.sin(2*PI*r.f*t)*Math.exp(-t/r.tau)}
+  return i}
+function wave(kv,g,pol){const i=new Float64Array(N);const s=pol<0?-1:1;for(let k=0;k<N;k++)i[k]=s*current(kv,g,k*DT-T0);return i}
+function deriv(x){const d=new Float64Array(N);for(let k=1;k<N-1;k++)d[k]=(x[k+1]-x[k-1])/(2*DT);return d}
+// Gaussian low-pass of -3 dB bandwidth B (the oscilloscope), applied to a sampled record
+function gaussLP(x,B){if(!B||B>=1e12)return Float64Array.from(x);const sf=B/Math.sqrt(Math.log(2));const st=1/(2*PI*sf);
+  const m=Math.ceil(4*st/DT);const h=[];let sh=0;for(let j=-m;j<=m;j++){const v=Math.exp(-0.5*Math.pow(j*DT/st,2));h.push(v);sh+=v}
+  const y=new Float64Array(N);for(let k=0;k<N;k++){let s=0;for(let j=-m;j<=m;j++){const q=k+j;if(q>=0&&q<N)s+=h[j+m]*x[q]}y[k]=s/sh}return y}
+// first-order low-pass of time constant tau (the input filter)
+function rcLP(x,tau){const y=new Float64Array(N);const a=DT/(tau+DT);for(let k=1;k<N;k++)y[k]=y[k-1]+a*(x[k]-y[k-1]);return y}
+// ---------- the five numbers of IEC 61000-4-2:2025, Table 3, read from a record
+const TOL={pk:[0.85,1.15],tr:[0.75,1.25],p2:[0.8,1.4],i30:[0.7,1.3],i60:[0.7,1.3]};
+function nominal(kv){return{pk:3.75*kv,tr:0.8e-9,p2:2.25*kv,i30:2*kv,i60:kv}}
+function readings(x){const a=Array.from(x,v=>Math.abs(v));let pk=0,kp=0;for(let k=0;k<N;k++)if(a[k]>pk){pk=a[k];kp=k}
+  // the first peak is the maximum within the first 5 ns
+  let p1=0,k1=0;for(let k=0;k<Math.round((T0+5e-9)/DT);k++)if(a[k]>p1){p1=a[k];k1=k}
+  let k10=0;while(k10<k1&&a[k10]<0.1*p1)k10++;let k90=k10;while(k90<k1&&a[k90]<0.9*p1)k90++;
+  const it=(kk)=>{const f=kk-Math.floor(kk),q=Math.floor(kk);return q+1<N?a[q]*(1-f)+a[q+1]*f:0};
+  // interpolate the 10 % and 90 % crossings
+  const cross=(lev,k)=>{if(k<=0)return 0;const y0=a[k-1],y1=a[k];return (k-1)+(lev-y0)/(y1-y0||1)};
+  const t10=cross(0.1*p1,k10)*DT,t90=cross(0.9*p1,k90)*DT;
+  let p2=0;for(let k=Math.round((t10+10e-9)/DT);k<=Math.round((t10+40e-9)/DT)&&k<N;k++)p2=Math.max(p2,a[k]);
+  return{pk:p1,tr:t90-t10,p2,i30:it((t10+30e-9)/DT),i60:it((t10+60e-9)/DT),t10}}
+function verdicts(r,kv){const n=nominal(kv);const o={};for(const k in TOL){const q=r[k]/n[k];o[k]=q>=TOL[k][0]&&q<=TOL[k][1]}o.all=Object.values(o).every(v=>v);return o}
+// ---------- generators
+const GENS={
+  G1:{name:'Generator G1',g:GOOD},
+  G2:{name:'Generator G2',g:{kpk:0.88,srise:1.45,k2:1,tD:W.tD,ring:null}}};// worn relay: slow front
+const FAULTS={none:{kpk:1,srise:1,k2:1,tD:W.tD},slow:{kpk:0.92,srise:1.5,k2:1,tD:W.tD},lowpk:{kpk:0.78,srise:1,k2:1,tD:W.tD},
+  hump:{kpk:1,srise:1,k2:1.45,tD:W.tD},tail:{kpk:1,srise:1,k2:1,tD:0.6*W.tD}};
+function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function cleanNum(n){return String(n||'').replace(/\s+/g,'').replace(/^0+/,'')}
+function studentGen(n){const s=cleanNum(n);if(!s)return null;const keys=Object.keys(FAULTS);const f=keys[hash('esdg'+s)%keys.length];
+  return{name:'my generator ('+s+')',fault:f,g:Object.assign({ring:null},FAULTS[f])}}
+// the return cable drawn back along the set-up instead of away from it: a loop that rings
+const RING={a:7,f:85e6,tau:25e-9};
+// ---------- the panel of the charging column (worked example of the chapter, hmi_panel_esd.m)
+const Lw=(l,r)=>MU0*l/(2*PI)*(Math.log(2*l/r)-0.75);
+const Ls=(l,w,t)=>MU0*l/(2*PI)*(Math.log(2*l/(w+t))+0.5+0.2235*(w+t)/l);
+const Mf=(l,s)=>MU0*l/(2*PI)*(Math.log(l/s+Math.sqrt(1+l*l/(s*s)))-Math.sqrt(1+s*s/(l*l))+s/l);
+const Mloop=(l,d,w)=>MU0*l/(2*PI)*Math.log((d+w)/d);
+const REFP={name:'reference panel',lw:0.60,rw:0.89e-3,lb:0.15,wb:20e-3,tb:2e-3,db:0.60,lc:0.40,rc:0.19e-3,p:1.27e-3,nfar:9,
+  dA:0.01,dBC:0.05,gap:1e-3,win:3e-3,Vnm:1.0,Vabs:50,Cp:50e-12,kenc:0.1};
+function studentPanel(n){const s=cleanNum(n);if(!s)return null;let h=hash('esdp'+s);const pick=a=>{const v=a[h%a.length];h=(Math.floor(h/a.length)^hash(String(h)))>>>0;return v};
+  return Object.assign({},REFP,{name:'my panel ('+s+')',lw:pick([0.45,0.6,0.8,1.0]),lc:pick([0.3,0.4,0.5,0.6]),lb:pick([0.1,0.15,0.2]),
+    win:pick([2,3,4])*1e-3,Vnm:pick([0.8,1,1.2])})}
+const EAIR=3e6;// V/m
+const LCH=1.6e-6;// common-mode choke, about 1 kohm at 100 MHz
+const VCL=10;// clamp voltage of the protection at the controller input
+// inductances of the panel for a configuration c: {bond:'A'|'B'|'C', cable:'flat'|'shield', term: pigtail length [m] or 0 for 360 deg,
+//   sig:'adj'|'far', choke:bool}
+function inductances(P,c){const LA=Lw(P.lw,P.rw),LB=Ls(P.lb,P.wb,P.tb),LC=(LB+Mf(P.lb,P.db))/2;
+  const Lb={A:LA,B:LB,C:LC}[c.bond];const Lg0=Lw(P.lc,P.rc);const Lg=Lg0+(c.choke?LCH:0);
+  const Mgs=Mf(P.lc,(c.sig==='far'?P.nfar:1)*P.p);
+  const share=Lb/(Lb+Lg),Leq=Lb*Lg/(Lb+Lg);
+  // voltage left in series with the signal per unit di_g/dt
+  const Lser=c.cable==='shield'?(c.term>0?600e-9*c.term:0.3e-9):(Lg0-Mgs);
+  // coupling of the current of the bond into the signal loop of the cable (none through a shield)
+  const d=c.bond==='A'?P.dA:P.dBC,lpar=c.bond==='A'?P.lc:Math.min(P.lb,P.lc);
+  const Mb=c.cable==='shield'?0:Mloop(lpar,d,(c.sig==='far'?P.nfar:1)*P.p);
+  return{LA,LB,LC,Lb,Lg0,Lg,Mgs,share,Leq,Lser,Mb}}
+// pigtail: 6 nH/cm as in the pigtail exercise of the chapter; Lser above uses 600e-9 per metre * length
+// ---------- air discharge: rise time and first peak depend on approach and humidity, with a random spread
+function airGen(kv,approach,hum,rnd){// rnd: uniform(0,1) source
+  const z=()=>{let u=0;for(let k=0;k<6;k++)u+=rnd();return (u-3)/Math.sqrt(0.5)};// approx. normal
+  const base=approach==='fast'?1.0:3.5;// slow approach: longer arc, slower front
+  const hfac=Math.max(0.6,Math.min(1.3,0.7+0.3*hum/40));// drier air: faster front
+  const srise=Math.max(0.6,base*hfac*Math.exp(0.35*z()));
+  const kpk=Math.max(0.3,Math.min(1.6,(1+0.5*(40-hum)/30)/Math.sqrt(srise)*Math.exp(0.15*z())));
+  return{kpk,srise,k2:1,tD:W.tD,ring:null}}
+// ---------- one discharge on the panel
+// s: {P, point:'bezel'|'door'|'window'|'hcp'|'vcp', mode:'contact'|'air', kv, pol, c (configuration), gap (m),
+//     filt: tau [s], clamp:bool, vcpd [m], approach, hum, rnd, Vp (plane voltage before the discharge), bleed:bool}
+function discharge(s){const P=s.P,c=s.c,ind=inductances(P,c);
+  let g=GOOD;if(s.mode==='air')g=airGen(s.kv,s.approach,s.hum,s.rnd);
+  const out={ind,g,arc:false,flash:null,ig:null,vin:null,vraw:null,vdoor:null,crit:'A',why:'',Vp:s.Vp||0,Vpost:s.Vp||0};
+  let i=wave(s.kv,g,s.pol);
+  if(s.point==='window'){// insulating window: no current unless the arc flashes over to the edge of the bezel
+    const Vbd=EAIR*P.win;if(s.mode==='contact'){out.why='contact discharge not applicable to an insulating surface';out.crit='–';return out}
+    if(s.kv*1e3<Vbd){out.flash=false;out.why='no flash-over to the bezel ('+(Vbd/1e3).toFixed(1)+' kV needed)';i=new Float64Array(N);out.ig=i;out.vin=i;out.vraw=i;out.vdoor=i;return out}
+    out.flash=true}
+  if(s.point==='hcp'||s.point==='vcp'){// indirect: the field of the plane current couples into the loop of the cable
+    let scale=1;const sg=s.pol<0?-1:1;if(!s.bleed){const V=s.kv*1e3,Vp=s.Vp||0;scale=(sg*V-Vp)/(sg*V);out.Vpost=Vp+(sg*V-Vp)*150e-12/(150e-12+P.Cp)}else out.Vpost=0;
+    const d=s.point==='vcp'?s.vcpd:0.10;const w=(c.sig==='far'?P.nfar:1)*P.p;const M=P.kenc*(c.cable==='shield'?0.02:1)*Mloop(P.lc,d,w);
+    // the plane takes the fast part of the discharge; its second hump is limited by the plane capacitance
+    const ip=new Float64Array(N);const k2=P.Cp/(P.Cp+150e-12);for(let k=0;k<N;k++){const t=k*DT-T0;if(t<=0){ip[k]=0;continue}const a=Math.pow(t/(W.tA*g.srise),3),b=Math.pow(t/W.tC,3);
+      ip[k]=(s.pol<0?-1:1)*scale*(s.kv/8)*(g.kpk*W.AF*a/(1+a)*Math.exp(-t/(W.tB*g.srise))+k2*W.AS*b/(1+b)*Math.exp(-t/W.tD))}
+    const dip=deriv(ip);const vr=new Float64Array(N);for(let k=0;k<N;k++)vr[k]=M*dip[k];
+    out.ig=new Float64Array(N);out.vdoor=new Float64Array(N);out.vraw=vr;out.Mind=M;out.iplane=ip;finish(out,s,P);return out}
+  // direct discharge on the bezel or on the door (both on the door potential)
+  const di=deriv(i);const ig=new Float64Array(N),vd=new Float64Array(N),vr=new Float64Array(N);
+  for(let k=0;k<N;k++){ig[k]=ind.share*i[k];vd[k]=ind.Leq*di[k];vr[k]=ind.Lser*ind.share*di[k]+ind.Mb*(1-ind.share)*di[k]}
+  out.ig=ig;out.vdoor=vd;out.vraw=vr;out.i=i;
+  const vdm=Math.max(...vd.map(Math.abs));if(vdm>EAIR*s.gap){out.arc=true}
+  finish(out,s,P);return out}
+function finish(out,s,P){const vr=out.vraw;let vc=vr;if(s.clamp){vc=new Float64Array(N);for(let k=0;k<N;k++)vc[k]=Math.max(-VCL,Math.min(VCL,vr[k]))}
+  const vin=rcLP(vc,s.filt||2e-9);out.vin=vin;
+  const rawmax=Math.max(...Array.from(vr,Math.abs)),inmax=Math.max(...Array.from(vin,Math.abs));out.rawmax=rawmax;out.inmax=inmax;
+  if(out.arc){out.crit='C';out.why='secondary arc between door and frame'}
+  else if(!s.clamp&&rawmax>P.Vabs){out.crit='C';out.why='input overstressed: latch-up, power cycle needed'}
+  else if(inmax>P.Vnm){out.crit='B';out.why='spurious transition at the input, self-recovering'}
+  else{out.crit='A';out.why='no effect'}}
+const api={DT,N,TMAX,T0,tgrid,W,GOOD,current,wave,deriv,gaussLP,rcLP,TOL,nominal,readings,verdicts,GENS,FAULTS,studentGen,RING,
+  REFP,studentPanel,inductances,discharge,airGen,mulberry,hash,EAIR,LCH,VCL,Lw,Ls,Mf,Mloop};
+if(typeof module!=='undefined')module.exports=api;else root.ESDCore=api;
+})(this);
+
+const TEACH=false;
+const E=ESDCore;
+const fA=v=>eng(v,'A'),fV=v=>eng(v,'V'),fs=v=>eng(v,'s');
+let tab='ver',zoom=false,last=null,count=0;
+const recV=[],recP=[];
+const LEV={contact:[2,4,6,8],air:[2,4,8,15]};
+function num(){return $('imat').value}
+function gen(){const k=$('sgen').value;if(k==='me'){const g=E.studentGen(num());return g}return E.GENS[k]}
+function panel(){const P=$('spanel').value==='me'?E.studentPanel(num()):Object.assign({},E.REFP);if(!P)return null;P.gap=Math.max(0.3,+$('igap').value||1)*1e-3;return P}
+function cfg(){return{bond:$('sbond').value,cable:$('scab').value,term:+$('sterm').value,sig:$('ssig').value,choke:$('cchoke').checked}}
+// ---------- set-up drawing
+function drawSetup(){const s=$('ssch');const pt=tab==='ver'?'target':$('spt').value;const A=c=>`stroke="${c}" fill="none" stroke-width="1.6"`;
+  let g='';
+  // reference ground plane and table
+  g+=`<line x1="20" y1="226" x2="880" y2="226" stroke="var(--ink)" stroke-width="3"/><text x="24" y="244">reference ground plane</text>`;
+  if(tab==='ver'){
+    g+=`<rect x="520" y="150" width="200" height="14" fill="var(--panel)" stroke="var(--ink)"/><text x="620" y="182" text-anchor="middle">current target on a vertical plane, bonded to the reference</text>`;
+    g+=`<rect x="600" y="70" width="40" height="80" fill="var(--panel)" stroke="var(--ink)"/><circle cx="620" cy="110" r="7" fill="var(--ac)"/>`;
+    g+=`<line x1="640" y1="110" x2="700" y2="110" ${A('var(--ink)')}/><rect x="700" y="96" width="70" height="28" fill="var(--bg)" stroke="var(--ink)"/><text x="735" y="114" text-anchor="middle">attenuator</text>`;
+    g+=`<line x1="770" y1="110" x2="820" y2="110" ${A('var(--ink)')}/><rect x="820" y="86" width="60" height="48" fill="var(--bg)" stroke="var(--ink)"/><text x="850" y="104" text-anchor="middle">scope</text><text x="850" y="122" text-anchor="middle">${eng(+$('sbw').value,'Hz',2)}</text>`;
+    g+=`<line x1="620" y1="150" x2="620" y2="226" ${A('var(--ink)')}/>`;
+    g+=gun(470,110,600,110);
+    const bad=$('sret').value==='bad';
+    g+=bad?`<path d="M420 120 C 470 170, 560 140, 600 175 S 610 215, 600 226" ${A('var(--ref)')}/><text x="360" y="168" fill="var(--ref)">return cable drawn back</text>`:
+           `<path d="M420 120 C 330 150, 250 190, 240 226" ${A('var(--ind)')}/><text x="150" y="168">return cable, 2 m, away</text>`;
+  }else{
+    // table, HCP, insulating sheet
+    g+=`<rect x="300" y="150" width="420" height="10" fill="var(--panel)" stroke="var(--ink)"/><text x="510" y="176" text-anchor="middle">horizontal coupling plane, on a wooden table 0.8 m high</text>`;
+    g+=`<line x1="320" y1="160" x2="320" y2="226" stroke="var(--mut)"/><line x1="700" y1="160" x2="700" y2="226" stroke="var(--mut)"/>`;
+    // column: body, door, bezel, window, board, flat cable, controller
+    g+=`<rect x="430" y="30" width="170" height="120" fill="none" stroke="var(--ink)" stroke-width="1.6"/><text x="515" y="24" text-anchor="middle">charging column (steel body)</text>`;
+    g+=`<rect x="440" y="40" width="70" height="100" fill="var(--panel)" stroke="var(--ink)"/><text x="475" y="136" text-anchor="middle" font-size="11">door</text>`;
+    g+=`<rect x="450" y="54" width="50" height="34" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><rect x="458" y="61" width="34" height="20" fill="var(--band)" stroke="var(--mut)"/>`;
+    g+=`<rect x="515" y="60" width="10" height="40" fill="var(--cap)"/><text x="530" y="56" font-size="11">board</text>`;
+    const cab=$('scab').value==='shield';g+=`<path d="M520 100 C 540 125, 560 120, 575 112" stroke="${cab?'var(--ink)':'var(--ci)'}" fill="none" stroke-width="${cab?4:2}"/>`;
+    g+=`<rect x="565" y="96" width="30" height="40" fill="var(--bg)" stroke="var(--ink)"/><text x="580" y="150" text-anchor="middle" font-size="11">controller</text>`;
+    const b=$('sbond').value;g+=b==='A'?`<path d="M510 120 C 530 160, 560 160, 600 140" ${A('var(--ind)')}/>`:`<rect x="508" y="${b==='C'?44:110}" width="12" height="6" fill="var(--ind)"/>`+(b==='C'?`<rect x="508" y="128" width="12" height="6" fill="var(--ind)"/>`:'');
+    // VCP
+    const dv=+$('ivcp').value;const xv=430-30-dv*120;g+=`<rect x="${xv}" y="60" width="8" height="90" fill="var(--panel)" stroke="var(--ink)"/><text x="${xv-6}" y="54" text-anchor="end">VCP</text>`;
+    // gun target
+    const tgt={bezel:[452,70],door:[475,120],window:[475,71],hcp:[305,152],vcp:[xv,105]}[pt];
+    g+=gun(tgt[0]-150,tgt[1]-10<20?30:tgt[1]-10,tgt[0],tgt[1]);
+    g+=`<path d="M${tgt[0]-180} ${tgt[1]} C 200 200, 160 215, 150 226" ${A('var(--ind)')}/>`;
+  }
+  s.innerHTML=g;
+  $('csch').textContent=tab==='ver'?'The verification. The generator discharges in contact mode into a coaxial current target; the target, its attenuator and its cable form one characterized chain, read by an oscilloscope of the chosen bandwidth. The standard asks for at least 2 GHz.':
+   'The table-top arrangement of the standard, with the panel of the worked example. Direct discharges go to the points that a user can touch; indirect ones to the edge of the horizontal coupling plane, 0.1 m from the front, or to the centre of the vertical edge of the vertical plane. In the column the current leaves the door by the bond and by the ground of the cable to the controller.'}
+function gun(x0,y0,x1,y1){return `<g><rect x="${x0-60}" y="${y0-14}" width="62" height="28" rx="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/><text x="${x0-29}" y="${y0+4}" text-anchor="middle" font-size="11">gun</text><line x1="${x0+2}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="var(--ac)" stroke-width="2.4" marker-end=""/></g>`}
+// ---------- oscilloscope
+function channels(){if(tab==='ver')return[['tgt','Target current']];
+  const pt=$('spt').value;const ind=pt==='hcp'||pt==='vcp';
+  return ind?[['in','Controller input'],['pl','Current of the coupling plane']]:[['ig','Current probe on the cable'],['in','Controller input'],['vd','Door to frame']]}
+function fillCh(){const s=$('sch'),v=s.value;s.innerHTML=channels().map(([k,t])=>`<option value="${k}">${t}</option>`).join('');if([...s.options].some(o=>o.value===v))s.value=v}
+function drawOsc(){const s=$('sosc');const T=zoom?10e-9:100e-9;const t=E.tgrid();
+  if(!last){s.innerHTML='';return}
+  const ch=$('sch').value;let ys=[],lab='',unit='A',boxes=[];
+  if(tab==='ver'){ys=[[last.rec,'var(--ac)']];unit='A'}
+  else{const o=last.o;if(ch==='ig'){ys=[[o.ig,'var(--ac)']];unit='A'}else if(ch==='vd'){ys=[[o.vdoor,'var(--cap)']];unit='V'}else if(ch==='pl'){ys=[[o.iplane||o.ig,'var(--ac)']];unit='A'}
+    else{ys=[[o.vraw,'var(--mut)'],[o.vin,'var(--ref)']];unit='V'}}
+  let mx=1e-12;for(const[y]of ys)for(let k=0;k<E.N&&k*E.DT<=T;k++)mx=Math.max(mx,Math.abs(y[k]));
+  if(ch==='in'&&tab!=='ver'){const vin=last.o.vin;let m2=0;for(let k=0;k<E.N&&k*E.DT<=T;k++)m2=Math.max(m2,Math.abs(vin[k]));if(last.o.vraw&&mx>20*m2&&m2>0){/* keep both, the raw trace is clipped */mx=Math.max(m2*4,last.o.P.Vnm*2)}}
+  const pw=Math.pow(10,Math.floor(L10(mx))),step=[1,2,5,10].map(v=>v*pw).find(v=>mx/v<=5)||pw*10;const top=Math.ceil(mx/step)*step;
+  const lo=ys.some(([y])=>{let mn=0;for(let k=0;k<E.N;k++)mn=Math.min(mn,y[k]);return mn<-0.05*top})?-top:0;
+  const a=axes(s,{x:[0,T*1e9],y:[lo,top],xt:linTicks(0,T*1e9,zoom?1:10,v=>v),yt:linTicks(lo,top,step,v=>eng(v,unit,2)),xlab:'t [ns]',ylab:'',ml:62});
+  let g=a.g;
+  if(tab==='ver'){const n=E.nominal(last.kv),r=last.r,t10=r.t10*1e9,pol=last.pol;const sg=pol<0?-1:1;
+    const bx=(x0,x1,y0,y1,c)=>{const X0=a.X(x0),X1=a.X(x1),Y0=a.Y(sg*y0),Y1=a.Y(sg*y1);g+=`<rect x="${Math.min(X0,X1)}" y="${Math.min(Y0,Y1)}" width="${Math.abs(X1-X0)}" height="${Math.abs(Y1-Y0)}" fill="${c}" opacity="0.18" ${a.clip}/>`};
+    bx(t10+0.3,t10+1.8,n.pk*0.85,n.pk*1.15,'var(--ac)');bx(t10+10,t10+40,n.p2*0.8,n.p2*1.4,'var(--ind)');
+    bx(t10+29,t10+31,n.i30*0.7,n.i30*1.3,'var(--cap)');bx(t10+59,t10+61,n.i60*0.7,n.i60*1.3,'var(--cap)');}
+  if(tab!=='ver'&&ch==='in'){const v=last.o.P.Vnm;for(const q of[v,-v])if(q>=lo&&q<=top)g+=`<line x1="${a.ml}" x2="${a.ml+a.w}" y1="${a.Y(q)}" y2="${a.Y(q)}" stroke="var(--ref)" stroke-dasharray="5 4"/>`}
+  for(const[y,c]of ys){const pts=[];const st=Math.max(1,Math.round(T/E.DT/1500));for(let k=0;k<E.N&&k*E.DT<=T;k+=st)pts.push([k*E.DT*1e9,Math.max(lo*1.05,Math.min(top*1.05,y[k]))]);g+=`<path d="${path(pts,a.X,a.Y)}" fill="none" stroke="${c}" stroke-width="1.8" ${a.clip}/>`}
+  s.innerHTML=g;
+  if(tab==='ver')$('cosc').innerHTML='The record of the oscilloscope. Shaded: the tolerances of the standard around the nominal first peak, second peak and currents at 30 and 60 ns, with the times counted from 10 % of the first peak.';
+  else if(ch==='in')$('cosc').innerHTML='<span class="key" style="border-color:var(--mut)"></span>Voltage in series with the signal at the controller input, before the protection (clipped to the scale); <span class="key" style="border-color:var(--ref)"></span>after the clamp and the input filter. Dashed: the noise margin of the input.';
+  else if(ch==='ig')$('cosc').textContent='The current probe on the cable to the controller: the share of the discharge that takes the ground of the cable.';
+  else if(ch==='vd')$('cosc').textContent='The voltage between door and frame, the inductance of the parallel of the two paths times the rate of rise.';
+  else $('cosc').textContent='The current that the gun drives into the coupling plane.'}
+// ---------- verification
+function doVer(){const G=gen();if(!G){$('lver').textContent='Type your student number to use your generator.';return}
+  const kv=+$('svlev').value,pol=+$('svpol').value,B=+$('sbw').value;const g=Object.assign({},G.g,{ring:$('sret').value==='bad'?E.RING:null});
+  const rec=E.gaussLP(E.wave(kv,g,pol),B);const r=E.readings(rec);const v=E.verdicts(r,kv);last={rec,r,v,kv,pol};
+  const n=E.nominal(kv);const mk=ok=>ok?' ✓':' ✗';
+  $('v1').textContent=sig(r.pk,3)+' A'+mk(v.pk);$('v2').textContent=sig(r.tr*1e9,3)+' ns'+mk(v.tr);$('v3').textContent=sig(r.p2,3)+' A'+mk(v.p2);
+  $('v4').textContent=sig(r.i30,3)+' A'+mk(v.i30);$('v5').textContent=sig(r.i60,3)+' A'+mk(v.i60);$('v6').textContent=sig(n.pk,3)+' A';
+  const l=$('lver');l.className='verdict'+(v.all?'':' bad');l.textContent=v.all?'All five values within the tolerances of the standard: the chain and the generator pass.':'Out of tolerance: '+Object.keys(E.TOL).filter(k=>!v[k]).map(k=>({pk:'first peak',tr:'rise time',p2:'second peak',i30:'current at 30 ns',i60:'current at 60 ns'})[k]).join(', ')+'.';
+  recV.push([recV.length+1,G.name,kv+' kV',pol>0?'+':'−',eng(B,'Hz',2),$('sret').value==='bad'?'drawn back':'away',sig(r.pk,3),sig(r.tr*1e9,3),sig(r.p2,3),sig(r.i30,3),sig(r.i60,3),v.all?'pass':'fail']);
+  fillCh();drawOsc();table();teach()}
+// ---------- panel
+const PLANE={hcp:0,vcp:0};
+function one(rec=true){const P=panel();if(!P){$('lpan').textContent='Type your student number to use your panel.';return null}
+  const pt=$('spt').value,mode=pt==='window'?'air':$('smode').value,kv=+$('splev').value,pol=+$('sppol').value;const c=cfg();
+  count++;const rnd=E.mulberry(E.hash('air'+num()+'#'+count));const ind=pt==='hcp'||pt==='vcp';const bleed=$('sbleed').value==='1';
+  const s={P,point:pt,mode,kv,pol,c,gap:P.gap,filt:+$('sfil').value,clamp:$('cclamp').checked,vcpd:+$('ivcp').value,approach:$('sapp').value,hum:+$('ihum').value,rnd,Vp:ind?PLANE[pt]:0,bleed};
+  const o=E.discharge(s);o.P=P;if(ind)PLANE[pt]=bleed?0:o.Vpost;
+  last={o,kv,pol};
+  if(rec){const mx=a=>a?Math.max(...Array.from(a,Math.abs)):0;
+    recP.push([recP.length+1,P.name,{bezel:'bezel',door:'door screw',window:'window',hcp:'HCP',vcp:'VCP '+sig(s.vcpd,2)+' m'}[pt],mode,kv+' kV',pol>0?'+':'−',mode==='air'?($('sapp').value+', '+s.hum+' %'):'',
+      {A:'wire',B:'braid',C:'2 braids'}[c.bond],c.cable==='flat'?'flat':('shield, '+(c.term>0?'pigtail '+c.term*100+' cm':'360°')),c.sig,c.choke?'yes':'no',s.clamp?'yes':'no',eng(s.filt,'s',2),
+      ind?(bleed?'470 kΩ':'floating, '+eng(Math.abs(s.Vp),'V',2)):'',sig(mx(o.ig),3),eng(mx(o.vdoor),'V',3),sig(P.gap*1e3,2)+' mm',o.arc?'yes':'no',eng(o.rawmax||0,'V',3),eng(o.inmax||0,'V',3),o.crit])}
+  return o}
+function showPan(o){if(!o)return;const mx=a=>a?Math.max(...Array.from(a,Math.abs)):0;
+  $('p1').textContent=fA(mx(o.ig));$('p2').textContent=fV(mx(o.vdoor))+(o.arc?' — arc':'');$('p3').textContent=fV(o.rawmax||0);$('p4').textContent=fV(o.inmax||0);
+  $('p5').textContent=o.crit==='–'?'not applicable':'criterion '+o.crit;const l=$('lpan');l.className='verdict'+(o.crit==='B'||o.crit==='C'?' bad':'');
+  let t=o.why.charAt(0).toUpperCase()+o.why.slice(1)+'.';if(o.flash)t+=' The arc flashed over from the window to the edge of the bezel.';
+  if(o.g&&o.g!==E.GOOD)t+=' Air discharge: front '+sig(0.8*o.g.srise,2)+' ns, first peak '+sig(o.g.kpk*100,3)+' % of the contact value.';
+  l.textContent=t;fillCh();drawOsc();table();teach()}
+function ten(){const out={A:0,B:0,C:0,'–':0};let o=null;const pol0=$('sppol').value;
+  for(const p of['1','-1']){$('sppol').value=p;for(let k=0;k<10;k++){o=one(true);if(!o)return;out[o.crit]++}}
+  $('sppol').value=pol0;showPan(o);$('lpan').textContent+=`  Over 20 discharges: A ${out.A}, B ${out.B}, C ${out.C}.`}
+// ---------- record
+function table(){const hv=['#','generator','level','pol.','scope','return cable','first peak [A]','rise [ns]','2nd peak [A]','30 ns [A]','60 ns [A]','verdict'];
+  const hp=['#','EUT','point','kind','level','pol.','approach, RH','bond','cable','signal','choke','clamp','filter','plane','cable [A]','door','gap','arc','input raw','after prot.','crit.'];
+  const H=tab==='ver'?hv:hp,R=tab==='ver'?recV:recP;$('hrec').innerHTML=H.map(h=>`<th>${h}</th>`).join('');
+  $('trec').querySelector('tbody').innerHTML=R.slice(-200).map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')}
+function copy(){const H=[...$('hrec').children].map(th=>th.textContent);const R=tab==='ver'?recV:recP;const txt=[H.join('\t')].concat(R.map(r=>r.join('\t'))).join('\n');navigator.clipboard&&navigator.clipboard.writeText(txt)}
+function teach(){if(!TEACH)return;const d=$('teach');d.style.display='';let h='<b>#teacher</b> ';
+  const G=E.studentGen(num());if(G)h+='my generator: fault = '+G.fault+'; ';const P=E.studentPanel(num());
+  if(P)h+='my panel: '+['lw','lc','lb','win','Vnm'].map(k=>k+' = '+sig(P[k],3)).join(', ');d.innerHTML=h}
+// ---------- wiring
+function setTab(t){tab=t;$('tver').classList.toggle('on',t==='ver');$('tpan').classList.toggle('on',t==='pan');$('pver').style.display=t==='ver'?'':'none';$('ppan').style.display=t==='pan'?'':'none';
+  last=null;drawSetup();fillCh();drawOsc();table();$('cosc').textContent='No discharge yet.'}
+function levels(){const pt=$('spt').value;if(pt==='window')$('smode').value='air';const m=$('smode').value;const s=$('splev'),v=s.value;
+  s.innerHTML=LEV[m].map(k=>`<option value="${k}">${k} kV</option>`).join('');s.value=LEV[m].includes(+v)?v:(m==='air'?'8':'8');
+  $('dair').style.display=m==='air'?'':'none';$('dind').style.display=(pt==='hcp'||pt==='vcp')?'':'none';$('smode').disabled=pt==='window';
+  if(pt==='hcp'||pt==='vcp'){$('smode').value='contact';$('smode').disabled=true;$('dair').style.display='none'}
+  $('sterm').disabled=$('scab').value!=='shield'}
+$('tver').onclick=()=>setTab('ver');$('tpan').onclick=()=>setTab('pan');
+$('bver').onclick=doVer;$('bone').onclick=()=>showPan(one(true));$('bten').onclick=ten;
+$('bzoom').onclick=()=>{zoom=!zoom;$('bzoom').textContent=zoom?'0–100 ns':'0–10 ns';drawOsc()};
+$('sch').onchange=drawOsc;$('bcopy').onclick=copy;$('bclr').onclick=()=>{if(tab==='ver')recV.length=0;else recP.length=0;table()};
+for(const id of['spt','smode','scab','spanel'])$(id).addEventListener('change',()=>{levels();drawSetup();fillCh()});
+for(const id of['sbond','sret','sbw','ivcp'])$(id).addEventListener('input',drawSetup);
+$('ihum').oninput=()=>{$('ohum').textContent=$('ihum').value+' %'};$('ivcp').addEventListener('input',()=>{$('ovcp').textContent=(+$('ivcp').value).toFixed(2)+' m'});
+$('sbleed').onchange=()=>{PLANE.hcp=0;PLANE.vcp=0};$('imat').oninput=teach;
+onResize(()=>{drawOsc()});
+levels();setTab('ver');teach();
+</script>
+</body>
+</html>

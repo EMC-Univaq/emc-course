@@ -27,12 +27,12 @@ Each folder holds one page, a single self-contained HTML file that also works of
 | 20 | A capacitor bank, a transformer and the harmonics of the drives | `rifasamento-risonanza/` |
 | 20 | The flickermeter: from a voltage change to Pst | `flickermetro/` |
 
-The folder `virtual-lab/` holds seven emulated measurement benches (spectrum analyzer, conducted
+The folder `virtual-lab/` holds eight emulated measurement benches (spectrum analyzer, conducted
 emission, crosstalk, radiated emission, conducted immunity, shielding effectiveness of an enclosure,
-harmonics and flicker), each a single HTML page, with the worksheet for the students.
+harmonics and flicker, electrostatic discharge), each a single HTML page, with the worksheet for the students.
 Short addresses: `virtual-lab/spectrum-analyzer/`, `virtual-lab/conducted-emission/`,
 `virtual-lab/crosstalk/`, `virtual-lab/radiated-emission/`, `virtual-lab/conducted-immunity/`,
-`virtual-lab/shielding-effectiveness/`, `virtual-lab/harmonics-flicker/`.
+`virtual-lab/shielding-effectiveness/`, `virtual-lab/harmonics-flicker/`, `virtual-lab/esd/`.
 
 The folder `codes/` holds the MATLAB scripts of the notes, grouped by chapter; Appendix A of the
 notes lists them with the numbers used in the text (Listing A.n). The button *Code* of this page
